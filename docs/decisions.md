@@ -1,0 +1,190 @@
+# Decisions
+
+Each decision links to the open question in `docs/brief.md` (§7).
+
+## D-01 · Wyze Cam Pan v3 price (Q1)
+
+- **Problem:** The Figma shows two prices for the same product. The card says $34.98 each.
+  The review panel says $47.98 for 2. The design total ($187.89) only works with the review number.
+- **Decision:** Use the card price ($39.98 → $34.98 each) as the single source of truth in the JSON.
+  Every line and total is calculated from it.
+- **Why:** The app is data-driven, so one price must win. The card is where the price is shown per unit;
+  the review panel is a calculated summary. Keeping two prices only to match the screenshot would break
+  as soon as the user changes a quantity.
+- **Effect:** On first load the Pan v3 review line shows $69.96 (design: $47.98) and the total shows
+  $209.87 (design: $187.89). Savings stay $50.92.
+
+## D-02 · Financing line (Q2)
+
+- **Problem:** The Figma shows "as low as $19.19/mo", but the number does not follow a clear formula
+  from the total, and the brief asks for a live review panel.
+- **Decision:** Financing = total of one-time hardware items (all lines except the monthly plan)
+  ÷ `financingMonths` from the JSON (12), rounded to the nearest cent.
+- **Why:** The value updates live with every quantity change. Financing only makes sense for one-time
+  purchases; the plan is already a monthly subscription. The month count lives in data, not in code.
+- **Effect:** With the seed data the line shows "as low as $16.66/mo" ($199.88 ÷ 12) instead of $19.19.
+
+## D-03 · Content of steps 2–4 (Q3)
+
+- **Problem:** The Figma only shows step 1 open. Steps 2–4 have no expanded design, but the accordion
+  and the "Next" button must open them.
+- **Decision:** Render each step's products from the JSON with the same `ProductCard`:
+  step 2 = Cam Unlimited, step 3 = Sense Motion Sensor + Sense Hub, step 4 = MicroSD Card (256GB).
+  Cards show only fields that exist in the data (image, title, stepper, price). No invented copy.
+- **Rules in data, not code:** Sense Hub has `locked: true` (required, stepper disabled, quantity 1).
+  Cam Unlimited has `maxQuantity: 1`.
+- **Why:** One data-driven component for every step. Steppers stay in sync with the review panel for
+  all products, not only cameras. Optional fields are needed anyway (doorbell has no variants,
+  Battery Cam Pro has no badge).
+
+## D-04 · Step chevrons and counts on phones (Q4)
+
+- **Problem:** The brief says open = "N selected" + up-chevron, collapsed = down-chevron. The phone frame
+  shows all steps collapsed, each with "N selected", and up-chevrons on steps 2 and 4.
+- **Decision:** The chevron always follows the real state (open = up, collapsed = down) at every size.
+  On phones (≤768px) collapsed steps also show their "N selected" count. Above 768px collapsed steps
+  show only the chevron, as in the desktop frame.
+- **Why:** The mixed chevrons look like a design mistake and break the brief. Showing the count on phones
+  keeps what the phone frame intends and helps users, because the review panel is far below.
+  Desktop stays an exact match.
+
+## D-05 · When a card is "selected" (Q5)
+
+- **Problem:** The brief says a card with quantity > 0 is selected, but a product with variants has one
+  quantity per variant, and the stepper shows only the active one.
+- **Decision:** A card is selected when the **total of all its variants** is above 0.
+  Example: add 2 Black, switch to White → stepper shows 0, the card keeps its border.
+- **Why:** Same rule as the "N selected" counter (distinct products), so the number of highlighted cards
+  always equals the counter. One selector (`productTotalQty > 0`) drives both.
+
+## D-06 · Accordion behavior (Q6)
+
+- **Problem:** The brief says "accordion" but does not say if several steps can be open together.
+- **Decision:** Single-open accordion. Opening a step closes the others. Clicking the open step's header
+  closes it, so all steps can be collapsed. Step 1 is open on load.
+- **Details:** "Next" closes the current step, opens the next one and scrolls to its header.
+  Open/close is animated with CSS only (`grid-template-rows: 0fr → 1fr`).
+  Each header is a `<button>` with `aria-expanded` + `aria-controls`; the panel has `role="region"`.
+- **Why:** The brief talks about "the open step" and "the expanded step" (singular), and "Next"
+  "advances" to the following step. The phone frame shows all steps collapsed, so that state must exist.
+
+## D-07 · "Next" button on the last step (Q7)
+
+- **Problem:** Every open step ends with "Next: …", but step 4 has no next step and no expanded design.
+- **Decision:** Step 4's button reads "Next: Review your system". It closes step 4, scrolls to the review
+  panel and moves focus to its heading. Every step has a `nextLabel` in the JSON.
+- **Why:** Same pattern on every step. On phones the review panel is below the builder, so the button
+  takes the user to the summary and Checkout. Moving focus helps keyboard and screen-reader users.
+
+## D-08 · Review line name and image for variants (Q8)
+
+- **Problem:** Each variant with quantity > 0 gets its own review line (R12). With only the product name,
+  1 White + 2 Black would show two lines both called "Wyze Cam v4".
+- **Decision:** A line shows its color in brackets, e.g. "Wyze Cam v4 (Black)", **only when the same
+  product has more than one line**. Each line uses its variant's `image`, falling back to the product image.
+- **Why:** First load has one line per product, so names match the design. Two lines never share a name.
+  Brackets follow the design's own style ("Wyze Sense Hub (Required)", "Wyze MicroSD Card (256GB)").
+
+## D-09 · "Save my system for later" (Q9)
+
+- **Problem:** The brief asks the link to really save (configure → save → leave → return), but does not
+  say whether changes should also save automatically.
+- **Decision:** Save to localStorage **only on click**. The link then shows "Saved ✓" for 2 seconds,
+  announced with `aria-live`.
+- **Stored:** quantity per `productId + variantId`, each card's active variant, under the versioned key
+  `bundle-builder:v1` with `savedAt`. The open step is not stored: step 1 is always open on load (R4).
+- **On load:** saved data is validated with Zod. Missing or invalid data (e.g. a product removed from
+  the JSON) → fall back to the seed state.
+- **Why:** Matches the brief's explicit "save" step and the meaning of "save for later". Autosave would
+  make the link pointless. The feedback stops users from clicking a link that seems to do nothing.
+
+---
+
+# Stack
+
+## D-10 · Framework: Vite + React + TypeScript (S1)
+
+- **Decision:** Vite + React + TypeScript, not Next.js.
+- **Why:** One page, no SEO, no routing, no server data, so SSR adds nothing. With SSR the server cannot
+  read localStorage, so a saved system would first render as the seed and then jump (or cause a
+  hydration mismatch). With Vite the saved state is read in the reducer's lazy init, before the first
+  render. TypeScript guards the per-variant quantity keys.
+- **Tradeoff:** The bonus API needs its own small server (or a Vercel function) instead of a Next.js
+  Route Handler.
+
+## D-11 · Styling: CSS Modules + global tokens (S2)
+
+- **Decision:** One `*.module.css` per component, next to it in its folder. Design tokens (colors,
+  font sizes, spacing, radii) are global CSS variables in `src/styles/tokens.css`. Conditional classes
+  use `clsx`. Values are ported from `docs/reference/*.html`.
+- **Why:** Real class scoping with no runtime and no setup in Vite. Fits the component-folder convention.
+  Tokens copy over from the reference `:root` unchanged.
+- **Rejected:** Tailwind — the design's many exact values (33.6px, 0.6px / 0.045px letter-spacing) would
+  turn most classNames into arbitrary values. CSS-in-JS — extra library and runtime for no gain.
+
+## D-12 · State: useReducer + Context (S3)
+
+- **Decision:** `useReducer` + Context, no state library.
+  State = `quantities` keyed by `productId:variantId` + `activeVariant` per product.
+  Open step is local UI state in the Builder (not saved, D-09).
+- **Derived, not stored:** "N selected", card selected state, review lines, totals, savings, financing —
+  all pure selector functions in `domain/`, unit-tested with Vitest.
+- **Details:** Separate `BundleStateContext` and `BundleDispatchContext`. Saved state is read in the
+  reducer's lazy init (D-10).
+- **Why:** The brief tests shared, synced state — solved with React itself. One stored quantity per line
+  makes card ↔ review sync automatic. Pure reducer + selectors are easy to test and can move to another
+  store later.
+- **Rejected:** Zustand (its `persist` autosaves, against D-09; extra dependency for ~10 products),
+  Redux Toolkit (too heavy for this size).
+
+## D-13 · Data source and bonus API (S4)
+
+- **Decision:** A small **Hono** API serves the catalog (`GET /api/catalog`). The UI only calls
+  `fetchCatalog()` and has loading and error states.
+- **Two phases:** Phase 001 — `fetchCatalog()` returns the local JSON as a Promise (UI is async from day one).
+  Phase 006 — it switches to `fetch("/api/catalog")`; no UI change. If time runs out, the app is complete
+  after Phase 005.
+- **Run / deploy:** `npm run dev` starts API + Vite (Vite proxies `/api`). On Vercel the same Hono app runs
+  as a serverless function: one deploy.
+- **Shared schema:** one Zod schema in `shared/catalog-schema.ts`, used by the server (before sending)
+  and the client (after receiving).
+- **JSON contents:** `steps` (title, icon, `nextLabel`), `products` (category, step, price, compare-at,
+  badge, description, variants with `image`, `locked`, `maxQuantity`), `seed` (initial quantities and
+  active variants, R24), `settings` (`financingMonths`, shipping).
+- **Why:** Earns the bonus with low risk. One schema for both sides. Seed and settings are data, not code.
+
+## D-14 · Testing and CI (S5)
+
+- **Decision:** Vitest + React Testing Library, plus a GitHub Actions workflow.
+- **Domain tests:** reducer, selectors (totals, savings, financing, "N selected", selected state,
+  review lines), saved-data parsing and fallback to seed.
+- **UI tests, named after requirements:** variant switching keeps the other variant's line (R11/R12),
+  card ↔ review sync (R19), save → reload → restore (R21/R22), accordion + Next (R4/R5).
+- **CI:** lint, typecheck, test and build on every push — proves "builds from a clean clone" (D3).
+- **Not done:** Playwright / screenshot tests. Visual fidelity is checked by hand against the Figma
+  (checklist in Phase 005).
+
+## D-15 · Deploy and package manager (S6)
+
+- **Decision:** Deploy on **Vercel** (Vite app + Hono API as a serverless function, one project,
+  auto-deploy on push). Live demo link is the first line of the README.
+- **Package manager:** npm, with `.nvmrc` and `"engines": { "node": ">=20" }`.
+- **Why:** Reviewers see the app in one click. npm needs no extra tools on a clean clone (D3).
+- **Rejected:** own VPS (server skills are not what a frontend role is judged on; hours of setup),
+  GitHub Pages (no API).
+
+---
+
+# Calculation rules
+
+## D-16 · Money and totals
+
+- **Money is integer cents** in data and in all domain math; formatted to "$27.98" only at render.
+  Avoids floating-point errors in totals (e.g. 0.1 + 0.2).
+- **Line price** = unit price × quantity. Line compare-at = unit compare-at × quantity (or the line price
+  when the product has no compare-at).
+- **Total** = sum of all line prices (including the plan's monthly price, as in the Figma) + shipping price.
+- **Pre-discount total** = sum of all line compare-at values, **excluding shipping**. This is the rule
+  that reproduces the Figma's $238.81 from its own line values.
+- **Savings** = pre-discount total − total.
+- **Financing** = see D-02.

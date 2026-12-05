@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Let’s get started! – Bundle Builder (mobile)</title>
+  <style>
+    /* ---------- Fonts (self-hosted in ./fonts) ---------- */
+    @font-face { font-family: "Gilroy"; src: url("fonts/Gilroy-Regular.woff") format("woff"), url("fonts/Gilroy-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+    @font-face { font-family: "Gilroy"; src: url("fonts/Gilroy-RegularItalic.woff") format("woff"), url("fonts/Gilroy-RegularItalic.ttf") format("truetype"); font-weight: 400; font-style: italic; font-display: swap; }
+    @font-face { font-family: "Gilroy"; src: url("fonts/Gilroy-Medium.woff") format("woff"), url("fonts/Gilroy-Medium.ttf") format("truetype"); font-weight: 500; font-style: normal; font-display: swap; }
+    @font-face { font-family: "Gilroy"; src: url("fonts/Gilroy-SemiBold.woff") format("woff"), url("fonts/Gilroy-SemiBold.ttf") format("truetype"); font-weight: 600; font-style: normal; font-display: swap; }
+    @font-face { font-family: "Gilroy"; src: url("fonts/Gilroy-Bold.woff") format("woff"), url("fonts/Gilroy-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+    /* TT Norms Pro (Checkout button only) is not in the font pack: uses an installed copy if present, otherwise Gilroy Bold */
+    @font-face { font-family: "TT Norms Pro"; src: local("TT Norms Pro Bold"), local("TTNormsPro-Bold"); font-weight: 700; font-style: normal; font-display: swap; }
+
+    /* ---------- Design tokens ---------- */
+    :root {
+      /* Colors */
+      --color-white: #ffffff;
+      --color-black: #000000;
+      --color-surface-blue: #edf4ff;
+      --color-purple: #4e2fd2;
+      --color-purple-hover: #4329b8;
+      --color-obsidian: #0b0d10;
+      --color-ink: #1f1f1f;
+      --color-ink-75: rgba(31, 31, 31, 0.75);
+      --color-label: #484848;
+      --color-gray-400: #ced6de;
+      --color-gray-500: #a8b2bd;
+      --color-gray-600: #6f7882;
+      --color-disabled-bg: #f1f1f2;
+      --color-green: #0aa288;
+
+      /* Typography */
+      --font-primary: "Gilroy", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-button: "TT Norms Pro", var(--font-primary);
+      --fs-10: 10px;
+      --fs-12: 12px;
+      --fs-14: 14px;
+      --fs-17: 17px;
+      --fs-18: 18px;
+      --fs-22: 22px;
+      --fs-24: 24px;
+      --fs-hero: 31.875px;
+      --ls-label: 1.6px;
+      --ls-title: 0.6px;
+      --ls-group: 0.36px;
+      --ls-item: 0.06px;
+
+      /* Spacing */
+      --space-3: 3px;
+      --space-4: 4px;
+      --space-5: 5px;
+      --space-8: 8px;
+      --space-10: 10px;
+      --space-12: 12px;
+      --space-13: 13px;
+      --space-15: 15px;
+      --space-16: 16px;
+      --space-20: 20px;
+      --space-31: 31px;
+
+      /* Radius */
+      --radius-3: 3px;
+      --radius-4: 4px;
+      --radius-5: 5px;
+
+      /* Layout */
+      --column-width: 390px;
+      --hero-width: 348px;
+    }
+
+    /* ---------- Base ---------- */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--color-white);
+      color: var(--color-obsidian);
+      font-family: var(--font-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    h1, h2, h3, p { margin: 0; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    img { display: block; max-width: none; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    s { text-decoration-thickness: from-font; text-decoration-skip-ink: none; }
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--color-purple);
+      outline-offset: 2px;
+    }
+
+    /* ---------- Page layout (the design is a single 390px column) ---------- */
+    .page {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-20);
+      padding-top: var(--space-31);
+    }
+    .page__title {
+      width: var(--hero-width);
+      max-width: calc(100% - 42px);
+      color: var(--color-ink);
+      font-size: var(--fs-hero);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.064px;
+      text-align: center;
+    }
+    .page__content {
+      display: flex;
+      flex-direction: column;
+      width: var(--column-width);
+      max-width: 100%;
+    }
+
+    /* ---------- Steps (collapsed) ---------- */
+    .step {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+      width: 100%;
+    }
+    .step + .step { padding-top: var(--space-5); }
+    .step__label {
+      padding: 0 var(--space-15);
+      color: var(--color-label);
+      font-size: var(--fs-10);
+      font-weight: 500;
+      line-height: 1;
+      letter-spacing: var(--ls-label);
+      text-transform: uppercase;
+    }
+    .step__panel {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: var(--space-20) var(--space-15);
+      border-top: 0.5px solid var(--color-ink);
+      border-bottom: 0.5px solid var(--color-ink);
+    }
+    .step__heading {
+      display: flex;
+      flex: 1 1 0;
+      align-items: center;
+      gap: var(--space-8);
+      min-width: 0;
+    }
+    .step__icon {
+      position: relative;
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+    }
+    .step__icon--plan { width: 24px; height: 25px; }
+    .step__icon img { width: 100%; height: 100%; }
+    .step__icon--sensors img {
+      position: absolute;
+      top: -3.87%;
+      left: -3.88%;
+      width: 107.76%;
+      height: 107.74%;
+    }
+    .step__icon-inner {
+      position: relative;
+      width: 17.97px;
+      height: 20px;
+    }
+    .step__icon .step__icon-inner img {
+      position: absolute;
+      top: -3.75%;
+      left: -4.17%;
+      width: 108.34%;
+      height: 107.5%;
+    }
+    .step__title {
+      flex: 1 1 0;
+      min-width: 0;
+      color: var(--color-obsidian);
+      font-size: var(--fs-18);
+      font-weight: 600;
+      line-height: 1;
+    }
+    .step__status {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      gap: var(--space-4);
+      color: var(--color-purple);
+      font-size: var(--fs-14);
+      font-weight: 500;
+      line-height: 16px;
+      white-space: nowrap;
+    }
+    .step__status img { width: 12px; height: 12px; }
+    .step__caret--down { transform: rotate(180deg); }
+
+    /* ---------- Review ---------- */
+    .review {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+      width: 100%;
+      padding-top: var(--space-15);
+      background: var(--color-surface-blue);
+    }
+    .review__label {
+      padding: 0 var(--space-15);
+      color: var(--color-label);
+      font-size: var(--fs-10);
+      font-weight: 500;
+      line-height: 1;
+      letter-spacing: var(--ls-label);
+      text-transform: uppercase;
+    }
+    .review__body {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: var(--space-10);
+      width: 100%;
+      padding: var(--space-20) var(--space-20) var(--space-31);
+      overflow: hidden;
+    }
+    .review__intro {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+      letter-spacing: var(--ls-title);
+    }
+    .review__title {
+      color: var(--color-ink);
+      font-size: var(--fs-22);
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .review__text {
+      color: var(--color-ink-75);
+      font-size: var(--fs-12);
+      font-weight: 500;
+      line-height: 1.3;
+    }
+    .review__groups {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-10);
+      width: 100%;
+    }
+
+    .review-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-8);
+      width: 100%;
+      padding-top: var(--space-15);
+      border-top: 1px solid var(--color-gray-400);
+    }
+    .review-group__title {
+      color: var(--color-gray-500);
+      font-size: var(--fs-12);
+      font-weight: 400;
+      line-height: 16px;
+      letter-spacing: var(--ls-group);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .review-group__list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-8);
+      width: 100%;
+    }
+    .review-group__list--loose { gap: var(--space-12); }
+
+    .review-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-16);
+      width: 100%;
+    }
+    .review-item--top { align-items: flex-start; }
+    .review-item__main {
+      display: flex;
+      flex: 1 1 0;
+      align-items: center;
+      gap: var(--space-12);
+      min-width: 0;
+    }
+    .review-item__thumb {
+      position: relative;
+      flex-shrink: 0;
+      width: 41px;
+      height: 41px;
+      overflow: hidden;
+      background: var(--color-white);
+      border-radius: var(--radius-5);
+    }
+    .review-item__thumb--short { height: 40px; }
+    .review-item__thumb img {
+      width: 100%;
+      height: 100%;
+      border-radius: var(--radius-5);
+    }
+    .review-item__thumb--cover img { object-fit: cover; }
+    .review-item__thumb--inset-12 img {
+      position: absolute;
+      top: 12%;
+      left: 12%;
+      width: 76%;
+      height: 76%;
+    }
+    .review-item__thumb--inset-8 img {
+      position: absolute;
+      top: 8.33%;
+      left: 8.33%;
+      width: 83.33%;
+      height: 83.33%;
+    }
+    .review-item__thumb--icon img {
+      position: absolute;
+      top: 5.9px;
+      left: 6px;
+      width: 29px;
+      height: 29px;
+    }
+    .review-item__name {
+      flex: 1 1 0;
+      min-width: 0;
+      color: var(--color-obsidian);
+      font-size: var(--fs-12);
+      font-weight: 500;
+      line-height: 16px;
+      letter-spacing: var(--ls-item);
+    }
+    .review-item__price {
+      display: flex;
+      flex-shrink: 0;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      font-size: var(--fs-12);
+      line-height: 16px;
+      letter-spacing: var(--ls-item);
+      text-align: right;
+      white-space: nowrap;
+    }
+    .review-item__old { color: var(--color-gray-600); font-weight: 500; }
+    .review-item__new { color: var(--color-purple); font-weight: 600; }
+
+    /* Review quantity stepper */
+    .review-qty {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: space-between;
+      width: 72px;
+      padding: var(--space-4) 0;
+      border-radius: var(--radius-4);
+    }
+    .review-qty__btn {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      padding: 0;
+      background: var(--color-white);
+      border: 0;
+      border-radius: var(--radius-4);
+    }
+    .review-qty__btn:disabled {
+      background: var(--color-disabled-bg);
+      border: 1px solid var(--color-gray-400);
+      cursor: not-allowed;
+    }
+    .review-qty__value {
+      width: 8px;
+      color: var(--color-obsidian);
+      font-size: var(--fs-14);
+      font-weight: 600;
+      line-height: 16px;
+    }
+
+    /* Plan row */
+    .plan {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      width: 100%;
+    }
+    .plan__name {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      gap: var(--space-3);
+      color: var(--color-black);
+      font-size: var(--fs-14);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.028px;
+      white-space: nowrap;
+    }
+    .plan__name img { width: 14px; height: 17px; }
+    .plan__accent { color: var(--color-purple); }
+
+    /* ---------- Summary ---------- */
+    .summary {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-8);
+      width: 100%;
+    }
+    .summary__card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      width: 100%;
+    }
+    .summary__totals {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+    .summary__badge {
+      flex-shrink: 0;
+      width: 78px;
+      height: 78px;
+      object-fit: cover;
+    }
+    .summary__pricing {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      gap: var(--space-8);
+      align-self: stretch;
+    }
+    .summary__pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 18px;
+      padding: 0 var(--space-8);
+      overflow: hidden;
+      background: var(--color-purple);
+      border-radius: var(--radius-3);
+      color: var(--color-white);
+      font-size: var(--fs-12);
+      font-weight: 500;
+      line-height: 1;
+      letter-spacing: -0.6px;
+      white-space: nowrap;
+    }
+    .summary__prices {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-8);
+      white-space: nowrap;
+    }
+    .summary__old {
+      color: var(--color-gray-600);
+      font-size: var(--fs-18);
+      font-weight: 500;
+      line-height: 20px;
+      letter-spacing: 0.045px;
+    }
+    .summary__new {
+      color: var(--color-purple);
+      font-size: var(--fs-24);
+      font-weight: 700;
+      line-height: 32px;
+      letter-spacing: -0.03px;
+    }
+    .summary__checkout {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      width: 100%;
+      padding-top: var(--space-10);
+    }
+    .summary__savings {
+      width: 100%;
+      color: var(--color-green);
+      font-size: var(--fs-12);
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: -0.056px;
+      text-align: center;
+    }
+    .button-primary {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: var(--space-13) var(--space-16);
+      background: var(--color-purple);
+      border: 0;
+      border-radius: var(--radius-4);
+      color: var(--color-white);
+      font-family: var(--font-button);
+      font-size: var(--fs-17);
+      font-weight: 700;
+      line-height: 22px;
+      text-align: center;
+      transition: background-color 0.2s ease;
+    }
+    .button-primary:hover { background: var(--color-purple-hover); }
+    .summary__save {
+      width: 100%;
+      padding: 0;
+      background: none;
+      border: 0;
+      color: var(--color-label);
+      font-size: var(--fs-12);
+      font-style: italic;
+      font-weight: 400;
+      line-height: 1.2;
+      letter-spacing: -0.016px;
+      text-align: center;
+      text-decoration: underline;
+      text-decoration-skip-ink: none;
+    }
+
+    /* ---------- Tablet (≤1024px): same centered 390px column as desktop ---------- */
+    @media (max-width: 1024px) {
+      .page__content { width: var(--column-width); }
+    }
+
+    /* ---------- Mobile (≤768px): column fills the screen ---------- */
+    @media (max-width: 768px) {
+      .page__content { width: 100%; }
+      .review__title { white-space: normal; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <h1 class="page__title">Let’s get started!</h1>
+
+    <div class="page__content">
+      <!-- Step 1 -->
+      <section class="step" aria-labelledby="step-1-title">
+        <p class="step__label">Step 1 of 4</p>
+        <div class="step__panel">
+          <div class="step__heading">
+            <span class="step__icon"><img src="assets/icon-cameras.svg" alt="" width="20" height="20"></span>
+            <h2 class="step__title" id="step-1-title">Choose your cameras</h2>
+          </div>
+          <p class="step__status">2 selected <img class="step__caret--down" src="assets/icon-caret-up.svg" alt="" width="12" height="12"></p>
+        </div>
+      </section>
+
+      <!-- Step 2 -->
+      <section class="step" aria-labelledby="step-2-title">
+        <p class="step__label">Step 2 of 4</p>
+        <div class="step__panel">
+          <div class="step__heading">
+            <span class="step__icon step__icon--plan"><img src="assets/icon-plan.svg" alt="" width="24" height="25"></span>
+            <h2 class="step__title" id="step-2-title">Choose your plan</h2>
+          </div>
+          <p class="step__status">1 selected <img src="assets/icon-caret-up.svg" alt="" width="12" height="12"></p>
+        </div>
+      </section>
+
+      <!-- Step 3 -->
+      <section class="step" aria-labelledby="step-3-title">
+        <p class="step__label">Step 3 of 4</p>
+        <div class="step__panel">
+          <div class="step__heading">
+            <span class="step__icon step__icon--sensors"><img src="assets/icon-sensors.svg" alt=""></span>
+            <h2 class="step__title" id="step-3-title">Choose your sensors</h2>
+          </div>
+          <p class="step__status">2 selected <img class="step__caret--down" src="assets/icon-caret-up.svg" alt="" width="12" height="12"></p>
+        </div>
+      </section>
+
+      <!-- Step 4 -->
+      <section class="step" aria-labelledby="step-4-title">
+        <p class="step__label">Step 4 of 4</p>
+        <div class="step__panel">
+          <div class="step__heading">
+            <span class="step__icon"><span class="step__icon-inner"><img src="assets/icon-extra-protection.svg" alt=""></span></span>
+            <h2 class="step__title" id="step-4-title">Add extra protection</h2>
+          </div>
+          <p class="step__status">1 selected <img src="assets/icon-caret-up.svg" alt="" width="12" height="12"></p>
+        </div>
+      </section>
+
+      <!-- Review -->
+      <aside class="review" aria-labelledby="review-title">
+        <p class="review__label">Review</p>
+        <div class="review__body">
+          <div class="review__intro">
+            <h2 class="review__title" id="review-title">Your security system</h2>
+            <p class="review__text">Review your personalized protection system designed to keep what matters most safe.</p>
+          </div>
+
+          <div class="review__groups">
+            <!-- Cameras -->
+            <section class="review-group" aria-label="Cameras">
+              <h3 class="review-group__title">Cameras</h3>
+              <ul class="review-group__list review-group__list--loose">
+                <li class="review-item review-item--top">
+                  <div class="review-item__main">
+                    <span class="review-item__thumb"><img src="assets/wyze-cam-v4.png" alt="Wyze Cam v4 in white"></span>
+                    <p class="review-item__name">Wyze Cam v4</p>
+                    <div class="review-qty" data-review-qty>
+                      <button type="button" class="review-qty__btn" data-qty-minus aria-label="Decrease Wyze Cam v4 quantity"><img src="assets/icon-minus.svg" alt="" width="8" height="1.6"></button>
+                      <span class="review-qty__value" data-qty-value aria-live="polite">1</span>
+                      <button type="button" class="review-qty__btn" data-qty-plus aria-label="Increase Wyze Cam v4 quantity"><img src="assets/icon-plus.svg" alt="" width="8" height="8"></button>
+                    </div>
+                  </div>
+                  <p class="review-item__price"><s class="review-item__old">$35.98</s><span class="review-item__new">$27.98</span></p>
+                </li>
+                <li class="review-item review-item--top">
+                  <div class="review-item__main">
+                    <span class="review-item__thumb review-item__thumb--cover"><img src="assets/wyze-cam-pan-v3.png" alt="Wyze Cam Pan v3 in white"></span>
+                    <p class="review-item__name">Wyze Cam Pan v3</p>
+                    <div class="review-qty" data-review-qty>
+                      <button type="button" class="review-qty__btn" data-qty-minus aria-label="Decrease Wyze Cam Pan v3 quantity"><img src="assets/icon-minus.svg" alt="" width="8" height="1.6"></button>
+                      <span class="review-qty__value" data-qty-value aria-live="polite">2</span>
+                      <button type="button" class="review-qty__btn" data-qty-plus aria-label="Increase Wyze Cam Pan v3 quantity"><img src="assets/icon-plus.svg" alt="" width="8" height="8"></button>
+                    </div>
+                  </div>
+                  <p class="review-item__price"><s class="review-item__old">$57.98</s><span class="review-item__new">$47.98</span></p>
+                </li>
+              </ul>
+            </section>
+
+            <!-- Sensors -->
+            <section class="review-group" aria-label="Sensors">
+              <h3 class="review-group__title">Sensors</h3>
+              <ul class="review-group__list">
+                <li class="review-item">
+                  <div class="review-item__main">
+                    <span class="review-item__thumb review-item__thumb--inset-12"><img src="assets/wyze-sense-motion-sensor.png" alt="Wyze Sense Motion Sensor"></span>
+                    <p class="review-item__name">Wyze Sense Motion Sensor</p>
+                    <div class="review-qty" data-review-qty>
+                      <button type="button" class="review-qty__btn" data-qty-minus aria-label="Decrease Wyze Sense Motion Sensor quantity"><img src="assets/icon-minus.svg" alt="" width="8" height="1.6"></button>
+                      <span class="review-qty__value" data-qty-value aria-live="polite">2</span>
+                      <button type="button" class="review-qty__btn" data-qty-plus aria-label="Increase Wyze Sense Motion Sensor quantity"><img src="assets/icon-plus.svg" alt="" width="8" height="8"></button>
+                    </div>
+                  </div>
+                  <p class="review-item__price"><span class="review-item__new">$59.98</span></p>
+                </li>
+                <li class="review-item">
+                  <div class="review-item__main">
+                    <span class="review-item__thumb review-item__thumb--short review-item__thumb--inset-8"><img src="assets/wyze-sense-hub.png" alt="Wyze Sense Hub"></span>
+                    <p class="review-item__name">Wyze Sense Hub (Required)</p>
+                    <div class="review-qty">
+                      <button type="button" class="review-qty__btn" aria-label="Decrease Wyze Sense Hub quantity" disabled><img src="assets/icon-minus-disabled.svg" alt="" width="8" height="1.6"></button>
+                      <span class="review-qty__value">1</span>
+                      <button type="button" class="review-qty__btn" aria-label="Increase Wyze Sense Hub quantity" disabled><img src="assets/icon-plus-disabled.svg" alt="" width="8" height="8"></button>
+                    </div>
+                  </div>
+                  <p class="review-item__price"><s class="review-item__old">$29.92</s><span class="review-item__new">FREE</span></p>
+                </li>
+              </ul>
+            </section>
+
+            <!-- Accessories -->
+            <section class="review-group" aria-label="Accessories">
+              <h3 class="review-group__title">Accessories</h3>
+              <ul class="review-group__list">
+                <li class="review-item">
+                  <div class="review-item__main">
+                    <span class="review-item__thumb"><img src="assets/wyze-microsd-256gb.png" alt="Black 256GB Wyze microSD card, Class 10 and UHS-3 (U3)"></span>
+                    <p class="review-item__name">Wyze MicroSD Card (256GB)</p>
+                    <div class="review-qty" data-review-qty>
+                      <button type="button" class="review-qty__btn" data-qty-minus aria-label="Decrease Wyze MicroSD Card quantity"><img src="assets/icon-minus.svg" alt="" width="8" height="1.6"></button>
+                      <span class="review-qty__value" data-qty-value aria-live="polite">2</span>
+                      <button type="button" class="review-qty__btn" data-qty-plus aria-label="Increase Wyze MicroSD Card quantity"><img src="assets/icon-plus.svg" alt="" width="8" height="8"></button>
+                    </div>
+                  </div>
+                  <p class="review-item__price"><span class="review-item__new">$41.96</span></p>
+                </li>
+              </ul>
+            </section>
+
+            <!-- Plan -->
+            <section class="review-group" aria-label="Home monitoring plan">
+              <h3 class="review-group__title">Home monitoring plan</h3>
+              <div class="plan">
+                <p class="plan__name"><img src="assets/icon-cam-unlimited.svg" alt="" width="14" height="17">Cam&nbsp;<span class="plan__accent">Unlimited</span></p>
+                <p class="review-item__price"><s class="review-item__old">$12.99/mo</s><span class="review-item__new">$9.99/mo</span></p>
+              </div>
+            </section>
+
+            <!-- Shipping -->
+            <section class="review-group" aria-label="Shipping">
+              <div class="review-item">
+                <div class="review-item__main">
+                  <span class="review-item__thumb review-item__thumb--icon"><img src="assets/icon-delivery.svg" alt="" width="29" height="29"></span>
+                  <p class="review-item__name">Fast Shipping</p>
+                </div>
+                <p class="review-item__price"><s class="review-item__old">$5.99</s><span class="review-item__new">FREE</span></p>
+              </div>
+            </section>
+          </div>
+
+          <!-- Summary -->
+          <div class="summary">
+            <div class="summary__card">
+              <div class="summary__totals">
+                <img class="summary__badge" src="assets/satisfaction-badge.png" alt="100% Wyze satisfaction guarantee badge" width="78" height="78">
+                <div class="summary__pricing">
+                  <p class="summary__pill">as low as $19.19/mo</p>
+                  <p class="summary__prices"><s class="summary__old">$238.81</s><span class="summary__new">$187.89</span></p>
+                </div>
+              </div>
+              <div class="summary__checkout">
+                <p class="summary__savings">Congrats! You’re saving $50.92 on your security bundle!</p>
+                <button type="button" class="button-primary">Checkout</button>
+              </div>
+            </div>
+            <button type="button" class="summary__save">Save my system for later</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      // Quantity steppers in the review
+      document.querySelectorAll('[data-review-qty]').forEach(function (stepper) {
+        var valueEl = stepper.querySelector('[data-qty-value]');
+        var minus = stepper.querySelector('[data-qty-minus]');
+        stepper.addEventListener('click', function (e) {
+          var btn = e.target.closest('button');
+          if (!btn || btn.disabled) return;
+          var v = parseInt(valueEl.textContent, 10) || 0;
+          v = btn.hasAttribute('data-qty-plus') ? v + 1 : Math.max(0, v - 1);
+          valueEl.textContent = v;
+          minus.disabled = v === 0;
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

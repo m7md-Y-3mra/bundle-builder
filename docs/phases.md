@@ -1,0 +1,96 @@
+# Phases
+
+Each phase = one SpecKit feature: `/speckit.specify` → `/speckit.clarify` → `/speckit.plan` →
+`/speckit.tasks` → `/speckit.implement`, on its own branch, merged to `main` when the checklist passes.
+Target: everything merged by **2026-12-10**, submit on **2026-12-11**.
+
+| Phase | Spec / branch | Scope | Requirements | Decisions | Day |
+|---|---|---|---|---|---|
+| 000 | `001-setup` | Tooling, tokens, fonts, assets, CI | D3 | D-10, D-11, D-14, D-15 | Sat 5 |
+| 001 | `002-data-state` | Catalog JSON + schema, reducer, selectors, persistence logic | R3, R10–R12, R18, R23–R24 | D-01–D-05, D-08, D-09, D-12, D-13, D-16 | Sun 6 |
+| 002 | `003-builder` | Accordion, step header, product card, chips, stepper, Next | R1–R14, R26 | D-03–D-07 | Mon 7 |
+| 003 | `004-review-panel` | Review groups and lines, synced steppers, summary | R15–R20, R26 | D-02, D-08, D-16 | Tue 8 |
+| 004 | `005-persistence` | Save link, restore on load, Checkout placeholder | R20–R22 | D-09 | Tue 8 |
+| 005 | `006-responsive-polish` | Tablet + phone layouts, fidelity pass, README | R26, R27, D1–D4 | D-04 | Wed 9 |
+| 006 | `007-api-deploy` | Hono API, Vercel deploy (bonus) | R25 | D-13, D-15 | Thu 10 |
+
+---
+
+## 000 · Setup (`001-setup`)
+
+**Build:** Vite + React + TS (strict), ESLint, Vitest + RTL (jsdom), `clsx`, `zod`. npm scripts:
+`dev`, `build`, `preview`, `lint`, `typecheck`, `test`, `test:watch`. `.nvmrc` (20), `engines`.
+`src/styles/tokens.css` + `fonts.css` + `global.css` from `docs/reference/*.html`. Fonts in
+`public/fonts/`, Figma assets in `public/assets/`. GitHub Actions: lint, typecheck, test, build.
+Empty folder skeleton from `docs/structure.md`.
+
+**Done when:**
+- [ ] Clean clone → `npm install && npm run dev` shows a page using Gilroy and a token color.
+- [ ] `npm run lint && npm run typecheck && npm test && npm run build` pass locally and in CI.
+- [ ] Every token in the reference `:root` exists in `tokens.css`.
+
+## 001 · Data & state (`002-data-state`)
+
+**Build:** `shared/catalog-schema.ts`, `data/catalog.json` (all 9 products, steps, seed, settings),
+`src/api/fetch-catalog.ts` (returns local JSON as a Promise), `src/domain/*` (line-key, money, reducer,
+selectors, persistence), `src/state/*` (provider, two contexts, hooks), app shell with loading/error states.
+No styled UI yet.
+
+**Done when:**
+- [ ] Seed state gives: Cameras "2 selected", total $209.87, pre-discount $260.79, savings $50.92,
+      financing $16.66 (tests).
+- [ ] R11/R12 scenario passes as a reducer + selector test (2 Black, switch to White → White 0, Black 2).
+- [ ] Hub cannot change; plan cannot exceed 1 (tests).
+- [ ] Invalid / missing saved data falls back to seed (tests).
+
+## 002 · Builder (`003-builder`)
+
+**Build:** `builder/`, `step/`, `product-card/` (row + stacked layouts), `variant-chips/`,
+`quantity-stepper/`, `price/`. Accordion with CSS animation, Next behavior, last-step button (D-07),
+chevrons + counts (D-04), selected border (D-05).
+
+**Done when:**
+- [ ] Desktop builder matches frame `68-9663` side by side (cards, chips, steppers, badges, step headers).
+- [ ] UI tests: R4/R5 accordion + Next, R8 selected border, R11 chip switch updates stepper.
+- [ ] Keyboard: Tab reaches every header, chip and stepper; Enter/Space work.
+
+## 003 · Review panel (`004-review-panel`)
+
+**Build:** `review-panel/`, `review-group/`, `review-line/` (D-08 naming + image), `summary/`
+(shipping, badge, financing, totals, savings, Checkout, Save link — Save does nothing yet).
+
+**Done when:**
+- [ ] Desktop review matches frame `68-9663` (except documented D-01/D-02 numbers).
+- [ ] UI test R19: change qty on a card → review line updates, and the reverse.
+- [ ] UI test R12: two variants of one product → two lines with "(Color)".
+
+## 004 · Persistence & Checkout (`005-persistence`)
+
+**Build:** Save link → `persistence.save()` + "Saved ✓" (`aria-live`, 2 s). Lazy init reads saved state.
+Checkout → simple confirmation (dialog or inline message, no navigation).
+
+**Done when:**
+- [ ] UI test R21/R22: change, save, re-mount the app → same quantities and active variants.
+- [ ] Changes without saving are not restored after re-mount.
+
+## 005 · Responsive & polish (`006-responsive-polish`)
+
+**Build:** ≤1024px review below builder, cards in a grid (`page-2.html`). ≤768px single column, phone
+sizes (`page-3.html`), collapsed-step counts (D-04). README: live link, run steps, decisions summary,
+tradeoffs, not done.
+
+**Done when:**
+- [ ] No horizontal scroll from 1440 down to 320px.
+- [ ] Manual fidelity checklist at 1440 ticked (spacing, type, colors, radii, all states).
+- [ ] README complete; a clean clone runs with the README steps only.
+
+## 006 · API & deploy — bonus (`007-api-deploy`)
+
+**Build:** `server/app.ts` (Hono, `GET /api/catalog`, validates with the shared schema),
+`server/dev.ts`, `api/[[...route]].ts`, Vite proxy, `npm run dev` starts both. `fetchCatalog()` switches
+to the API. Vercel project, live link in README.
+
+**Done when:**
+- [ ] `npm run dev` from a clean clone serves the app with data from the API.
+- [ ] Live Vercel URL works, including a reload after Save.
+- [ ] Stop here if time runs out — the app is complete after Phase 005.

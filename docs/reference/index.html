@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Build your security system – Bundle Builder</title>
+  <style>
+    /* ---------- Fonts (self-hosted in ./fonts) ---------- */
+    @font-face { font-family: "Gilroy"; src: url("fonts/Gilroy-Regular.woff") format("woff"), url("fonts/Gilroy-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+    @font-face { font-family: "Gilroy"; src: url("fonts/Gilroy-RegularItalic.woff") format("woff"), url("fonts/Gilroy-RegularItalic.ttf") format("truetype"); font-weight: 400; font-style: italic; font-display: swap; }
+    @font-face { font-family: "Gilroy"; src: url("fonts/Gilroy-Medium.woff") format("woff"), url("fonts/Gilroy-Medium.ttf") format("truetype"); font-weight: 500; font-style: normal; font-display: swap; }
+    @font-face { font-family: "Gilroy"; src: url("fonts/Gilroy-SemiBold.woff") format("woff"), url("fonts/Gilroy-SemiBold.ttf") format("truetype"); font-weight: 600; font-style: normal; font-display: swap; }
+    @font-face { font-family: "Gilroy"; src: url("fonts/Gilroy-Bold.woff") format("woff"), url("fonts/Gilroy-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+    /* TT Norms Pro (Checkout button only) is not in the font pack: uses an installed copy if present, otherwise Gilroy Bold */
+    @font-face { font-family: "TT Norms Pro"; src: local("TT Norms Pro Bold"), local("TTNormsPro-Bold"); font-weight: 700; font-style: normal; font-display: swap; }
+
+    /* ---------- Design tokens ---------- */
+    :root {
+      /* Colors */
+      --color-white: #ffffff;
+      --color-surface-blue: #edf4ff;
+      --color-purple: #4e2fd2;
+      --color-purple-70: rgba(78, 47, 210, 0.7);
+      --color-obsidian: #0b0d10;
+      --color-ink: #1f1f1f;
+      --color-ink-75: rgba(31, 31, 31, 0.75);
+      --color-label: #484848;
+      --color-gray-200: #f0f4f7;
+      --color-gray-300: #e6ebf0;
+      --color-gray-400: #ced6de;
+      --color-gray-500: #a8b2bd;
+      --color-gray-600: #6f7882;
+      --color-gray-70: #575757;
+      --color-disabled-bg: #f1f1f2;
+      --color-swatch-border: #cccccc;
+      --color-green: #0aa288;
+      --color-green-tint: rgba(29, 240, 187, 0.04);
+      --color-white-tint: rgba(255, 255, 255, 0.04);
+      --color-red: #d8392b;
+      --color-link: #0000ee;
+
+      /* Typography */
+      --font-primary: "Gilroy", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-button: "TT Norms Pro", var(--font-primary);
+      --fs-10: 10px;
+      --fs-12: 12px;
+      --fs-14: 14px;
+      --fs-16: 16px;
+      --fs-17: 17px;
+      --fs-18: 18px;
+      --fs-22: 22px;
+      --fs-24: 24px;
+      --ls-label: 1.6px;
+      --ls-title: 0.6px;
+      --ls-group: 0.36px;
+      --ls-item: 0.07px;
+
+      /* Spacing */
+      --space-1: 1px;
+      --space-2: 2px;
+      --space-3: 3px;
+      --space-4: 4px;
+      --space-5: 5px;
+      --space-6: 6px;
+      --space-8: 8px;
+      --space-10: 10px;
+      --space-11: 11px;
+      --space-12: 12px;
+      --space-13: 13px;
+      --space-15: 15px;
+      --space-16: 16px;
+      --space-19: 19px;
+      --space-20: 20px;
+      --space-24: 24px;
+      --space-29: 29px;
+      --space-31: 31px;
+      --space-46: 46px;
+      --space-49: 49px;
+
+      /* Radius */
+      --radius-2: 2px;
+      --radius-3: 3px;
+      --radius-4: 4px;
+      --radius-5: 5px;
+      --radius-7: 7px;
+      --radius-10: 10px;
+
+      /* Layout */
+      --builder-width: 768px;
+      --review-width: 399px;
+      --review-inner-width: 390px;
+    }
+
+    /* ---------- Base ---------- */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--color-white);
+      color: var(--color-obsidian);
+      font-family: var(--font-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    h1, h2, h3, p { margin: 0; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    img { display: block; max-width: none; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    s { text-decoration-thickness: from-font; text-decoration-skip-ink: none; }
+    .visually-hidden {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+
+    /* ---------- Page layout ---------- */
+    .page {
+      display: grid;
+      grid-template-columns: var(--builder-width) var(--review-width);
+      justify-content: center;
+      align-items: start;
+      column-gap: var(--space-29);
+      padding: var(--space-49) 0;
+    }
+
+    /* ---------- Builder (steps) ---------- */
+    .builder {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-13);
+      min-width: 0;
+    }
+
+    .step {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+      width: 100%;
+    }
+    .step--active {
+      background: var(--color-surface-blue);
+      border-radius: var(--radius-10);
+      padding-top: var(--space-15);
+    }
+    .step__label {
+      padding: 0 var(--space-15);
+      color: var(--color-label);
+      font-size: var(--fs-10);
+      font-weight: 500;
+      line-height: 1;
+      letter-spacing: var(--ls-label);
+      text-transform: uppercase;
+    }
+    .step--active .step__label { font-size: var(--fs-12); }
+
+    .step__panel {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-20) var(--space-15);
+      border-top: 0.5px solid var(--color-ink);
+      border-bottom: 0.5px solid var(--color-ink);
+    }
+    .step--active .step__panel {
+      flex-direction: column;
+      justify-content: center;
+      gap: var(--space-15);
+      border-bottom: 0;
+    }
+
+    .step__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+    .step__heading {
+      display: flex;
+      flex: 1 1 0;
+      align-items: center;
+      gap: var(--space-8);
+      min-width: 0;
+    }
+    .step__icon {
+      position: relative;
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+    }
+    .step__icon--plan { height: 27px; }
+    .step__icon img { width: 100%; height: 100%; }
+    .step__icon--sensors img {
+      position: absolute;
+      top: -2.98%;
+      left: -2.98%;
+      width: 105.96%;
+      height: 105.96%;
+    }
+    .step__icon-inner {
+      position: relative;
+      width: 17.97px;
+      height: 20px;
+    }
+    .step__icon-inner img {
+      position: absolute;
+      top: -3.75%;
+      left: -4.17%;
+      width: 108.34%;
+      height: 107.5%;
+    }
+    .step__title {
+      flex: 1 1 0;
+      min-width: 0;
+      color: var(--color-obsidian);
+      font-size: var(--fs-22);
+      font-weight: 600;
+      line-height: 1;
+    }
+    .step__status {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      gap: var(--space-4);
+      color: var(--color-purple);
+      font-size: var(--fs-14);
+      font-weight: 500;
+      line-height: 16px;
+      white-space: nowrap;
+    }
+    .step__caret {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: flex-end;
+    }
+    .step__caret img,
+    .step__status img { width: 12px; height: 12px; }
+
+    /* ---------- Product grid ---------- */
+    .product-grid {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-15);
+      width: 100%;
+    }
+    .product-grid__row {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-15);
+      width: 100%;
+    }
+    .product-grid__row--stretch { align-items: stretch; }
+
+    /* ---------- Product card ---------- */
+    .product-card {
+      position: relative;
+      display: flex;
+      flex: 1 1 0;
+      align-items: center;
+      gap: var(--space-13);
+      min-width: 0;
+      padding: var(--space-11);
+      overflow: hidden;
+      background: var(--color-white);
+      border-radius: var(--radius-10);
+      transition: box-shadow 0.2s ease;
+    }
+    /* Figma "inside" stroke: drawn over the padding, does not move the content */
+    .product-card--selected { box-shadow: inset 0 0 0 2px var(--color-purple-70); }
+    .product-grid__row .product-card--selected { gap: var(--space-19); }
+    .product-card--single {
+      flex: 0 0 auto;
+      width: 360px;
+      max-width: 100%;
+    }
+
+    .product-card__media {
+      position: relative;
+      flex-shrink: 0;
+      width: 101px;
+      height: 137px;
+      overflow: hidden;
+      background: var(--color-white);
+      border-radius: var(--radius-5);
+    }
+    .product-card__media img {
+      position: absolute;
+      left: 0;
+      width: 100%;
+    }
+    .product-card__media--cam-v4 img,
+    .product-card__media--pan img { top: 13.14%; height: 73.72%; }
+    .product-card__media--floodlight {
+      width: 100px;
+      height: 151px;
+      border-radius: 0;
+    }
+    .product-card__media--floodlight img { top: 16.89%; height: 66.23%; }
+    .product-card__media--square {
+      width: 101px;
+      height: 101px;
+      border-radius: 0;
+    }
+    .product-card__media--square img {
+      top: 0;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .product-card__badge {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-2) var(--space-6);
+      background: var(--color-purple);
+      border-radius: var(--radius-10);
+      color: var(--color-white);
+      font-size: var(--fs-12);
+      font-weight: 600;
+      line-height: normal;
+      white-space: nowrap;
+    }
+
+    .product-card__body {
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      gap: var(--space-10);
+      width: 205px;
+    }
+    .product-card__body--fluid {
+      flex: 1 1 0;
+      width: auto;
+      min-width: 0;
+    }
+    .product-card__info {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-8);
+      width: 100%;
+      letter-spacing: var(--ls-title);
+    }
+    .product-card__title {
+      width: 100%;
+      color: var(--color-ink);
+      font-size: var(--fs-16);
+      font-weight: 600;
+      line-height: 1;
+    }
+    .product-card__desc {
+      width: 100%;
+      color: var(--color-ink-75);
+      font-size: var(--fs-12);
+      font-weight: 500;
+      line-height: 1.3;
+    }
+    .product-card__link {
+      color: var(--color-link);
+      text-decoration: underline;
+      text-decoration-skip-ink: none;
+    }
+    .product-card__footer {
+      display: flex;
+      align-items: stretch;
+      gap: var(--space-10);
+      width: 100%;
+    }
+    .product-card__footer--wide { gap: var(--space-46); }
+
+    /* ---------- Color swatches ---------- */
+    .swatches {
+      display: flex;
+      align-items: flex-end;
+      gap: var(--space-6);
+    }
+    .swatch {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      width: 65px;
+      height: 26px;
+      padding: var(--space-1) var(--space-5);
+      background: var(--color-white);
+      border: 0.5px solid var(--color-swatch-border);
+      border-radius: var(--radius-2);
+      color: var(--color-ink);
+      font-size: var(--fs-10);
+      font-weight: 500;
+      line-height: 1;
+      letter-spacing: var(--ls-title);
+      white-space: nowrap;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .swatch--narrow { width: 63px; }
+    .swatch--tight { padding: var(--space-1) var(--space-3); background: var(--color-white-tint); }
+    .swatch--selected {
+      padding: var(--space-1) var(--space-3);
+      background: var(--color-green-tint);
+      border-color: var(--color-green);
+    }
+    .swatch__img {
+      flex-shrink: 0;
+      object-fit: cover;
+    }
+    .swatch__img--rounded { border-radius: var(--radius-5); }
+
+    /* ---------- Quantity stepper (card) ---------- */
+    .qty {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-10);
+      width: 80px;
+      padding: var(--space-4) 0;
+      border-radius: var(--radius-4);
+    }
+    .qty__btn {
+      position: relative;
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      padding: 0;
+      background: var(--color-gray-200);
+      border: 2px solid var(--color-gray-200);
+      border-radius: var(--radius-4);
+    }
+    .qty__btn--plus { border: 0; }
+    .qty__btn--muted {
+      background: var(--color-white);
+      border-color: var(--color-gray-300);
+    }
+    .qty__btn:disabled { cursor: not-allowed; }
+    .qty__btn .qty__icon--active { display: block; }
+    .qty__btn .qty__icon--muted { display: none; }
+    .qty__btn--muted .qty__icon--active { display: none; }
+    .qty__btn--muted .qty__icon--muted { display: block; }
+    .qty__value {
+      flex-shrink: 0;
+      color: var(--color-obsidian);
+      font-size: var(--fs-16);
+      font-weight: 500;
+      line-height: 20px;
+      white-space: nowrap;
+    }
+
+    /* ---------- Price (card) ---------- */
+    .price {
+      display: flex;
+      flex: 1 1 0;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      gap: var(--space-3);
+      min-width: 0;
+      font-size: var(--fs-16);
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: var(--ls-title);
+      text-align: right;
+    }
+    .price__old { width: 100%; color: var(--color-red); }
+    .price__new { width: 100%; color: var(--color-gray-70); }
+
+    /* ---------- Next button ---------- */
+    .button-outline {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 39px;
+      padding: var(--space-5) var(--space-24);
+      background: transparent;
+      border: 1px solid var(--color-purple);
+      border-radius: var(--radius-7);
+      color: var(--color-purple);
+      font-size: var(--fs-18);
+      font-weight: 600;
+      line-height: 24px;
+      white-space: nowrap;
+      transition: background-color 0.2s ease;
+    }
+    .button-outline:hover { background: rgba(78, 47, 210, 0.06); }
+
+    /* ---------- Review ---------- */
+    .review {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-5);
+      width: var(--review-width);
+      padding-top: var(--space-15);
+      background: var(--color-surface-blue);
+      border-radius: var(--radius-10);
+    }
+    .review__label {
+      width: 100%;
+      padding: 0 var(--space-15);
+      color: var(--color-label);
+      font-size: var(--fs-12);
+      font-weight: 500;
+      line-height: 1;
+      letter-spacing: var(--ls-label);
+      text-transform: uppercase;
+    }
+    .review__body {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: var(--space-10);
+      width: var(--review-inner-width);
+      padding: var(--space-20) var(--space-20) var(--space-31);
+      overflow: hidden;
+    }
+    .review__intro {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+      letter-spacing: var(--ls-title);
+    }
+    .review__title {
+      color: var(--color-ink);
+      font-size: var(--fs-22);
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .review__text {
+      color: var(--color-ink-75);
+      font-size: var(--fs-14);
+      font-weight: 500;
+      line-height: 1.3;
+    }
+    .review__groups {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-10);
+      width: 100%;
+    }
+
+    .review-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-8);
+      width: 100%;
+      padding-top: var(--space-15);
+      border-top: 1px solid var(--color-gray-400);
+    }
+    .review-group__title {
+      color: var(--color-gray-500);
+      font-size: var(--fs-12);
+      font-weight: 400;
+      line-height: 16px;
+      letter-spacing: var(--ls-group);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .review-group__list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-8);
+      width: 100%;
+    }
+    .review-group__list--loose { gap: var(--space-12); }
+
+    .review-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-16);
+      width: 100%;
+    }
+    .review-item--top { align-items: flex-start; }
+    .review-item__main {
+      display: flex;
+      flex: 1 1 0;
+      align-items: center;
+      gap: var(--space-12);
+      min-width: 0;
+    }
+    .review-item__thumb {
+      position: relative;
+      flex-shrink: 0;
+      width: 41px;
+      height: 41px;
+      overflow: hidden;
+      background: var(--color-white);
+      border-radius: var(--radius-5);
+    }
+    .review-item__thumb--short { height: 40px; }
+    .review-item__thumb img {
+      width: 100%;
+      height: 100%;
+      border-radius: var(--radius-5);
+    }
+    .review-item__thumb--cover img { object-fit: cover; }
+    .review-item__thumb--inset-12 img {
+      position: absolute;
+      top: 12%;
+      left: 12%;
+      width: 76%;
+      height: 76%;
+    }
+    .review-item__thumb--inset-8 img {
+      position: absolute;
+      top: 8.33%;
+      left: 8.33%;
+      width: 83.33%;
+      height: 83.33%;
+    }
+    .review-item__thumb--icon img {
+      position: absolute;
+      top: 5.9px;
+      left: 6px;
+      width: 29px;
+      height: 29px;
+    }
+    .review-item__name {
+      flex: 1 1 0;
+      min-width: 0;
+      color: var(--color-obsidian);
+      font-size: var(--fs-14);
+      font-weight: 500;
+      line-height: 16px;
+      letter-spacing: var(--ls-item);
+    }
+    .review-item__price {
+      display: flex;
+      flex-shrink: 0;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      font-size: var(--fs-14);
+      line-height: 16px;
+      letter-spacing: var(--ls-item);
+      text-align: right;
+      white-space: nowrap;
+    }
+    .review-item__old { color: var(--color-gray-600); font-weight: 500; }
+    .review-item__new { color: var(--color-purple); font-weight: 600; }
+
+    /* Review quantity stepper */
+    .review-qty {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: space-between;
+      width: 72px;
+      padding: var(--space-4) 0;
+      border-radius: var(--radius-4);
+    }
+    .review-qty__btn {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      padding: 0;
+      background: var(--color-white);
+      border: 0;
+      border-radius: var(--radius-4);
+    }
+    .review-qty__btn:disabled {
+      background: var(--color-disabled-bg);
+      border: 1px solid var(--color-gray-400);
+      cursor: not-allowed;
+    }
+    .review-qty__value {
+      width: 8px;
+      color: var(--color-obsidian);
+      font-size: var(--fs-14);
+      font-weight: 600;
+      line-height: 16px;
+    }
+
+    /* Plan row */
+    .plan {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      width: 100%;
+    }
+    .plan__name {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      gap: var(--space-3);
+      color: #000000;
+      font-size: var(--fs-16);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.032px;
+      white-space: nowrap;
+    }
+    .plan__name img { width: 20px; height: 23.704px; }
+    .plan__accent { color: var(--color-purple); }
+
+    /* Summary */
+    .summary {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-8);
+      width: 100%;
+    }
+    .summary__card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      width: 100%;
+    }
+    .summary__totals {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+    .summary__badge {
+      flex-shrink: 0;
+      width: 78px;
+      height: 78px;
+      object-fit: cover;
+    }
+    .summary__pricing {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      gap: var(--space-8);
+      align-self: stretch;
+    }
+    .summary__pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 18px;
+      padding: 0 var(--space-8);
+      overflow: hidden;
+      background: var(--color-purple);
+      border-radius: var(--radius-3);
+      color: var(--color-white);
+      font-size: var(--fs-12);
+      font-weight: 500;
+      line-height: 1;
+      letter-spacing: -0.6px;
+      white-space: nowrap;
+    }
+    .summary__prices {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-8);
+      white-space: nowrap;
+    }
+    .summary__old {
+      color: var(--color-gray-600);
+      font-size: var(--fs-18);
+      font-weight: 500;
+      line-height: 20px;
+      letter-spacing: 0.045px;
+    }
+    .summary__new {
+      color: var(--color-purple);
+      font-size: var(--fs-24);
+      font-weight: 700;
+      line-height: 32px;
+      letter-spacing: -0.03px;
+    }
+    .summary__checkout {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      width: 100%;
+      padding-top: var(--space-10);
+    }
+    .summary__savings {
+      width: 100%;
+      color: var(--color-green);
+      font-size: var(--fs-12);
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: -0.056px;
+      text-align: center;
+    }
+    .button-primary {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: var(--space-13) var(--space-16);
+      background: var(--color-purple);
+      border: 0;
+      border-radius: var(--radius-4);
+      color: var(--color-white);
+      font-family: var(--font-button);
+      font-size: var(--fs-17);
+      font-weight: 700;
+      line-height: 22px;
+      text-align: center;
+      transition: background-color 0.2s ease;
+    }
+    .button-primary:hover { background: #4329b8; }
+    .summary__save {
+      width: 100%;
+      padding: 0;
+      background: none;
+      border: 0;
+      color: var(--color-label);
+      font-size: var(--fs-14);
+      font-style: italic;
+      font-weight: 400;
+      line-height: 1.2;
+      letter-spacing: -0.016px;
+      text-align: center;
+      text-decoration: underline;
+      text-decoration-skip-ink: none;
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--color-purple);
+      outline-offset: 2px;
+    }
+
+    /* ---------- Tablet (≤1024px) ---------- */
+    @media (max-width: 1024px) {
+      .page {
+        grid-template-columns: minmax(0, var(--builder-width));
+        row-gap: var(--space-13);
+        padding: var(--space-49) var(--space-20);
+      }
+      .review { width: 100%; }
+      .review__body { width: 100%; }
+    }
+
+    /* ---------- Mobile (≤768px) ---------- */
+    @media (max-width: 768px) {
+      .page {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 0;
+      }
+      .step__icon,
+      .step__icon--plan { width: 20px; height: 20px; }
+      .step__title { font-size: var(--fs-18); }
+      .product-grid__row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .product-card,
+      .product-card--single { width: 100%; flex: 0 0 auto; }
+      .product-card__body { flex: 1 1 0; width: auto; min-width: 0; max-width: 205px; }
+      .product-card__body--fluid { max-width: none; }
+      .review__title { white-space: normal; }
+      .swatches { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <h1 class="visually-hidden">Build your security system</h1>
+
+    <!-- ================= Builder ================= -->
+    <div class="builder">
+
+      <!-- Step 1 -->
+      <section class="step step--active" aria-labelledby="step-1-title">
+        <p class="step__label">Step 1 of 4</p>
+        <div class="step__panel">
+          <header class="step__header">
+            <div class="step__heading">
+              <span class="step__icon"><img src="assets/icon-cameras.svg" alt="" width="26" height="26"></span>
+              <h2 class="step__title" id="step-1-title">Choose your cameras</h2>
+            </div>
+            <p class="step__status"><span data-selected-count>2</span>&nbsp;selected <img src="assets/icon-caret-up.svg" alt="" width="12" height="12"></p>
+          </header>
+
+          <div class="product-grid">
+            <div class="product-grid__row">
+              <!-- Wyze Cam v4 -->
+              <article class="product-card product-card--selected" data-product>
+                <div class="product-card__media product-card__media--cam-v4">
+                  <img src="assets/wyze-cam-v4.png" alt="Wyze Cam v4 indoor/outdoor security camera in white">
+                  <span class="product-card__badge">Save 22%</span>
+                </div>
+                <div class="product-card__body product-card__body--fluid">
+                  <div class="product-card__info">
+                    <h3 class="product-card__title">Wyze Cam v4</h3>
+                    <p class="product-card__desc">The clearest Wyze Cam ever made. <a class="product-card__link" href="#">Learn More</a></p>
+                  </div>
+                  <div class="swatches" role="group" aria-label="Wyze Cam v4 color">
+                    <button type="button" class="swatch swatch--selected" aria-pressed="true">
+                      <img class="swatch__img swatch__img--rounded" src="assets/swatch-cam-v4-white.png" alt="" width="28" height="28">White
+                    </button>
+                    <button type="button" class="swatch swatch--narrow" aria-pressed="false">
+                      <img class="swatch__img swatch__img--rounded" src="assets/swatch-cam-v4-grey.png" alt="" width="28" height="27">Grey
+                    </button>
+                    <button type="button" class="swatch" aria-pressed="false">
+                      <img class="swatch__img swatch__img--rounded" src="assets/swatch-cam-v4-black.png" alt="" width="23" height="22">Black
+                    </button>
+                  </div>
+                  <div class="product-card__footer">
+                    <div class="qty" data-qty>
+                      <button type="button" class="qty__btn qty__btn--muted" data-qty-minus aria-label="Decrease Wyze Cam v4 quantity">
+                        <img class="qty__icon--active" src="assets/icon-minus-card-active.svg" alt="" width="8" height="1.6">
+                        <img class="qty__icon--muted" src="assets/icon-minus-card.svg" alt="" width="8" height="1.6">
+                      </button>
+                      <span class="qty__value" data-qty-value aria-live="polite">1</span>
+                      <button type="button" class="qty__btn qty__btn--plus" data-qty-plus aria-label="Increase Wyze Cam v4 quantity">
+                        <img src="assets/icon-plus-card.svg" alt="" width="8" height="8">
+                      </button>
+                    </div>
+                    <p class="price"><s class="price__old">$35.98</s><span class="price__new">$27.98</span></p>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Wyze Cam Pan v3 -->
+              <article class="product-card product-card--selected" data-product>
+                <div class="product-card__media product-card__media--pan">
+                  <img src="assets/wyze-cam-pan-v3.png" alt="Wyze Cam Pan v3 pan and tilt security camera in white">
+                  <span class="product-card__badge">Save 12%</span>
+                </div>
+                <div class="product-card__body">
+                  <div class="product-card__info">
+                    <h3 class="product-card__title">Wyze Cam Pan v3</h3>
+                    <p class="product-card__desc">360° pan and 180° tilt security camera. <a class="product-card__link" href="#">Learn More</a></p>
+                  </div>
+                  <div class="swatches" role="group" aria-label="Wyze Cam Pan v3 color">
+                    <button type="button" class="swatch swatch--selected" aria-pressed="true">
+                      <img class="swatch__img" src="assets/swatch-cam-pan-v3-white.png" alt="" width="22" height="22">White
+                    </button>
+                    <button type="button" class="swatch" aria-pressed="false">
+                      <img class="swatch__img" src="assets/swatch-cam-pan-v3-black.png" alt="" width="22" height="22">Black
+                    </button>
+                  </div>
+                  <div class="product-card__footer">
+                    <div class="qty" data-qty>
+                      <button type="button" class="qty__btn" data-qty-minus aria-label="Decrease Wyze Cam Pan v3 quantity">
+                        <img class="qty__icon--active" src="assets/icon-minus-card-active.svg" alt="" width="8" height="1.6">
+                        <img class="qty__icon--muted" src="assets/icon-minus-card.svg" alt="" width="8" height="1.6">
+                      </button>
+                      <span class="qty__value" data-qty-value aria-live="polite">2</span>
+                      <button type="button" class="qty__btn qty__btn--plus" data-qty-plus aria-label="Increase Wyze Cam Pan v3 quantity">
+                        <img src="assets/icon-plus-card.svg" alt="" width="8" height="8">
+                      </button>
+                    </div>
+                    <p class="price"><s class="price__old">$39.98</s><span class="price__new">$34.98</span></p>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <div class="product-grid__row product-grid__row--stretch">
+              <!-- Wyze Cam Floodlight v2 -->
+              <article class="product-card" data-product>
+                <div class="product-card__media product-card__media--floodlight">
+                  <img src="assets/wyze-cam-floodlight-v2.png" alt="Wyze Cam Floodlight v2 camera with two floodlights in white">
+                  <span class="product-card__badge">Save 22%</span>
+                </div>
+                <div class="product-card__body">
+                  <div class="product-card__info">
+                    <h3 class="product-card__title">Wyze Cam Floodlight v2</h3>
+                    <p class="product-card__desc">2K floodlight camera with a 160° wide-angle view for your garage. <a class="product-card__link" href="#">Learn More</a></p>
+                    <div class="swatches" role="group" aria-label="Wyze Cam Floodlight v2 color">
+                      <button type="button" class="swatch swatch--tight" aria-pressed="false">
+                        <img class="swatch__img" src="assets/swatch-floodlight-white.png" alt="" width="24" height="25">White
+                      </button>
+                      <button type="button" class="swatch" aria-pressed="false">
+                        <img class="swatch__img" src="assets/swatch-floodlight-black.png" alt="" width="22" height="22">Black
+                      </button>
+                    </div>
+                  </div>
+                  <div class="product-card__footer product-card__footer--wide">
+                    <div class="qty" data-qty>
+                      <button type="button" class="qty__btn qty__btn--muted" data-qty-minus aria-label="Decrease Wyze Cam Floodlight v2 quantity" disabled>
+                        <img class="qty__icon--active" src="assets/icon-minus-card-active.svg" alt="" width="8" height="1.6">
+                        <img class="qty__icon--muted" src="assets/icon-minus-card.svg" alt="" width="8" height="1.6">
+                      </button>
+                      <span class="qty__value" data-qty-value aria-live="polite">0</span>
+                      <button type="button" class="qty__btn qty__btn--plus" data-qty-plus aria-label="Increase Wyze Cam Floodlight v2 quantity">
+                        <img src="assets/icon-plus-card-alt.svg" alt="" width="8" height="8">
+                      </button>
+                    </div>
+                    <p class="price"><s class="price__old">$89.98</s><span class="price__new">$69.98</span></p>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Wyze Duo Cam Doorbell -->
+              <article class="product-card" data-product>
+                <div class="product-card__media product-card__media--square">
+                  <img src="assets/wyze-duo-cam-doorbell.png" alt="Wyze Duo Cam Doorbell with chime in black">
+                </div>
+                <div class="product-card__body">
+                  <div class="product-card__info">
+                    <h3 class="product-card__title">Wyze Duo Cam Doorbell</h3>
+                    <p class="product-card__desc">Two cameras. Two views. Double the porch protection.<br> <a class="product-card__link" href="#">Learn More</a></p>
+                  </div>
+                  <div class="product-card__footer product-card__footer--wide">
+                    <div class="qty" data-qty>
+                      <button type="button" class="qty__btn qty__btn--muted" data-qty-minus aria-label="Decrease Wyze Duo Cam Doorbell quantity" disabled>
+                        <img class="qty__icon--active" src="assets/icon-minus-card-active.svg" alt="" width="8" height="1.6">
+                        <img class="qty__icon--muted" src="assets/icon-minus-card.svg" alt="" width="8" height="1.6">
+                      </button>
+                      <span class="qty__value" data-qty-value aria-live="polite">0</span>
+                      <button type="button" class="qty__btn qty__btn--plus" data-qty-plus aria-label="Increase Wyze Duo Cam Doorbell quantity">
+                        <img src="assets/icon-plus-card-alt.svg" alt="" width="8" height="8">
+                      </button>
+                    </div>
+                    <p class="price"><span class="price__new">$69.98</span></p>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Wyze Battery Cam Pro -->
+          <article class="product-card product-card--single" data-product>
+            <div class="product-card__media product-card__media--square">
+              <img src="assets/wyze-battery-cam-pro.png" alt="Wyze Battery Cam Pro wire-free security camera in white">
+            </div>
+            <div class="product-card__body">
+              <div class="product-card__info">
+                <h3 class="product-card__title">Wyze Battery Cam Pro</h3>
+                <p class="product-card__desc">Protect anywhere. See everything in 2.5K HDR. No power outlet or electrician needed.&nbsp; <a class="product-card__link" href="#">Learn More</a></p>
+                <div class="swatches" role="group" aria-label="Wyze Battery Cam Pro color">
+                  <button type="button" class="swatch swatch--tight" aria-pressed="false">
+                    <img class="swatch__img" src="assets/wyze-battery-cam-pro.png" alt="" width="22" height="22">White
+                  </button>
+                  <button type="button" class="swatch" aria-pressed="false">
+                    <img class="swatch__img" src="assets/swatch-battery-cam-pro-black.png" alt="" width="22" height="22">Black
+                  </button>
+                </div>
+              </div>
+              <div class="product-card__footer product-card__footer--wide">
+                <div class="qty" data-qty>
+                  <button type="button" class="qty__btn qty__btn--muted" data-qty-minus aria-label="Decrease Wyze Battery Cam Pro quantity" disabled>
+                    <img class="qty__icon--active" src="assets/icon-minus-card-active.svg" alt="" width="8" height="1.6">
+                    <img class="qty__icon--muted" src="assets/icon-minus-card.svg" alt="" width="8" height="1.6">
+                  </button>
+                  <span class="qty__value" data-qty-value aria-live="polite">0</span>
+                  <button type="button" class="qty__btn qty__btn--plus" data-qty-plus aria-label="Increase Wyze Battery Cam Pro quantity">
+                    <img src="assets/icon-plus-card-alt.svg" alt="" width="8" height="8">
+                  </button>
+                </div>
+                <p class="price"><span class="price__new">$89.98</span></p>
+              </div>
+            </div>
+          </article>
+
+          <button type="button" class="button-outline">Next: Choose your plan</button>
+        </div>
+      </section>
+
+      <!-- Step 2 -->
+      <section class="step" aria-labelledby="step-2-title">
+        <p class="step__label">Step 2 of 4</p>
+        <div class="step__panel">
+          <div class="step__heading">
+            <span class="step__icon step__icon--plan"><img src="assets/icon-plan.svg" alt="" width="26" height="27"></span>
+            <h2 class="step__title" id="step-2-title">Choose your plan</h2>
+          </div>
+          <span class="step__caret"><img src="assets/icon-caret-down.svg" alt="" width="12" height="12"></span>
+        </div>
+      </section>
+
+      <!-- Step 3 -->
+      <section class="step" aria-labelledby="step-3-title">
+        <p class="step__label">Step 3 of 4</p>
+        <div class="step__panel">
+          <div class="step__heading">
+            <span class="step__icon step__icon--sensors"><img src="assets/icon-sensors.svg" alt=""></span>
+            <h2 class="step__title" id="step-3-title">Choose your sensors</h2>
+          </div>
+          <span class="step__caret"><img src="assets/icon-caret-down.svg" alt="" width="12" height="12"></span>
+        </div>
+      </section>
+
+      <!-- Step 4 -->
+      <section class="step" aria-labelledby="step-4-title">
+        <p class="step__label">Step 4 of 4</p>
+        <div class="step__panel">
+          <div class="step__heading">
+            <span class="step__icon"><span class="step__icon-inner"><img src="assets/icon-extra-protection.svg" alt=""></span></span>
+            <h2 class="step__title" id="step-4-title">Add extra protection</h2>
+          </div>
+          <span class="step__caret"><img src="assets/icon-caret-down.svg" alt="" width="12" height="12"></span>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= Review ================= -->
+    <aside class="review" aria-labelledby="review-title">
+      <p class="review__label">Review</p>
+      <div class="review__body">
+        <div class="review__intro">
+          <h2 class="review__title" id="review-title">Your security system</h2>
+          <p class="review__text">Review your personalized protection system designed to keep what matters most safe.</p>
+        </div>
+
+        <div class="review__groups">
+          <!-- Cameras -->
+          <section class="review-group" aria-label="Cameras">
+            <h3 class="review-group__title">Cameras</h3>
+            <ul class="review-group__list review-group__list--loose">
+              <li class="review-item review-item--top">
+                <div class="review-item__main">
+                  <span class="review-item__thumb"><img src="assets/wyze-cam-v4.png" alt="Wyze Cam v4 in white"></span>
+                  <p class="review-item__name">Wyze Cam v4</p>
+                  <div class="review-qty" data-review-qty>
+                    <button type="button" class="review-qty__btn" data-qty-minus aria-label="Decrease Wyze Cam v4 quantity"><img src="assets/icon-minus.svg" alt="" width="8" height="1.6"></button>
+                    <span class="review-qty__value" data-qty-value aria-live="polite">1</span>
+                    <button type="button" class="review-qty__btn" data-qty-plus aria-label="Increase Wyze Cam v4 quantity"><img src="assets/icon-plus.svg" alt="" width="8" height="8"></button>
+                  </div>
+                </div>
+                <p class="review-item__price"><s class="review-item__old">$35.98</s><span class="review-item__new">$27.98</span></p>
+              </li>
+              <li class="review-item review-item--top">
+                <div class="review-item__main">
+                  <span class="review-item__thumb review-item__thumb--cover"><img src="assets/wyze-cam-pan-v3.png" alt="Wyze Cam Pan v3 in white"></span>
+                  <p class="review-item__name">Wyze Cam Pan v3</p>
+                  <div class="review-qty" data-review-qty>
+                    <button type="button" class="review-qty__btn" data-qty-minus aria-label="Decrease Wyze Cam Pan v3 quantity"><img src="assets/icon-minus.svg" alt="" width="8" height="1.6"></button>
+                    <span class="review-qty__value" data-qty-value aria-live="polite">2</span>
+                    <button type="button" class="review-qty__btn" data-qty-plus aria-label="Increase Wyze Cam Pan v3 quantity"><img src="assets/icon-plus.svg" alt="" width="8" height="8"></button>
+                  </div>
+                </div>
+                <p class="review-item__price"><s class="review-item__old">$57.98</s><span class="review-item__new">$47.98</span></p>
+              </li>
+            </ul>
+          </section>
+
+          <!-- Sensors -->
+          <section class="review-group" aria-label="Sensors">
+            <h3 class="review-group__title">Sensors</h3>
+            <ul class="review-group__list">
+              <li class="review-item">
+                <div class="review-item__main">
+                  <span class="review-item__thumb review-item__thumb--inset-12"><img src="assets/wyze-sense-motion-sensor.png" alt="Wyze Sense Motion Sensor"></span>
+                  <p class="review-item__name">Wyze Sense Motion Sensor</p>
+                  <div class="review-qty" data-review-qty>
+                    <button type="button" class="review-qty__btn" data-qty-minus aria-label="Decrease Wyze Sense Motion Sensor quantity"><img src="assets/icon-minus.svg" alt="" width="8" height="1.6"></button>
+                    <span class="review-qty__value" data-qty-value aria-live="polite">2</span>
+                    <button type="button" class="review-qty__btn" data-qty-plus aria-label="Increase Wyze Sense Motion Sensor quantity"><img src="assets/icon-plus.svg" alt="" width="8" height="8"></button>
+                  </div>
+                </div>
+                <p class="review-item__price"><span class="review-item__new">$59.98</span></p>
+              </li>
+              <li class="review-item">
+                <div class="review-item__main">
+                  <span class="review-item__thumb review-item__thumb--short review-item__thumb--inset-8"><img src="assets/wyze-sense-hub.png" alt="Wyze Sense Hub"></span>
+                  <p class="review-item__name">Wyze Sense Hub (Required)</p>
+                  <div class="review-qty">
+                    <button type="button" class="review-qty__btn" aria-label="Decrease Wyze Sense Hub quantity" disabled><img src="assets/icon-minus-disabled.svg" alt="" width="8" height="1.6"></button>
+                    <span class="review-qty__value">1</span>
+                    <button type="button" class="review-qty__btn" aria-label="Increase Wyze Sense Hub quantity" disabled><img src="assets/icon-plus-disabled.svg" alt="" width="8" height="8"></button>
+                  </div>
+                </div>
+                <p class="review-item__price"><s class="review-item__old">$29.92</s><span class="review-item__new">FREE</span></p>
+              </li>
+            </ul>
+          </section>
+
+          <!-- Accessories -->
+          <section class="review-group" aria-label="Accessories">
+            <h3 class="review-group__title">Accessories</h3>
+            <ul class="review-group__list">
+              <li class="review-item">
+                <div class="review-item__main">
+                  <span class="review-item__thumb"><img src="assets/wyze-microsd-256gb.png" alt="Black 256GB Wyze microSD card, Class 10 and UHS-3 (U3)"></span>
+                  <p class="review-item__name">Wyze MicroSD Card (256GB)</p>
+                  <div class="review-qty" data-review-qty>
+                    <button type="button" class="review-qty__btn" data-qty-minus aria-label="Decrease Wyze MicroSD Card quantity"><img src="assets/icon-minus.svg" alt="" width="8" height="1.6"></button>
+                    <span class="review-qty__value" data-qty-value aria-live="polite">2</span>
+                    <button type="button" class="review-qty__btn" data-qty-plus aria-label="Increase Wyze MicroSD Card quantity"><img src="assets/icon-plus.svg" alt="" width="8" height="8"></button>
+                  </div>
+                </div>
+                <p class="review-item__price"><span class="review-item__new">$41.96</span></p>
+              </li>
+            </ul>
+          </section>
+
+          <!-- Plan -->
+          <section class="review-group" aria-label="Plan">
+            <h3 class="review-group__title">Plan</h3>
+            <div class="plan">
+              <p class="plan__name"><img src="assets/icon-cam-unlimited.svg" alt="" width="20" height="24">Cam&nbsp;<span class="plan__accent">Unlimited</span></p>
+              <p class="review-item__price"><s class="review-item__old">$12.99/mo</s><span class="review-item__new">$9.99/mo</span></p>
+            </div>
+          </section>
+
+          <!-- Shipping -->
+          <section class="review-group" aria-label="Shipping">
+            <div class="review-item">
+              <div class="review-item__main">
+                <span class="review-item__thumb review-item__thumb--icon"><img src="assets/icon-delivery.svg" alt="" width="29" height="29"></span>
+                <p class="review-item__name">Fast Shipping</p>
+              </div>
+              <p class="review-item__price"><s class="review-item__old">$5.99</s><span class="review-item__new">FREE</span></p>
+            </div>
+          </section>
+        </div>
+
+        <!-- Summary -->
+        <div class="summary">
+          <div class="summary__card">
+            <div class="summary__totals">
+              <img class="summary__badge" src="assets/satisfaction-badge.png" alt="100% Wyze satisfaction guarantee badge" width="78" height="78">
+              <div class="summary__pricing">
+                <p class="summary__pill">as low as $19.19/mo</p>
+                <p class="summary__prices"><s class="summary__old">$238.81</s><span class="summary__new">$187.89</span></p>
+              </div>
+            </div>
+            <div class="summary__checkout">
+              <p class="summary__savings">Congrats! You’re saving $50.92 on your security bundle!</p>
+              <button type="button" class="button-primary">Checkout</button>
+            </div>
+          </div>
+          <button type="button" class="summary__save">Save my system for later</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      // Color swatches: one selected per group
+      document.querySelectorAll('.swatches').forEach(function (group) {
+        group.addEventListener('click', function (e) {
+          var btn = e.target.closest('.swatch');
+          if (!btn) return;
+          group.querySelectorAll('.swatch').forEach(function (s) {
+            var on = s === btn;
+            s.classList.toggle('swatch--selected', on);
+            s.setAttribute('aria-pressed', String(on));
+          });
+        });
+      });
+
+      var countEl = document.querySelector('[data-selected-count]');
+      function updateSelectedCount() {
+        var n = 0;
+        document.querySelectorAll('[data-product]').forEach(function (card) {
+          var v = parseInt(card.querySelector('[data-qty-value]').textContent, 10);
+          card.classList.toggle('product-card--selected', v > 0);
+          if (v > 0) n++;
+        });
+        if (countEl) countEl.textContent = n;
+      }
+
+      // Quantity steppers (cards + review)
+      document.querySelectorAll('[data-qty], [data-review-qty]').forEach(function (stepper) {
+        var valueEl = stepper.querySelector('[data-qty-value]');
+        var minus = stepper.querySelector('[data-qty-minus]');
+        var isCard = stepper.hasAttribute('data-qty');
+        stepper.addEventListener('click', function (e) {
+          var btn = e.target.closest('button');
+          if (!btn || btn.disabled) return;
+          var v = parseInt(valueEl.textContent, 10) || 0;
+          v = btn.hasAttribute('data-qty-plus') ? v + 1 : Math.max(0, v - 1);
+          valueEl.textContent = v;
+          minus.disabled = v === 0;
+          if (isCard) {
+            minus.classList.toggle('qty__btn--muted', v <= 1);
+            updateSelectedCount();
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
