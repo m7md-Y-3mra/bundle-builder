@@ -188,3 +188,18 @@ Each decision links to the open question in `docs/brief.md` (§7).
   that reproduces the Figma's $238.81 from its own line values.
 - **Savings** = pre-discount total − total.
 - **Financing** = see D-02.
+
+---
+
+# Assets
+
+## D-17 · Gilroy font files are committed
+
+- **Decision:** The Gilroy font files are committed to the repo (`public/fonts/` for the app,
+  `docs/reference/fonts/` for the design reference). Only the weights the design uses are kept:
+  Regular, Regular Italic, Medium, SemiBold, Bold.
+- **Why:** Without them, a clean clone and the live demo render a fallback font, and the reviewer would
+  see a different design than the Figma (R26).
+- **Note for the README:** Gilroy is a commercial font, taken from a public repository and included only
+  so this prototype matches the design for evaluation. TT Norms Pro (Checkout button) is not available;
+  the button uses Gilroy Bold.
