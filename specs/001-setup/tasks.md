@@ -48,14 +48,14 @@ needs (lint, typecheck, tokens, base styles) are in Phase 2, because AGENTS.md r
 source exists.
 
 - [X] T001 Ask the user for OK, then commit the pending docs/spec work: `AGENTS.md`, `docs/decisions.md`, `docs/phases.md`, `.specify/feature.json`, `specs/001-setup/` → `docs: phase 000 spec, plan, D-15/D-18`
-- [ ] T002 Create minimal `package.json`: `"name": "bundle-builder"`, `"version": "0.0.0"`, `"private": true`, `"type": "module"`, `"engines": { "node": ">=22.12.0" }`, scripts only `"format": "prettier --write ."` and `"format:check": "prettier --check ."`
-- [ ] T003 [P] Create `.nvmrc` containing exactly `24` (one line)
-- [ ] T004 [P] Create `.gitignore` with: `node_modules/`, `dist/`, `coverage/`, `*.local`, `*.tsbuildinfo`, `.DS_Store`
-- [ ] T005 Install Prettier: `npm install -D prettier@^3.10.2` (creates `package-lock.json`)
-- [ ] T006 [P] Create `.prettierrc.json` containing `{}`
-- [ ] T007 [P] Create `.prettierignore` with one entry per line: `docs/reference/`, `.specify/`, `specs/`, `package-lock.json`, `dist/`, `coverage/`
-- [ ] T008 Run `npx prettier --write package.json .prettierrc.json`, then commit `package.json`, `package-lock.json`, `.nvmrc`, `.gitignore`, `.prettierrc.json`, `.prettierignore` → `chore: add Prettier config`
-- [ ] T009 Run `npx prettier --list-different .` and show the file list to the user (expected: `.claude/` skill Markdown, `docs/*.md`, `AGENTS.md`, `CLAUDE.md`). Do not change `.prettierignore` without the user's approval. Then `npm run format`, confirm `npm run format:check` exits 0, and commit only those pre-existing files → `style: format codebase with Prettier`
+- [X] T002 Create minimal `package.json`: `"name": "bundle-builder"`, `"version": "0.0.0"`, `"private": true`, `"type": "module"`, `"engines": { "node": ">=22.12.0" }`, scripts only `"format": "prettier --write ."` and `"format:check": "prettier --check ."`
+- [X] T003 [P] Create `.nvmrc` containing exactly `24` (one line)
+- [X] T004 [P] Create `.gitignore` with: `node_modules/`, `dist/`, `coverage/`, `*.local`, `*.tsbuildinfo`, `.DS_Store`
+- [X] T005 Install Prettier: `npm install -D prettier@^3.10.2` (creates `package-lock.json`)
+- [X] T006 [P] Create `.prettierrc.json` containing `{}`
+- [X] T007 [P] Create `.prettierignore` with one entry per line: `docs/reference/`, `.specify/`, `specs/`, `package-lock.json`, `dist/`, `coverage/`
+- [X] T008 Run `npx prettier --write package.json .prettierrc.json`, then commit `package.json`, `package-lock.json`, `.nvmrc`, `.gitignore`, `.prettierrc.json`, `.prettierignore` → `chore: add Prettier config`
+- [X] T009 Run `npx prettier --list-different .` and show the file list to the user (expected: `.claude/` skill Markdown, `docs/*.md`, `AGENTS.md`, `CLAUDE.md`). Do not change `.prettierignore` without the user's approval. Then `npm run format`, confirm `npm run format:check` exits 0, and commit only those pre-existing files → `style: format codebase with Prettier`
 
 **Checkpoint**: `git log --oneline` shows the `style:` commit before any source/config commit; `git show --stat HEAD` lists only pre-existing files.
 
@@ -72,21 +72,21 @@ phase therefore happens at the end of US1.
 
 ### Package scripts and install
 
-- [ ] T010 Add the remaining scripts to `package.json` exactly as in `specs/001-setup/contracts/scripts.md`: `"dev": "vite"`, `"build": "tsc -b && vite build"`, `"preview": "vite preview"`, `"lint": "eslint . --max-warnings 0"`, `"typecheck": "tsc -b"`, `"test": "vitest run"`, `"test:watch": "vitest"` (keep `format`, `format:check`)
-- [ ] T011 Install runtime dependencies: `npm install react@^19.3.1 react-dom@^19.3.1 clsx@^2.1.1 zod@^4.6.7`
-- [ ] T012 Install dev dependencies (D-18 pins) in one command: `npm install -D vite@^8.4.1 @vitejs/plugin-react@^6.3.1 typescript@~6.0.3 vitest@^5.1.2 jsdom@^31.0.1 @testing-library/react@^16.3.3 @testing-library/dom@^10.4.2 @testing-library/user-event@^14.6.14 @testing-library/jest-dom@^8.0.0 eslint@^9.39.5 @eslint/js@^9.39.5 typescript-eslint@^8.74.0 eslint-plugin-react-hooks@^7.1.1 eslint-plugin-react-refresh@^0.5.8 eslint-plugin-jsx-a11y@^6.10.2 eslint-config-prettier@^10.1.9 globals@^17.15.0 @types/react@^19.3.3 @types/react-dom@^19.3.0 @types/node@^24.19.4` — must finish with no `ERESOLVE`; `npm ls` must report no invalid/missing peers
+- [X] T010 Add the remaining scripts to `package.json` exactly as in `specs/001-setup/contracts/scripts.md`: `"dev": "vite"`, `"build": "tsc -b && vite build"`, `"preview": "vite preview"`, `"lint": "eslint . --max-warnings 0"`, `"typecheck": "tsc -b"`, `"test": "vitest run"`, `"test:watch": "vitest"` (keep `format`, `format:check`)
+- [X] T011 Install runtime dependencies: `npm install react@^19.3.1 react-dom@^19.3.1 clsx@^2.1.1 zod@^4.6.7`
+- [X] T012 Install dev dependencies (D-18 pins) in one command: `npm install -D vite@^8.4.1 @vitejs/plugin-react@^6.3.1 typescript@~6.0.3 vitest@^5.1.2 jsdom@^31.0.1 @testing-library/react@^16.3.3 @testing-library/dom@^10.4.2 @testing-library/user-event@^14.6.14 @testing-library/jest-dom@^8.0.0 eslint@^9.39.5 @eslint/js@^9.39.5 typescript-eslint@^8.74.0 eslint-plugin-react-hooks@^7.1.1 eslint-plugin-react-refresh@^0.5.8 eslint-plugin-jsx-a11y@^6.10.2 eslint-config-prettier@^10.1.9 globals@^17.15.0 @types/react@^19.3.3 @types/react-dom@^19.3.0 @types/node@^24.19.4` — must finish with no `ERESOLVE`; `npm ls` must report no invalid/missing peers
 
 ### TypeScript, Vite, Vitest, ESLint config
 
-- [ ] T013 [P] Create `tsconfig.json`: `{ "files": [], "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.test.json" }, { "path": "./tsconfig.node.json" }] }`
-- [ ] T014 [P] Create `tsconfig.app.json`: `include: ["src"]`, `exclude: ["src/**/*.test.ts", "src/**/*.test.tsx", "src/setup-tests.ts"]`; `compilerOptions`: `tsBuildInfoFile: "./node_modules/.tmp/tsconfig.app.tsbuildinfo"`, `target: "ES2022"`, `lib: ["ES2023", "DOM", "DOM.Iterable"]`, `module: "ESNext"`, `moduleResolution: "bundler"`, `jsx: "react-jsx"`, `types: ["vite/client"]`, `strict: true`, `noEmit: true`, `verbatimModuleSyntax: true`, `moduleDetection: "force"`, `allowImportingTsExtensions: true`, `noUnusedLocals: true`, `noUnusedParameters: true`, `noFallthroughCasesInSwitch: true`, `skipLibCheck: true`
-- [ ] T015 [P] Create `tsconfig.test.json`: same options as `tsconfig.app.json` but `include: ["src/**/*.test.ts", "src/**/*.test.tsx", "src/setup-tests.ts"]`, no `exclude`, `types: ["vite/client", "node"]`, `tsBuildInfoFile: "./node_modules/.tmp/tsconfig.test.tsbuildinfo"`
-- [ ] T016 [P] Create `tsconfig.node.json`: `include: ["vite.config.ts"]`; `tsBuildInfoFile: "./node_modules/.tmp/tsconfig.node.tsbuildinfo"`, `target: "ES2023"`, `lib: ["ES2023"]`, `module: "ESNext"`, `moduleResolution: "bundler"`, `types: ["node"]`, `strict: true`, `noEmit: true`, `verbatimModuleSyntax: true`, `allowImportingTsExtensions: true`, `skipLibCheck: true`
-- [ ] T017 [P] Create `vite.config.ts`: `import { defineConfig } from "vitest/config"`, `import react from "@vitejs/plugin-react"`; `plugins: [react()]`; `test: { environment: "jsdom", setupFiles: ["./src/setup-tests.ts"], globals: false }`
-- [ ] T018 [P] Create `src/setup-tests.ts` containing only `import "@testing-library/jest-dom/vitest";`
-- [ ] T019 [P] Create `index.html` (Vite entry): `<!doctype html>`, `<html lang="en">`, `<meta charset="UTF-8" />`, viewport `width=device-width, initial-scale=1.0`, `<title>Build your security system – Bundle Builder</title>` (from the reference), `<div id="root"></div>`, `<script type="module" src="/src/main.tsx"></script>`
-- [ ] T020 [P] Create `eslint.config.js` (flat config, research R-03), using `defineConfig` and `globalIgnores` from `eslint/config`: global ignores `dist/`, `coverage/`, `docs/reference/`, `.specify/`, `specs/`; then `@eslint/js` `configs.recommended`; `typescript-eslint` `configs.recommendedTypeChecked` with `languageOptions.parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname }` and `globals.browser`; `eslint-plugin-react-hooks` flat recommended config; `eslint-plugin-react-refresh` Vite config (`reactRefresh.configs.vite`); `eslint-plugin-jsx-a11y` `flatConfigs.recommended`; `tseslint.configs.disableTypeChecked` for `**/*.{js,mjs,cjs}` with `globals.node`; `eslint-config-prettier` **last**. Check each plugin's README in `node_modules/<pkg>/` for the exact flat-config export name of the installed version
-- [ ] T021 Verify TS options: run `npx tsc -p tsconfig.app.json --showConfig`, `npx tsc -p tsconfig.test.json --showConfig`, `npx tsc -p tsconfig.node.json --showConfig`; each shows `strict: true`, `noEmit: true` and the `types` set in T014–T016
+- [X] T013 [P] Create `tsconfig.json`: `{ "files": [], "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.test.json" }, { "path": "./tsconfig.node.json" }] }`
+- [X] T014 [P] Create `tsconfig.app.json`: `include: ["src"]`, `exclude: ["src/**/*.test.ts", "src/**/*.test.tsx", "src/setup-tests.ts"]`; `compilerOptions`: `tsBuildInfoFile: "./node_modules/.tmp/tsconfig.app.tsbuildinfo"`, `target: "ES2022"`, `lib: ["ES2023", "DOM", "DOM.Iterable"]`, `module: "ESNext"`, `moduleResolution: "bundler"`, `jsx: "react-jsx"`, `types: ["vite/client"]`, `strict: true`, `noEmit: true`, `verbatimModuleSyntax: true`, `moduleDetection: "force"`, `allowImportingTsExtensions: true`, `noUnusedLocals: true`, `noUnusedParameters: true`, `noFallthroughCasesInSwitch: true`, `skipLibCheck: true`
+- [X] T015 [P] Create `tsconfig.test.json`: same options as `tsconfig.app.json` but `include: ["src/**/*.test.ts", "src/**/*.test.tsx", "src/setup-tests.ts"]`, no `exclude`, `types: ["vite/client", "node"]`, `tsBuildInfoFile: "./node_modules/.tmp/tsconfig.test.tsbuildinfo"`
+- [X] T016 [P] Create `tsconfig.node.json`: `include: ["vite.config.ts"]`; `tsBuildInfoFile: "./node_modules/.tmp/tsconfig.node.tsbuildinfo"`, `target: "ES2023"`, `lib: ["ES2023"]`, `module: "ESNext"`, `moduleResolution: "bundler"`, `types: ["node"]`, `strict: true`, `noEmit: true`, `verbatimModuleSyntax: true`, `allowImportingTsExtensions: true`, `skipLibCheck: true`
+- [X] T017 [P] Create `vite.config.ts`: `import { defineConfig } from "vitest/config"`, `import react from "@vitejs/plugin-react"`; `plugins: [react()]`; `test: { environment: "jsdom", setupFiles: ["./src/setup-tests.ts"], globals: false }`
+- [X] T018 [P] Create `src/setup-tests.ts` containing only `import "@testing-library/jest-dom/vitest";`
+- [X] T019 [P] Create `index.html` (Vite entry): `<!doctype html>`, `<html lang="en">`, `<meta charset="UTF-8" />`, viewport `width=device-width, initial-scale=1.0`, `<title>Build your security system – Bundle Builder</title>` (from the reference), `<div id="root"></div>`, `<script type="module" src="/src/main.tsx"></script>`
+- [X] T020 [P] Create `eslint.config.js` (flat config, research R-03), using `defineConfig` and `globalIgnores` from `eslint/config`: global ignores `dist/`, `coverage/`, `docs/reference/`, `.specify/`, `specs/`; then `@eslint/js` `configs.recommended`; `typescript-eslint` `configs.recommendedTypeChecked` with `languageOptions.parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname }` and `globals.browser`; `eslint-plugin-react-hooks` flat recommended config; `eslint-plugin-react-refresh` Vite config (`reactRefresh.configs.vite`); `eslint-plugin-jsx-a11y` `flatConfigs.recommended`; `tseslint.configs.disableTypeChecked` for `**/*.{js,mjs,cjs}` with `globals.node`; `eslint-config-prettier` **last**. Check each plugin's README in `node_modules/<pkg>/` for the exact flat-config export name of the installed version
+- [X] T021 Verify TS options: run `npx tsc -p tsconfig.app.json --showConfig`, `npx tsc -p tsconfig.test.json --showConfig`, `npx tsc -p tsconfig.node.json --showConfig`; each shows `strict: true`, `noEmit: true` and the `types` set in T014–T016
 
 ### Design foundations (tests first)
 
@@ -110,15 +110,15 @@ renders in Gilroy and is purple (`--color-purple`) — quickstart §1.
 ### Tests for User Story 1 (write first, see them fail)
 
 - [ ] T027 [P] [US1] Write failing test `src/styles/fonts.test.ts` (`// @vitest-environment node`): parse `src/styles/fonts.css`; assert exactly five `font-family: "Gilroy"` faces with (weight, style) = (400, normal), (400, italic), (500, normal), (600, normal), (700, normal); each lists a `/fonts/….woff` source before a `/fonts/….ttf` source and `font-display: swap`; every `url("/…")` resolves to an existing file under `public/`; no `.eot` is referenced; a `"TT Norms Pro"` face exists that uses only `local(…)` sources
-- [ ] T028 [P] [US1] Write failing test `src/app/app.test.tsx`: `render(<App />)` from `./index`; assert `screen.getByRole("main")` is in the document and `screen.getByRole("heading", { level: 1, name: "Bundle Builder" })` is in the document
+- [X] T028 [P] [US1] Write failing test `src/app/app.test.tsx`: `render(<App />)` from `./index`; assert `screen.getByRole("main")` is in the document and `screen.getByRole("heading", { level: 1, name: "Bundle Builder" })` is in the document
 
 ### Implementation for User Story 1
 
 - [ ] T029 [P] [US1] Copy the 10 font files `docs/reference/fonts/Gilroy-{Regular,RegularItalic,Medium,SemiBold,Bold}.{woff,ttf}` to `public/fonts/` (do not copy `.eot`)
 - [ ] T030 [P] [US1] Create `src/styles/fonts.css`: the six `@font-face` rules of `docs/reference/index.html` lines 9–15, unchanged except `url("fonts/…")` → `url("/fonts/…")` (TT Norms Pro `local()` rule kept as-is) — makes T027 pass
-- [ ] T031 [P] [US1] Create `src/app/app.module.css` with `.title { color: var(--color-purple); }` (token only, no hard-coded values)
-- [ ] T032 [US1] Create `src/app/app.tsx`: `export function App()` returning `<main><h1 className={styles.title}>Bundle Builder</h1></main>` (`styles` from `./app.module.css`; markup only)
-- [ ] T033 [US1] Create `src/app/index.ts`: `export { App } from "./app";` — makes T028 pass
+- [X] T031 [P] [US1] Create `src/app/app.module.css` with `.title { color: var(--color-purple); }` (token only, no hard-coded values)
+- [X] T032 [US1] Create `src/app/app.tsx`: `export function App()` returning `<main><h1 className={styles.title}>Bundle Builder</h1></main>` (`styles` from `./app.module.css`; markup only)
+- [X] T033 [US1] Create `src/app/index.ts`: `export { App } from "./app";` — makes T028 pass
 - [ ] T034 [US1] Create `src/main.tsx`: import `./styles/fonts.css`, `./styles/tokens.css`, `./styles/global.css` in that order; get `#root` (throw an `Error` if missing, no non-null assertion); `createRoot(root).render(<StrictMode><App /></StrictMode>)` with `App` imported from `./app`
 - [ ] T035 [US1] Run `npm run lint && npm run format:check && npm run typecheck && npm test && npm run build`; fix until all exit 0 with zero lint warnings (fix the code, not the rules)
 - [ ] T036 [US1] Manual browser check (quickstart §1): `npm run dev` → Rendered Fonts = Gilroy (or `document.fonts.check("16px Gilroy")` → `true`), heading color `rgb(78, 47, 210)`, fonts load from same-origin `/fonts/…`; report the result to the user
