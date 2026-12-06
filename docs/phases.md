@@ -53,9 +53,9 @@ chevrons + counts (D-04), selected border (D-05).
 
 **Done when:**
 
-- [ ] Desktop builder matches frame `68-9663` side by side (cards, chips, steppers, badges, step headers).
-- [ ] UI tests: R4/R5 accordion + Next, R8 selected border, R11 chip switch updates stepper.
-- [ ] Keyboard: Tab reaches every header, chip and stepper; Enter/Space work.
+- [x] Desktop builder matches frame `68-9663` side by side (cards, chips, steppers, badges, step headers).
+- [x] UI tests: R4/R5 accordion + Next, R8 selected border, R11 chip switch updates stepper.
+- [x] Keyboard: Tab reaches every header, chip and stepper; Enter/Space work.
 
 ## 003 · Review panel (`004-review-panel`)
 
