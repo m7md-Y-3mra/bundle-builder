@@ -172,7 +172,7 @@ allowed differences are D-23/D-24/D-25. No product name, price or id in non-test
 - [X] T036 Desktop fidelity pass, quickstart §4: `npm run dev` at 1440px next to `docs/reference/index.html`; fix every difference not listed in D-24 (named checks: collapsed step height / no stray 15px, Cam v4 text column and price edge, chip thumbnails incl. Cam v4 White's 1px overlap, muted/disabled steppers, selected border, single-card width). **Commit** per fix: `fix(builder): …`
 - [X] T037 By-hand checks, quickstart §3 and §5: Tab never enters collapsed steps in a real browser (`inert`); screen-reader / accessibility-tree names; steps 2–4; reduced-motion OS setting (no animation, instant scroll); header-click scroll after collapse
 - [X] T038 Tick the Phase 002 "Done when" items in `docs/phases.md`. **Commit**: `docs: tick phase 002 checklist`
-- [ ] T039 Open the PR `003-builder` → `main`: summary, decisions D-23–D-26 and amended D-06, and the requirement changes to tests (`shared/catalog-schema.test.ts` icon shape, `src/app/app.test.tsx` h1 + builder)
+- [X] T039 Open the PR `003-builder` → `main`: summary, decisions D-23–D-26 and amended D-06, and the requirement changes to tests (`shared/catalog-schema.test.ts` icon shape, `src/app/app.test.tsx` h1 + builder)
 
 ---
 
