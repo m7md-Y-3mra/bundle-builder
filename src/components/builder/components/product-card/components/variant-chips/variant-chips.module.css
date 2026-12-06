@@ -1,0 +1,41 @@
+/* Ported from docs/reference/index.html .swatches, .swatch, .swatch--selected, .swatch__img
+   (lines 377–414). D-24: every chip is 63px wide, default padding, square thumbnails.
+   D-23: no overflow: hidden — a 28px thumbnail extends 1px past the 26px chip, as in the reference. */
+.root {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-6);
+}
+
+.chip {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 63px;
+  height: 26px;
+  padding: var(--space-1) var(--space-5);
+  background: var(--color-white);
+  border: 0.5px solid var(--color-swatch-border);
+  border-radius: var(--radius-2);
+  color: var(--color-ink);
+  font-size: var(--fs-10);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: var(--ls-title);
+  white-space: nowrap;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.pressed {
+  padding: var(--space-1) var(--space-3);
+  background: var(--color-green-tint);
+  border-color: var(--color-green);
+}
+
+.thumb {
+  flex-shrink: 0;
+  object-fit: cover;
+}

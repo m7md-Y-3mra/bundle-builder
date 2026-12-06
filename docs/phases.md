@@ -8,7 +8,7 @@ Target: everything merged by **2026-12-10**, submit on **2026-12-11**.
 | ----- | ----------------------- | ------------------------------------------------------------ | ------------------------- | -------------------------------------------------- | ------ |
 | 000   | `001-setup`             | Tooling, tokens, fonts, assets, CI                           | D3                        | D-10, D-11, D-14, D-15                             | Sat 5  |
 | 001   | `002-data-state`        | Catalog JSON + schema, reducer, selectors, persistence logic | R3, R10–R12, R18, R23–R24 | D-01–D-05, D-08, D-09, D-12, D-13, D-16, D-19–D-22 | Sun 6  |
-| 002   | `003-builder`           | Accordion, step header, product card, chips, stepper, Next   | R1–R14, R26               | D-03–D-07                                          | Mon 7  |
+| 002   | `003-builder`           | Accordion, step header, product card, chips, stepper, Next   | R1–R14, R26               | D-03–D-07, D-23–D-26                               | Mon 7  |
 | 003   | `004-review-panel`      | Review groups and lines, synced steppers, summary            | R15–R20, R26              | D-02, D-08, D-16                                   | Tue 8  |
 | 004   | `005-persistence`       | Save link, restore on load, Checkout placeholder             | R20–R22                   | D-09                                               | Tue 8  |
 | 005   | `006-responsive-polish` | Tablet + phone layouts, fidelity pass, README                | R26, R27, D1–D4           | D-04                                               | Wed 9  |
@@ -47,15 +47,15 @@ No styled UI yet.
 
 ## 002 · Builder (`003-builder`)
 
-**Build:** `builder/`, `step/`, `product-card/` (row + stacked layouts), `variant-chips/`,
+**Build:** `builder/`, `step/`, `product-card/` (row layout; stacked moves to 005, D-26), `variant-chips/`,
 `quantity-stepper/`, `price/`. Accordion with CSS animation, Next behavior, last-step button (D-07),
 chevrons + counts (D-04), selected border (D-05).
 
 **Done when:**
 
-- [ ] Desktop builder matches frame `68-9663` side by side (cards, chips, steppers, badges, step headers).
-- [ ] UI tests: R4/R5 accordion + Next, R8 selected border, R11 chip switch updates stepper.
-- [ ] Keyboard: Tab reaches every header, chip and stepper; Enter/Space work.
+- [x] Desktop builder matches frame `68-9663` side by side (cards, chips, steppers, badges, step headers).
+- [x] UI tests: R4/R5 accordion + Next, R8 selected border, R11 chip switch updates stepper.
+- [x] Keyboard: Tab reaches every header, chip and stepper; Enter/Space work.
 
 ## 003 · Review panel (`004-review-panel`)
 
@@ -80,7 +80,7 @@ Checkout → simple confirmation (dialog or inline message, no navigation).
 
 ## 005 · Responsive & polish (`006-responsive-polish`)
 
-**Build:** ≤1024px review below builder, cards in a grid (`page-2.html`). ≤768px single column, phone
+**Build:** ≤1024px review below builder, cards in a grid with the stacked card layout (`page-2.html`, D-26). ≤768px single column, phone
 sizes (`page-3.html`), collapsed-step counts (D-04). README: live link, run steps, decisions summary,
 tradeoffs, not done.
 

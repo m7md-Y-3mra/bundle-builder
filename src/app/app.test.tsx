@@ -49,16 +49,26 @@ describe("App", () => {
     expect(screen.queryByRole("main")).not.toBeInTheDocument();
   });
 
-  it("D-13: renders the placeholder inside main once the catalog loads", async () => {
+  it("D-13: renders the builder and review panel inside main once the catalog loads", async () => {
     vi.mocked(fetchCatalog).mockResolvedValue(catalog);
 
     render(<App />);
 
-    const heading = await screen.findByRole("heading", {
+    const main = await screen.findByRole("main");
+    const title = within(main).getByRole("heading", {
       level: 1,
-      name: "Bundle Builder",
+      name: "Build your security system",
     });
-    expect(within(screen.getByRole("main")).getByRole("heading")).toBe(heading);
+    expect(title).toHaveClass("visually-hidden");
+    expect(
+      within(main).getByRole("button", { name: "Choose your cameras" }),
+    ).toBeInTheDocument();
+    expect(
+      within(main).getByRole("heading", {
+        level: 2,
+        name: "Your security system",
+      }),
+    ).toBeInTheDocument();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });

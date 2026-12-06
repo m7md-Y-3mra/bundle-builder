@@ -94,7 +94,7 @@ describe("catalogSchema", () => {
       catalog.steps.push({
         id: "empty",
         title: "Empty step",
-        icon: "/assets/icon-cameras.svg",
+        icon: { src: "/assets/icon-cameras.svg", width: 26, height: 26 },
         nextLabel: "Next: Nothing",
       });
       expectIssue(
@@ -188,6 +188,66 @@ describe("catalogSchema", () => {
       );
     });
   });
+
+  describe("D-23: icon, image and swatch sizes", () => {
+    /** The catalog as plain JSON, so required fields can be removed. */
+    const rawCatalog = () =>
+      structuredClone(catalogJson) as unknown as {
+        steps: { icon: Record<string, unknown> }[];
+        products: (Record<string, unknown> & {
+          id: string;
+          variants?: { swatch: Record<string, unknown> }[];
+        })[];
+      };
+
+    it.each(["width", "height"])("rejects a step icon without %s", (key) => {
+      const catalog = rawCatalog();
+      delete catalog.steps[0].icon[key];
+      expectIssue(catalog, ["steps", 0, "icon", key], /./);
+    });
+
+    it("rejects a product without imageLayout", () => {
+      const catalog = rawCatalog();
+      const index = catalog.products.findIndex((p) => p.id === "wyze-cam-v4");
+      delete catalog.products[index].imageLayout;
+      expectIssue(catalog, ["products", index, "imageLayout"], /./);
+    });
+
+    it('rejects an unknown imageLayout ("wide")', () => {
+      const catalog = rawCatalog();
+      const index = catalog.products.findIndex((p) => p.id === "wyze-cam-v4");
+      catalog.products[index].imageLayout = "wide";
+      expectIssue(catalog, ["products", index, "imageLayout"], /./);
+    });
+
+    it.each([
+      ["width", 0],
+      ["height", -1],
+    ])("rejects a swatch with %s %s", (key, size) => {
+      const catalog = rawCatalog();
+      const index = catalog.products.findIndex(
+        (p) => p.id === "wyze-cam-pan-v3",
+      );
+      const variants = catalog.products[index].variants ?? [];
+      variants[0].swatch[key] = size;
+      expectIssue(
+        catalog,
+        ["products", index, "variants", 0, "swatch", key],
+        /./,
+      );
+    });
+
+    it("accepts a swatch without a size", () => {
+      const catalog = rawCatalog();
+      catalog.products.forEach((product) =>
+        product.variants?.forEach((variant) => {
+          delete variant.swatch.width;
+          delete variant.swatch.height;
+        }),
+      );
+      expect(catalogSchema.safeParse(catalog).success).toBe(true);
+    });
+  });
 });
 
 describe("data/catalog.json content", () => {
@@ -195,7 +255,7 @@ describe("data/catalog.json content", () => {
 
   it("every src/icon path exists under public/", () => {
     const paths = [
-      ...catalog.steps.map((step) => step.icon),
+      ...catalog.steps.map((step) => step.icon.src),
       ...catalog.products.flatMap((product) => [
         product.image.src,
         ...(product.variants ?? []).flatMap((variant) => [
@@ -243,6 +303,62 @@ describe("data/catalog.json content", () => {
       { id: "sensors", title: "Sensors" },
       { id: "accessories", title: "Accessories" },
       { id: "plan", title: "Plan" },
+    ]);
+  });
+
+  it("step icons equal data-model §1", () => {
+    expect(catalog.steps.map(({ id, icon }) => [id, icon])).toEqual([
+      ["cameras", { src: "/assets/icon-cameras.svg", width: 26, height: 26 }],
+      ["plan", { src: "/assets/icon-plan.svg", width: 26, height: 27 }],
+      [
+        "sensors",
+        { src: "/assets/icon-sensors.svg", width: 27.55, height: 27.55 },
+      ],
+      [
+        "extra-protection",
+        {
+          src: "/assets/icon-extra-protection.svg",
+          width: 19.47,
+          height: 21.5,
+        },
+      ],
+    ]);
+  });
+
+  it("imageLayout equals data-model §1", () => {
+    expect(
+      catalog.products.map(({ id, imageLayout }) => [id, imageLayout]),
+    ).toEqual([
+      ["wyze-cam-v4", "portrait"],
+      ["wyze-cam-pan-v3", "portrait"],
+      ["wyze-cam-floodlight-v2", "portrait-tall"],
+      ["wyze-duo-cam-doorbell", "square"],
+      ["wyze-battery-cam-pro", "square"],
+      ["cam-unlimited", "square"],
+      ["wyze-sense-motion-sensor", "square"],
+      ["wyze-sense-hub", "square"],
+      ["wyze-microsd-256gb", "square"],
+    ]);
+  });
+
+  it("swatch sizes are set on the 4 reference swatches only", () => {
+    const sized = catalog.products.flatMap((product) =>
+      (product.variants ?? [])
+        .filter(
+          ({ swatch }) =>
+            swatch.width !== undefined || swatch.height !== undefined,
+        )
+        .map(({ id, swatch }) => [
+          `${product.id}:${id}`,
+          swatch.width,
+          swatch.height,
+        ]),
+    );
+    expect(sized).toEqual([
+      ["wyze-cam-v4:white", 28, 28],
+      ["wyze-cam-v4:grey", 28, 27],
+      ["wyze-cam-v4:black", 23, 22],
+      ["wyze-cam-floodlight-v2:white", 24, 25],
     ]);
   });
 

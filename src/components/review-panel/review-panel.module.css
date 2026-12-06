@@ -1,0 +1,48 @@
+/* Ported from docs/reference/index.html .review, .review__label, .review__body, .review__intro,
+   .review__title (lines 496–537). Tablet/phone rules come in Phase 005. */
+.root {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-5);
+  width: var(--review-width);
+  padding-top: var(--space-15);
+  background: var(--color-surface-blue);
+  border-radius: var(--radius-10);
+}
+
+.label {
+  width: 100%;
+  padding: 0 var(--space-15);
+  color: var(--color-label);
+  font-size: var(--fs-12);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-10);
+  width: var(--review-inner-width);
+  padding: var(--space-20) var(--space-20) var(--space-31);
+  overflow: hidden;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  letter-spacing: var(--ls-title);
+}
+
+.title {
+  color: var(--color-ink);
+  font-size: var(--fs-22);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
