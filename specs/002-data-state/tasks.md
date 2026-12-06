@@ -60,10 +60,10 @@ story needs these.
 
 ### Line keys and money
 
-- [ ] T007 [P] Write failing tests in `src/domain/line-key.test.ts`: `lineKey("p", "v")` → `"p:v"`; `lineKey("p")` and `lineKey("p", null)` → `"p:default"`; `DEFAULT_VARIANT_ID === "default"`; `productVariantIds` returns variant ids in catalog order for a product with variants and `["default"]` for one without (use products from `data/catalog.json`)
-- [ ] T008 [P] Write failing tests in `src/domain/money.test.ts`: `formatPrice(2798)` → `"$27.98"`, `formatPrice(0)` → `"$0.00"`, `formatPrice(20987)` → `"$209.87"`, `formatPrice(123456)` → `"$1,234.56"`; `divideRoundHalfUp(19988, 12)` → 1666, `divideRoundHalfUp(18, 12)` → 2 (1.5 → 2, tie rounds up), `divideRoundHalfUp(17, 12)` → 1, `divideRoundHalfUp(0, 12)` → 0, exact division `divideRoundHalfUp(24, 12)` → 2
-- [ ] T009 [P] Implement `src/domain/line-key.ts` per [contracts/module-api.md](./contracts/module-api.md): `DEFAULT_VARIANT_ID`, `type LineKey = \`${string}:${string}\``, `lineKey(productId, variantId?)`, `productVariantIds(product)` (types from `shared/catalog-schema.ts`)
-- [ ] T010 [P] Implement `src/domain/money.ts`: `formatPrice(cents)` with `Intl.NumberFormat("en-US", { style: "currency", currency: "USD" })` on `cents / 100` (the only place cents become dollars), `divideRoundHalfUp(cents, divisor)` = `Math.floor((2 * cents + divisor) / (2 * divisor))` (research R-07). Run T007–T008 green. **Commit**: `feat(domain): line keys and cents math`
+- [x] T007 [P] Write failing tests in `src/domain/line-key.test.ts`: `lineKey("p", "v")` → `"p:v"`; `lineKey("p")` and `lineKey("p", null)` → `"p:default"`; `DEFAULT_VARIANT_ID === "default"`; `productVariantIds` returns variant ids in catalog order for a product with variants and `["default"]` for one without (use products from `data/catalog.json`)
+- [x] T008 [P] Write failing tests in `src/domain/money.test.ts`: `formatPrice(2798)` → `"$27.98"`, `formatPrice(0)` → `"$0.00"`, `formatPrice(20987)` → `"$209.87"`, `formatPrice(123456)` → `"$1,234.56"`; `divideRoundHalfUp(19988, 12)` → 1666, `divideRoundHalfUp(18, 12)` → 2 (1.5 → 2, tie rounds up), `divideRoundHalfUp(17, 12)` → 1, `divideRoundHalfUp(0, 12)` → 0, exact division `divideRoundHalfUp(24, 12)` → 2
+- [x] T009 [P] Implement `src/domain/line-key.ts` per [contracts/module-api.md](./contracts/module-api.md): `DEFAULT_VARIANT_ID`, `type LineKey = \`${string}:${string}\``, `lineKey(productId, variantId?)`, `productVariantIds(product)` (types from `shared/catalog-schema.ts`)
+- [x] T010 [P] Implement `src/domain/money.ts`: `formatPrice(cents)` with `Intl.NumberFormat("en-US", { style: "currency", currency: "USD" })` on `cents / 100` (the only place cents become dollars), `divideRoundHalfUp(cents, divisor)` = `Math.floor((2 * cents + divisor) / (2 * divisor))` (research R-07). Run T007–T008 green. **Commit**: `feat(domain): line keys and cents math`
 
 ### State types, normalization, initial state
 

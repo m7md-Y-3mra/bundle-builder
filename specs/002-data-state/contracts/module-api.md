@@ -14,7 +14,7 @@ export function fetchCatalog(): Promise<Catalog>;
 ## `src/domain/line-key.ts`
 
 ```ts
-export const DEFAULT_VARIANT_ID = "default";
+export { DEFAULT_VARIANT_ID }; // re-exported from shared/catalog-schema.ts ("default")
 export type LineKey = `${string}:${string}`;
 export function lineKey(productId: string, variantId?: string | null): LineKey; // missing → "default"
 export function productVariantIds(product: Product): string[]; // variant ids in order, or ["default"]
