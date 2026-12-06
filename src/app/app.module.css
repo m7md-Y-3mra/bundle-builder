@@ -1,3 +1,8 @@
-.title {
-  color: var(--color-purple);
+.page {
+  display: grid;
+  grid-template-columns: var(--builder-width) var(--review-width);
+  justify-content: center;
+  align-items: start;
+  column-gap: var(--space-29);
+  padding: var(--space-49) 0;
 }

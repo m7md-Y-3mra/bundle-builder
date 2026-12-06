@@ -1,3 +1,5 @@
+import { Builder } from "../components/builder";
+import { ReviewPanel } from "../components/review-panel";
 import { BundleProvider, CatalogProvider } from "../state";
 import styles from "./app.module.css";
 import { useApp } from "./use-app";
@@ -18,8 +20,10 @@ export function App() {
   return (
     <CatalogProvider catalog={state.catalog}>
       <BundleProvider>
-        <main>
-          <h1 className={styles.title}>Bundle Builder</h1>
+        <main className={styles.page}>
+          <h1 className="visually-hidden">Build your security system</h1>
+          <Builder />
+          <ReviewPanel />
         </main>
       </BundleProvider>
     </CatalogProvider>
