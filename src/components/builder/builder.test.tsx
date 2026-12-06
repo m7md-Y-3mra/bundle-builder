@@ -22,6 +22,7 @@ import { BundleProvider, CatalogProvider } from "../../state";
 import { ReviewPanel } from "../review-panel";
 import { ACCORDION_DURATION_MS } from "./builder.constants";
 import styles from "./builder.module.css";
+import cardStyles from "./components/product-card/product-card.module.css";
 import { Builder } from "./index";
 
 const catalog = catalogSchema.parse(catalogJson);
@@ -66,6 +67,24 @@ function getStepRegion(stepIndex: number) {
   const step = catalog.steps[stepIndex];
   if (!step) throw new Error(`No step at ${stepIndex}`);
   return screen.getByRole("region", { name: step.title });
+}
+
+/** The card in a step whose h3 is the given product title. */
+function getCard(stepIndex: number, title: string) {
+  const card = within(getStepRegion(stepIndex))
+    .getAllByRole("article")
+    .find(
+      (article) =>
+        within(article).queryByRole("heading", { level: 3, name: title }) !==
+        null,
+    );
+  if (!card) throw new Error(`No card "${title}" in step ${stepIndex}`);
+  return card;
+}
+
+/** The card stepper's value (the only live region in the card). */
+function cardQuantity(card: HTMLElement) {
+  return card.querySelector('[aria-live="polite"]')?.textContent;
 }
 
 /** Window properties replaced by a test; put back in afterEach. */
@@ -400,5 +419,135 @@ describe("Builder", () => {
     expect(
       within(single).getByRole("heading", { level: 3 }),
     ).toHaveAccessibleName(lastProduct?.title);
+  });
+
+  it("step 2: the plan card shows 1, $12.99/mo struck and $9.99/mo", async () => {
+    const user = userEvent.setup();
+    renderBuilder();
+
+    await user.click(getHeader(1));
+
+    const card = getCard(1, "Cam Unlimited");
+    expect(cardQuantity(card)).toBe("1");
+    expect(card).toHaveClass(cardStyles.selected);
+    expect(within(card).getByText("$12.99/mo").tagName).toBe("S");
+    expect(within(card).getByText("$9.99/mo")).toBeInTheDocument();
+  });
+
+  it("D-21: + is disabled at the cap", async () => {
+    const user = userEvent.setup();
+    renderBuilder();
+
+    await user.click(getHeader(1));
+    const card = getCard(1, "Cam Unlimited");
+    const increase = within(card).getByRole("button", {
+      name: "Increase Cam Unlimited quantity",
+    });
+    expect(increase).toBeDisabled();
+
+    await user.click(
+      within(card).getByRole("button", {
+        name: "Decrease Cam Unlimited quantity",
+      }),
+    );
+
+    expect(cardQuantity(card)).toBe("0");
+    expect(card).not.toHaveClass(cardStyles.selected);
+    expect(increase).toBeEnabled();
+    expect(getHeader(1)).toHaveAccessibleDescription(
+      "Step 2 of 4 0\u00a0selected",
+    );
+  });
+
+  it("D-03: the hub's stepper is disabled", async () => {
+    const user = userEvent.setup();
+    renderBuilder();
+
+    await user.click(getHeader(2));
+    const card = getCard(2, "Wyze Sense Hub (Required)");
+
+    expect(cardQuantity(card)).toBe("1");
+    expect(
+      within(card).getByRole("button", {
+        name: "Increase Wyze Sense Hub (Required) quantity",
+      }),
+    ).toBeDisabled();
+    expect(
+      within(card).getByRole("button", {
+        name: "Decrease Wyze Sense Hub (Required) quantity",
+      }),
+    ).toBeDisabled();
+    expect(within(card).getByText("$29.92").tagName).toBe("S");
+    expect(within(card).getByText("FREE")).toBeInTheDocument();
+  });
+
+  it("step 3: Motion Sensor shows 2 and $29.99, header shows 2 selected", async () => {
+    const user = userEvent.setup();
+    renderBuilder();
+
+    await user.click(getHeader(2));
+    const card = getCard(2, "Wyze Sense Motion Sensor");
+
+    expect(cardQuantity(card)).toBe("2");
+    expect(within(card).getByText("$29.99")).toBeInTheDocument();
+    expect(getHeader(2)).toHaveAccessibleDescription(
+      "Step 3 of 4 2\u00a0selected",
+    );
+  });
+
+  it("step 4: the MicroSD card sits alone in the single-width wrapper", async () => {
+    const user = userEvent.setup();
+    renderBuilder();
+
+    await user.click(getHeader(3));
+    const region = getStepRegion(3);
+
+    expect(region.querySelector(`.${styles.grid}`)).toBe(null);
+    const singles = region.querySelectorAll(`.${styles.single}`);
+    expect(singles).toHaveLength(1);
+    const articles = within(singles[0] as HTMLElement).getAllByRole("article");
+    expect(articles).toHaveLength(1);
+    expect(articles[0]).toBe(getCard(3, "Wyze MicroSD Card (256GB)"));
+    expect(within(region).getAllByRole("article")).toHaveLength(1);
+  });
+
+  it("steps 2–4 cards have no Learn More, badge or chips", () => {
+    renderBuilder();
+
+    for (let i = 1; i < catalog.steps.length; i += 1) {
+      const region = getStepRegion(i);
+      const articles = region.querySelectorAll("article");
+      expect(articles.length).toBeGreaterThan(0);
+      articles.forEach((article) => {
+        expect(article.querySelector("a")).toBe(null);
+        expect(article.querySelector(`.${cardStyles.badge}`)).toBe(null);
+        expect(article.querySelector('[role="group"]')).toBe(null);
+        expect(article.querySelector("[aria-pressed]")).toBe(null);
+      });
+    }
+  });
+
+  it("R3: N selected counts products, not units", async () => {
+    const user = userEvent.setup();
+    renderBuilder();
+    const header = getHeader(0);
+    expect(header).toHaveAccessibleDescription("Step 1 of 4 2\u00a0selected");
+
+    const camV4 = getCard(0, "Wyze Cam v4");
+    await user.click(within(camV4).getByRole("button", { name: "Black" }));
+    await user.click(
+      within(camV4).getByRole("button", {
+        name: "Increase Wyze Cam v4 Black quantity",
+      }),
+    );
+    expect(cardQuantity(camV4)).toBe("1");
+    expect(header).toHaveAccessibleDescription("Step 1 of 4 2\u00a0selected");
+
+    await user.click(
+      within(getCard(0, "Wyze Duo Cam Doorbell")).getByRole("button", {
+        name: "Increase Wyze Duo Cam Doorbell quantity",
+      }),
+    );
+    expect(header).toHaveAccessibleDescription("Step 1 of 4 3\u00a0selected");
   });
 });

@@ -149,8 +149,8 @@ allowed differences are D-23/D-24/D-25. No product name, price or id in non-test
 
 **Independent Test**: `npx vitest run src/components/builder` (US4 tests).
 
-- [ ] T030 [US4] Add tests to `src/components/builder/builder.test.tsx`: step 2 open → Cam Unlimited card shows quantity 1, "$12.99/mo" struck + "$9.99/mo", "D-21: + is disabled at the cap" ("Increase Cam Unlimited quantity" disabled), "−" → 0, card loses `selected`, "+" enabled, header description "0 selected"; step 3 → "D-03: the hub's stepper is disabled" (both "… Wyze Sense Hub (Required) quantity" buttons disabled, "$29.92" struck + "FREE"), Motion Sensor shows 2 and "$29.99", "2 selected"; step 4 → MicroSD card alone in `styles.single`; steps 2–4 cards have no Learn More, no badge, no chips; "R3: N selected counts products, not units" (step 1: add Cam v4 Black → still "2 selected"; add Doorbell → "3 selected")
-- [ ] T031 [US4] Fix any gap the tests show (expected none: data-driven card + `formatDisplayPrice`); a step with 1 product renders one single-width card. Run T030 green. **Commit**: `test(builder): steps 2–4 cards, locked hub and plan cap`
+- [X] T030 [US4] Add tests to `src/components/builder/builder.test.tsx`: step 2 open → Cam Unlimited card shows quantity 1, "$12.99/mo" struck + "$9.99/mo", "D-21: + is disabled at the cap" ("Increase Cam Unlimited quantity" disabled), "−" → 0, card loses `selected`, "+" enabled, header description "0 selected"; step 3 → "D-03: the hub's stepper is disabled" (both "… Wyze Sense Hub (Required) quantity" buttons disabled, "$29.92" struck + "FREE"), Motion Sensor shows 2 and "$29.99", "2 selected"; step 4 → MicroSD card alone in `styles.single`; steps 2–4 cards have no Learn More, no badge, no chips; "R3: N selected counts products, not units" (step 1: add Cam v4 Black → still "2 selected"; add Doorbell → "3 selected")
+- [X] T031 [US4] Fix any gap the tests show (expected none: data-driven card + `formatDisplayPrice`); a step with 1 product renders one single-width card. Run T030 green. **Commit**: `test(builder): steps 2–4 cards, locked hub and plan cap`
 
 ---
 
