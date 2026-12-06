@@ -32,13 +32,13 @@ bundle-builder/
 
 ## `src/domain/` — pure logic
 
-| File | Contents |
-|---|---|
-| `line-key.ts` | `lineKey(productId, variantId)` → `"wyze-cam-v4:black"`; products without variants use `"default"` |
-| `bundle-reducer.ts` | `BundleState`, actions, reducer, `createInitialState(catalog, saved?)` |
-| `selectors.ts` | review lines, step counts, selected state, totals, savings, financing |
-| `money.ts` | cents-based math and `formatPrice()` |
-| `persistence.ts` | save / load `bundle-builder:v1`, Zod-validated, fallback to seed (D-09) |
+| File                | Contents                                                                                           |
+| ------------------- | -------------------------------------------------------------------------------------------------- |
+| `line-key.ts`       | `lineKey(productId, variantId)` → `"wyze-cam-v4:black"`; products without variants use `"default"` |
+| `bundle-reducer.ts` | `BundleState`, actions, reducer, `createInitialState(catalog, saved?)`                             |
+| `selectors.ts`      | review lines, step counts, selected state, totals, savings, financing                              |
+| `money.ts`          | cents-based math and `formatPrice()`                                                               |
+| `persistence.ts`    | save / load `bundle-builder:v1`, Zod-validated, fallback to seed (D-09)                            |
 
 - Money is stored and calculated in **integer cents**. Format only at render time.
 - Every file has a `*.test.ts` next to it.
