@@ -39,9 +39,9 @@ no product name, price or id may appear in non-test code (Principle II).
 
 **Purpose**: make `shared/` and JSON imports type-checked and linted (research R-11).
 
-- [ ] T001 [P] In `tsconfig.app.json` set `"include": ["src", "shared"]`, add `"shared/**/*.test.ts"` to `"exclude"`, and add `"resolveJsonModule": true` to `compilerOptions`
-- [ ] T002 [P] In `tsconfig.test.json` add `"shared/**/*.test.ts"` to `"include"` and `"resolveJsonModule": true` to `compilerOptions`
-- [ ] T003 Verify with `npx tsc -p tsconfig.app.json --showConfig` (shows `resolveJsonModule: true`, `shared` included) and `npm run lint && npm run typecheck && npm test`. **Commit**: `chore: type-check shared/ and JSON imports`
+- [x] T001 [P] In `tsconfig.app.json` set `"include": ["src", "shared"]`, add `"shared/**/*.test.ts"` to `"exclude"`, and add `"resolveJsonModule": true` to `compilerOptions`
+- [x] T002 [P] In `tsconfig.test.json` add `"shared/**/*.test.ts"` to `"include"` and `"resolveJsonModule": true` to `compilerOptions`
+- [x] T003 Verify with `npx tsc -p tsconfig.app.json --showConfig` (shows `resolveJsonModule: true`, `shared` included) and `npm run lint && npm run typecheck && npm test`. **Commit**: `chore: type-check shared/ and JSON imports`
 
 ---
 
