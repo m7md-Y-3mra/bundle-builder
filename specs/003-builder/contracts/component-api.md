@@ -48,8 +48,9 @@ type StepProps = {
 type ProductCardProps = {
   productId: string;
   layout: "row";            // "stacked" added in Phase 005 (D-26)
-  single?: boolean;         // alone in its row → single-card width (360px)
 };
+// A card alone in its row is wrapped by the builder in a single-width (360px) wrapper (research R-07);
+// the card itself always fills its parent.
 ```
 
 Content in order (each only when the data has it): badge, image (`alt` from data) in the
