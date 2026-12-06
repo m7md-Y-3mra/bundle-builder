@@ -274,14 +274,16 @@ Each decision links to the open question in `docs/brief.md` (§7).
   that the saved data simply does not mention means. The catalog may gain a product or variant after a save.
 - **Decision:** Save stores only lines with qty > 0 and active variants that are not `null`. On load:
   - a catalog line missing from the saved data = **0** (not its seed value);
-  - a product with variants missing from the saved active variants = `null` (D-19);
+  - a product with variants missing from the saved active variants = `null` (D-19) when its total is 0;
+    when it has units, the **first variant in catalog order with qty > 0** becomes active (amended
+    2026-12-06, so the card stepper stays consistent with the review panel even for hand-edited storage);
   - a locked product always takes its seed quantity, whatever the saved data holds for it.
   - Unknown ids or schema-invalid data still fall back to the **whole** seed (D-09). Quantities above the
     cap are clamped (D-21).
 - **Why:** A shopper who removed a seed item gets it back as 0, not re-added. Adding a product to the JSON
   does not wipe every saved system. Saved data stays small.
-- **Tests:** "R22: a seed line reduced to 0 and saved stays 0 after reload" and "R22: a product added to the
-  catalog after saving loads as 0 and the saved lines are kept".
+- **Tests:** "R22: a seed line reduced to 0 and saved stays 0 after reload", "R22: a product added to the
+  catalog after saving loads as 0 and the saved lines are kept" and "R22: saved units without an active variant load with the first line that has units as active".
 - **Rejected:** whole fallback when any line is missing (any catalog change wipes saved systems); missing =
   seed value (a new product with a non-zero seed would appear in bundles the shopper never chose).
 
@@ -297,3 +299,17 @@ Each decision links to the open question in `docs/brief.md` (§7).
 - **Why:** A shop-like limit that keeps numbers inside the stepper box. The cap is data, not code.
 - **Tests:** "+ is disabled at the line cap" and "R22: a saved qty above the cap loads clamped to the cap".
 - **Rejected:** cap 99 (looser than a shop would allow); no cap (3-digit counts overflow the stepper box).
+
+## D-22 · Catalog context (extends D-12)
+
+- **Problem:** Every selector needs the catalog (prices, caps, names, variants). The catalog is static data,
+  not state, and D-12 names only two contexts (state, dispatch).
+- **Decision:** A third, read-only `CatalogContext` with `useCatalog()`. Contexts are split by how often
+  their value changes: catalog never, state on every action, dispatch never. `CatalogProvider` renders only
+  after `fetchCatalog()` succeeds, so `useCatalog()` always returns a loaded catalog (never `null`); the
+  loading and error states stay in the app shell. `useCatalog()` throws a clear error outside its provider,
+  like `useBundleState()`.
+- **Why:** No prop drilling (AGENTS.md); components that only read the catalog never re-render on state
+  changes.
+- **Rejected:** catalog inside the state context value (`{ catalog, state }`: a new object on every
+  dispatch for data that never changes); catalog passed as props from `App` (prop drilling).

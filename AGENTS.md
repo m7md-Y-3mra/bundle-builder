@@ -60,7 +60,8 @@ Full requirements: `docs/brief.md` (R1–R27, D1–D4). Every decision: `docs/de
 - `src/domain/` is pure TypeScript: no React, no DOM, no `fetch`, no `localStorage` outside `persistence.ts`.
 - Derived values are **never stored** in state. Compute them with selectors in `domain/selectors.ts`.
 - Components get logic from their own hook (`use-<component>.ts`); the `.tsx` file is markup only.
-- Read state with `useBundleState()`, change it with `useBundleDispatch()`. No prop drilling of the
+- Read the catalog with `useCatalog()`, state with `useBundleState()`, change it with
+  `useBundleDispatch()` (D-22). No prop drilling of the
   whole state.
 - Types for catalog data come from `z.infer` in `shared/catalog-schema.ts`. Do not redeclare them.
 - No new dependency without a decision in `docs/decisions.md`. Allowed now: react, react-dom, zod, clsx,
