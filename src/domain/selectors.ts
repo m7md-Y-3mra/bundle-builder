@@ -1,6 +1,11 @@
 import type { Catalog, Product } from "../../shared/catalog-schema";
 import type { BundleState } from "./bundle-reducer";
-import { lineKey, productVariantIds, type LineKey } from "./line-key";
+import {
+  DEFAULT_VARIANT_ID,
+  lineKey,
+  productVariantIds,
+  type LineKey,
+} from "./line-key";
 import { divideRoundHalfUp } from "./money";
 
 /** One review-panel line: a single variant line with quantity > 0. */
@@ -101,6 +106,42 @@ export function getStepSelectedCount(
       product.stepId === stepId &&
       isProductSelected(catalog, state, product.id),
   ).length;
+}
+
+/**
+ * Variant the card stepper edits (D-19): the active variant, else the first
+ * variant in catalog order, else the default line.
+ */
+export function getCardVariantId(
+  catalog: Catalog,
+  state: BundleState,
+  productId: string,
+): string {
+  const product = findProduct(catalog, productId);
+  return (
+    state.activeVariants[productId] ??
+    product?.variants?.[0]?.id ??
+    DEFAULT_VARIANT_ID
+  );
+}
+
+/**
+ * Quantity the card stepper shows (R11): the active variant's line, 0 when a
+ * product with variants has no active variant, the default line otherwise.
+ */
+export function getCardQuantity(
+  catalog: Catalog,
+  state: BundleState,
+  productId: string,
+): number {
+  const product = findProduct(catalog, productId);
+  if (!product) return 0;
+  if (product.variants && state.activeVariants[productId] == null) return 0;
+  return getLineQuantity(
+    state,
+    productId,
+    getCardVariantId(catalog, state, productId),
+  );
 }
 
 function getProductLines(product: Product, state: BundleState): ReviewLine[] {

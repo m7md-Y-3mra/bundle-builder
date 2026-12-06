@@ -3,6 +3,8 @@ import catalogJson from "../../data/catalog.json";
 import { catalogSchema } from "../../shared/catalog-schema";
 import { createInitialState, type BundleState } from "./bundle-reducer";
 import {
+  getCardQuantity,
+  getCardVariantId,
   getLineCap,
   getLineQuantity,
   getProductTotalQuantity,
@@ -289,5 +291,95 @@ describe("getReviewGroups", () => {
 
     const [group] = getReviewGroups(withVariantImage, state);
     expect(group.lines[0].image).toEqual(variantImage);
+  });
+});
+
+describe("getCardVariantId", () => {
+  it("is the active variant", () => {
+    const state: BundleState = {
+      quantities: {},
+      activeVariants: { ...seedState.activeVariants, "wyze-cam-v4": "black" },
+    };
+    expect(getCardVariantId(catalog, state, "wyze-cam-v4")).toBe("black");
+    expect(getCardVariantId(catalog, seedState, "wyze-cam-pan-v3")).toBe(
+      "white",
+    );
+  });
+
+  it("D-19: is the first variant when the active variant is null", () => {
+    expect(getCardVariantId(catalog, seedState, "wyze-cam-floodlight-v2")).toBe(
+      "white",
+    );
+  });
+
+  it("is the default line for a product without variants", () => {
+    expect(getCardVariantId(catalog, seedState, "wyze-microsd-256gb")).toBe(
+      "default",
+    );
+  });
+});
+
+describe("getCardQuantity", () => {
+  it("R11: is 0 when the active variant is null", () => {
+    const state: BundleState = {
+      quantities: { "wyze-cam-floodlight-v2:white": 2 },
+      activeVariants: {
+        ...seedState.activeVariants,
+        "wyze-cam-floodlight-v2": null,
+      },
+    };
+    expect(getCardQuantity(catalog, state, "wyze-cam-floodlight-v2")).toBe(0);
+  });
+
+  it("R11: is the active variant's line quantity", () => {
+    const state: BundleState = {
+      quantities: { "wyze-cam-v4:white": 1, "wyze-cam-v4:black": 2 },
+      activeVariants: { ...seedState.activeVariants, "wyze-cam-v4": "black" },
+    };
+    expect(getCardQuantity(catalog, state, "wyze-cam-v4")).toBe(2);
+  });
+
+  it("is the default line quantity for a product without variants", () => {
+    expect(getCardQuantity(catalog, seedState, "wyze-microsd-256gb")).toBe(2);
+    expect(getCardQuantity(catalog, seedState, "wyze-duo-cam-doorbell")).toBe(
+      0,
+    );
+  });
+
+  it("is 0 for an unknown product", () => {
+    expect(getCardQuantity(catalog, seedState, "no-such-product")).toBe(0);
+  });
+});
+
+describe("variants in counts and review lines", () => {
+  const twoCamV4Lines: BundleState = {
+    quantities: { "wyze-cam-v4:white": 1, "wyze-cam-v4:black": 2 },
+    activeVariants: { ...seedState.activeVariants, "wyze-cam-v4": "white" },
+  };
+
+  it("R3: two variants of one product count once", () => {
+    expect(getStepSelectedCount(catalog, twoCamV4Lines, "cameras")).toBe(1);
+  });
+
+  it("R12: two variants of one product → two lines named with (Color)", () => {
+    const [group] = getReviewGroups(catalog, twoCamV4Lines);
+    expect(group.id).toBe("cameras");
+    expect(
+      group.lines.map((line) => [line.key, line.name, line.quantity]),
+    ).toEqual([
+      ["wyze-cam-v4:white", "Wyze Cam v4 (White)", 1],
+      ["wyze-cam-v4:black", "Wyze Cam v4 (Black)", 2],
+    ]);
+  });
+
+  it("D-08: one line keeps the plain name even when another chip is active", () => {
+    const state: BundleState = {
+      quantities: { "wyze-cam-v4:black": 2 },
+      activeVariants: { ...seedState.activeVariants, "wyze-cam-v4": "white" },
+    };
+    const [group] = getReviewGroups(catalog, state);
+    expect(group.lines.map((line) => [line.key, line.name])).toEqual([
+      ["wyze-cam-v4:black", "Wyze Cam v4"],
+    ]);
   });
 });

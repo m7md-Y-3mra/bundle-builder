@@ -1,7 +1,19 @@
 import { describe, expect, it } from "vitest";
 import catalogJson from "../../data/catalog.json";
 import { catalogSchema } from "../../shared/catalog-schema";
-import { createInitialState, normalizeSnapshot } from "./bundle-reducer";
+import {
+  createBundleReducer,
+  createInitialState,
+  normalizeSnapshot,
+  type BundleAction,
+  type BundleState,
+} from "./bundle-reducer";
+import {
+  getCardQuantity,
+  getCardVariantId,
+  getLineQuantity,
+  isProductSelected,
+} from "./selectors";
 
 const catalog = catalogSchema.parse(catalogJson);
 
@@ -198,5 +210,181 @@ describe("normalizeSnapshot / createInitialState", () => {
       },
     });
     expect(state.activeVariants).toStrictEqual(NO_ACTIVE_VARIANTS);
+  });
+});
+
+describe("reducer — variants", () => {
+  const reduce = createBundleReducer(catalog);
+  const seedState = createInitialState(catalog);
+
+  function plus(productId: string, variantId: string): BundleAction {
+    return { type: "changeQuantity", productId, variantId, delta: 1 };
+  }
+
+  function minus(productId: string, variantId: string): BundleAction {
+    return { type: "changeQuantity", productId, variantId, delta: -1 };
+  }
+
+  function select(productId: string, variantId: string): BundleAction {
+    return { type: "selectVariant", productId, variantId };
+  }
+
+  function run(state: BundleState, ...actions: BundleAction[]): BundleState {
+    return actions.reduce(reduce, state);
+  }
+
+  it("R10: each variant of a product has its own quantity", () => {
+    const state = run(
+      seedState,
+      plus("wyze-cam-v4", "black"),
+      plus("wyze-cam-v4", "black"),
+      plus("wyze-cam-v4", "grey"),
+    );
+    expect(getLineQuantity(state, "wyze-cam-v4", "white")).toBe(1);
+    expect(getLineQuantity(state, "wyze-cam-v4", "grey")).toBe(1);
+    expect(getLineQuantity(state, "wyze-cam-v4", "black")).toBe(2);
+  });
+
+  it("R11/R12: 2 Black, switch to White → White 0, Black 2", () => {
+    const productId = "wyze-cam-floodlight-v2";
+    const state = run(
+      seedState,
+      select(productId, "black"),
+      plus(productId, "black"),
+      plus(productId, "black"),
+      select(productId, "white"),
+    );
+    expect(state.activeVariants[productId]).toBe("white");
+    expect(getCardQuantity(catalog, state, productId)).toBe(0);
+    expect(getLineQuantity(state, productId, "black")).toBe(2);
+    expect(isProductSelected(catalog, state, productId)).toBe(true);
+  });
+
+  it("R11: switching the active variant never changes a quantity", () => {
+    const before = run(seedState, plus("wyze-cam-v4", "black"));
+    const after = run(
+      before,
+      select("wyze-cam-v4", "black"),
+      select("wyze-cam-v4", "grey"),
+      select("wyze-cam-floodlight-v2", "black"),
+    );
+    expect(after.activeVariants["wyze-cam-v4"]).toBe("grey");
+    expect(after.quantities).toStrictEqual(before.quantities);
+    expect(after.quantities).toBe(before.quantities);
+  });
+
+  it("R11: + with no active chip selects the first variant and adds 1", () => {
+    const productId = "wyze-cam-floodlight-v2";
+    expect(seedState.activeVariants[productId]).toBeNull();
+
+    const state = reduce(
+      seedState,
+      plus(productId, getCardVariantId(catalog, seedState, productId)),
+    );
+
+    expect(state.activeVariants).toStrictEqual({
+      ...seedState.activeVariants,
+      [productId]: "white",
+    });
+    expect(state.quantities).toStrictEqual({
+      ...seedState.quantities,
+      "wyze-cam-floodlight-v2:white": 1,
+    });
+  });
+
+  it("R19: changing a line by product + variant changes only that line, whatever is active", () => {
+    const start = run(
+      seedState,
+      plus("wyze-cam-v4", "black"),
+      plus("wyze-cam-v4", "black"),
+    );
+    expect(start.activeVariants["wyze-cam-v4"]).toBe("white");
+
+    const state = reduce(start, plus("wyze-cam-v4", "black"));
+
+    expect(getLineQuantity(state, "wyze-cam-v4", "black")).toBe(3);
+    expect(getLineQuantity(state, "wyze-cam-v4", "white")).toBe(1);
+    expect(state.activeVariants["wyze-cam-v4"]).toBe("white");
+    expect(state.quantities).toStrictEqual({
+      ...start.quantities,
+      "wyze-cam-v4:black": 3,
+    });
+  });
+
+  it("+ on a product that already has an active variant keeps it", () => {
+    const state = reduce(seedState, plus("wyze-cam-pan-v3", "black"));
+    expect(state.activeVariants).toBe(seedState.activeVariants);
+  });
+
+  it("+ and − change the default line of a product without variants", () => {
+    const up = reduce(seedState, plus("wyze-microsd-256gb", "default"));
+    expect(getLineQuantity(up, "wyze-microsd-256gb", "default")).toBe(3);
+    const down = reduce(up, minus("wyze-microsd-256gb", "default"));
+    expect(getLineQuantity(down, "wyze-microsd-256gb", "default")).toBe(2);
+    expect(down.activeVariants).toStrictEqual(seedState.activeVariants);
+  });
+
+  it("− to 0 removes the line key", () => {
+    const state = reduce(seedState, minus("wyze-cam-v4", "white"));
+    const expected: Record<string, number> = { ...seedState.quantities };
+    delete expected["wyze-cam-v4:white"];
+    expect(state.quantities).not.toHaveProperty(["wyze-cam-v4:white"]);
+    expect(state.quantities).toStrictEqual(expected);
+  });
+
+  it("− to 0 keeps the active variant", () => {
+    const state = reduce(seedState, minus("wyze-cam-v4", "white"));
+    expect(state.activeVariants["wyze-cam-v4"]).toBe("white");
+  });
+
+  it("− on a line at 0 returns the same state object", () => {
+    expect(reduce(seedState, minus("wyze-cam-v4", "black"))).toBe(seedState);
+    expect(reduce(seedState, minus("wyze-duo-cam-doorbell", "default"))).toBe(
+      seedState,
+    );
+  });
+
+  it("unknown product returns the same state object", () => {
+    expect(reduce(seedState, plus("no-such-product", "default"))).toBe(
+      seedState,
+    );
+    expect(reduce(seedState, minus("no-such-product", "default"))).toBe(
+      seedState,
+    );
+    expect(reduce(seedState, select("no-such-product", "white"))).toBe(
+      seedState,
+    );
+  });
+
+  it("unknown variant returns the same state object", () => {
+    expect(reduce(seedState, plus("wyze-cam-v4", "purple"))).toBe(seedState);
+    expect(reduce(seedState, plus("wyze-cam-v4", "default"))).toBe(seedState);
+    expect(reduce(seedState, plus("wyze-microsd-256gb", "white"))).toBe(
+      seedState,
+    );
+    expect(reduce(seedState, select("wyze-cam-v4", "purple"))).toBe(seedState);
+    expect(reduce(seedState, select("wyze-cam-v4", "default"))).toBe(seedState);
+  });
+
+  it("selectVariant on a product without variants returns the same state object", () => {
+    expect(reduce(seedState, select("wyze-microsd-256gb", "default"))).toBe(
+      seedState,
+    );
+    expect(reduce(seedState, select("wyze-duo-cam-doorbell", "white"))).toBe(
+      seedState,
+    );
+  });
+
+  it("selectVariant on the already active variant returns the same state object", () => {
+    expect(reduce(seedState, select("wyze-cam-v4", "white"))).toBe(seedState);
+  });
+
+  it("never mutates the input state", () => {
+    const snapshot = structuredClone(seedState);
+    reduce(seedState, plus("wyze-cam-v4", "black"));
+    reduce(seedState, minus("wyze-cam-v4", "white"));
+    reduce(seedState, plus("wyze-cam-floodlight-v2", "white"));
+    reduce(seedState, select("wyze-cam-pan-v3", "black"));
+    expect(seedState).toStrictEqual(snapshot);
   });
 });
