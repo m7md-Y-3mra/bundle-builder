@@ -120,9 +120,9 @@ renders in Gilroy and is purple (`--color-purple`) — quickstart §1.
 - [X] T032 [US1] Create `src/app/app.tsx`: `export function App()` returning `<main><h1 className={styles.title}>Bundle Builder</h1></main>` (`styles` from `./app.module.css`; markup only)
 - [X] T033 [US1] Create `src/app/index.ts`: `export { App } from "./app";` — makes T028 pass
 - [X] T034 [US1] Create `src/main.tsx`: import `./styles/fonts.css`, `./styles/tokens.css`, `./styles/global.css` in that order; get `#root` (throw an `Error` if missing, no non-null assertion); `createRoot(root).render(<StrictMode><App /></StrictMode>)` with `App` imported from `./app`
-- [ ] T035 [US1] Run `npm run lint && npm run format:check && npm run typecheck && npm test && npm run build`; fix until all exit 0 with zero lint warnings (fix the code, not the rules)
-- [ ] T036 [US1] Manual browser check (quickstart §1): `npm run dev` → Rendered Fonts = Gilroy (or `document.fonts.check("16px Gilroy")` → `true`), heading color `rgb(78, 47, 210)`, fonts load from same-origin `/fonts/…`; report the result to the user
-- [ ] T037 [US1] Commit in three commits (gates already green on the working tree): `chore: scaffold Vite, React, TypeScript, ESLint and Vitest` (package files, lockfile, tsconfigs, `vite.config.ts`, `eslint.config.js`, `index.html`, `src/setup-tests.ts`); `feat(styles): port design tokens, fonts and base styles` (`src/styles/*`, `public/fonts/`); `feat(app): placeholder page using Gilroy and a token color` (`src/app/*`, `src/main.tsx`)
+- [X] T035 [US1] Run `npm run lint && npm run format:check && npm run typecheck && npm test && npm run build`; fix until all exit 0 with zero lint warnings (fix the code, not the rules)
+- [X] T036 [US1] Manual browser check (quickstart §1): `npm run dev` → Rendered Fonts = Gilroy (or `document.fonts.check("16px Gilroy")` → `true`), heading color `rgb(78, 47, 210)`, fonts load from same-origin `/fonts/…`; report the result to the user
+- [X] T037 [US1] Commit in three commits (gates already green on the working tree): `chore: scaffold Vite, React, TypeScript, ESLint and Vitest` (package files, lockfile, tsconfigs, `vite.config.ts`, `eslint.config.js`, `index.html`, `src/setup-tests.ts`); `feat(styles): port design tokens, fonts and base styles` (`src/styles/*`, `public/fonts/`); `feat(app): placeholder page using Gilroy and a token color` (`src/app/*`, `src/main.tsx`)
 
 **Checkpoint**: MVP — the project runs from a clean clone and shows Gilroy + a token color.
 
@@ -134,10 +134,10 @@ renders in Gilroy and is purple (`--color-purple`) — quickstart §1.
 
 **Independent Test**: `npm ci && npm run lint && npm run format:check && npm run typecheck && npm test && npm run build` exits 0; `.github/workflows/ci.yml` runs the same steps on push.
 
-- [ ] T038 [US2] Create `.github/workflows/ci.yml` (research R-11): `name: CI`; `on: push` (all branches, no `pull_request`); one job `checks` on `ubuntu-latest`; steps: `actions/checkout@v7`; `actions/setup-node@v7` with `node-version-file: .nvmrc` and `cache: npm`; `npm ci`; `npm run lint`; `npm run format:check`; `npm run typecheck`; `npm test`; `npm run build`
-- [ ] T039 [US2] Verify scripts match the contract: `npm pkg get scripts engines type private` equals the table in `specs/001-setup/contracts/scripts.md`
-- [ ] T040 [US2] Clean-install run, exactly like CI: `rm -rf node_modules dist && npm ci && npm run lint && npm run format:check && npm run typecheck && npm test && npm run build`; then `npm run preview` serves the built page; `npm run test:watch` starts and re-runs on a file save (stop it after)
-- [ ] T041 [US2] Commit → `ci: add GitHub Actions workflow for lint, format, typecheck, test and build`
+- [X] T038 [US2] Create `.github/workflows/ci.yml` (research R-11): `name: CI`; `on: push` (all branches, no `pull_request`); one job `checks` on `ubuntu-latest`; steps: `actions/checkout@v7`; `actions/setup-node@v7` with `node-version-file: .nvmrc` and `cache: npm`; `npm ci`; `npm run lint`; `npm run format:check`; `npm run typecheck`; `npm test`; `npm run build`
+- [X] T039 [US2] Verify scripts match the contract: `npm pkg get scripts engines type private` equals the table in `specs/001-setup/contracts/scripts.md`
+- [X] T040 [US2] Clean-install run, exactly like CI: `rm -rf node_modules dist && npm ci && npm run lint && npm run format:check && npm run typecheck && npm test && npm run build`; then `npm run preview` serves the built page; `npm run test:watch` starts and re-runs on a file save (stop it after)
+- [X] T041 [US2] Commit → `ci: add GitHub Actions workflow for lint, format, typecheck, test and build`
 
 **Checkpoint**: Gates green locally; CI ready for the developer's first push.
 
@@ -152,8 +152,8 @@ phase verifies what the tests cannot.
 **Independent Test**: `npx vitest run src/styles/tokens.test.ts src/styles/global.test.ts` passes, plus
 the manual breakpoint check below.
 
-- [ ] T042 [US3] Manual browser check (quickstart §1 step 4): with `npm run dev`, inspect `:root` computed `--ls-item` → `0.07px` at 1440px wide and `0.06px` at 768px and narrower; `body` computed `margin` = `0px`, any element `box-sizing` = `border-box`; report the result to the user
-- [ ] T043 [US3] Cross-check counts: run a one-off shell count of distinct `--` names in the three reference `:root` blocks (expect 77) and in `src/styles/tokens.css` `:root` (expect 77); no commit needed if unchanged
+- [X] T042 [US3] Manual browser check (quickstart §1 step 4): with `npm run dev`, inspect `:root` computed `--ls-item` → `0.07px` at 1440px wide and `0.06px` at 768px and narrower; `body` computed `margin` = `0px`, any element `box-sizing` = `border-box`; report the result to the user
+- [X] T043 [US3] Cross-check counts: run a one-off shell count of distinct `--` names in the three reference `:root` blocks (expect 77) and in `src/styles/tokens.css` `:root` (expect 77); no commit needed if unchanged
 
 **Checkpoint**: Token set complete and verified at both breakpoints.
 
