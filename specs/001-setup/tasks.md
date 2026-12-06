@@ -167,11 +167,11 @@ the manual breakpoint check below.
 
 ### Tests for User Story 4 (write first, see it fail)
 
-- [ ] T044 [P] [US4] Write failing test `src/styles/public-files.test.ts` (`// @vitest-environment node`): the sorted list of file names in `public/assets/` equals the sorted list in `docs/reference/assets/` (33 files)
+- [X] T044 [P] [US4] Write failing test `src/styles/public-files.test.ts` (`// @vitest-environment node`): the sorted list of file names in `public/assets/` equals the sorted list in `docs/reference/assets/` (33 files)
 
 ### Implementation for User Story 4
 
-- [ ] T045 [P] [US4] Copy all 33 files from `docs/reference/assets/` to `public/assets/` with unchanged names — makes T044 pass
+- [X] T045 [P] [US4] Copy all 33 files from `docs/reference/assets/` to `public/assets/` with unchanged names — makes T044 pass
 - [ ] T046 [P] [US4] Create empty `.gitkeep` files in `api/`, `server/`, `shared/`, `data/`, `src/api/`, `src/domain/`, `src/state/`, `src/components/`
 - [ ] T047 [US4] Run the full gate chain (`lint`, `format:check`, `typecheck`, `test`, `build`), then commit → `chore: add design assets and folder skeleton`
 
