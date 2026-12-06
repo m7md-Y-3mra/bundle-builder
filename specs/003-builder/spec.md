@@ -34,6 +34,19 @@ from Phase 001).
   `row` as its only value.
 - Assumptions (review column placeholder, focus after Next, hidden collapsed steps, steps 2–4 layout, "/mo"
   and "FREE", card disabled "+") confirmed. D-06 amended: Next moves focus to the opened step's header.
+- Q: Image-to-text gap on selected cards (13px vs 19px)? → A: One 13px gap for all cards, so the text never
+  moves when a card becomes selected; added to D-24's accepted differences.
+- Q: What does the step header button contain? → A: The heading wraps the button (accordion pattern, so
+  screen-reader users can jump between steps by heading). The button covers the icon + title + status row;
+  its accessible name is the step title; "Step X of Y" and "N selected" are its description.
+- Q: "Learn More" links? → A: Visible text stays "Learn More", followed by visually hidden text " about
+  {product title}" inside the link (not a replacement label), so the accessible name starts with the visible
+  label. A link whose URL is `#` does nothing when clicked; any other URL works as a normal link.
+- Q: Scroll when a step is opened from its header? → A: Yes: after the collapse animation ends, the opened
+  header scrolls into view only if it is outside the viewport; focus stays on the header. With reduced
+  motion, scrolling is instant and the accordion does not animate.
+- Q: Announce "N selected" changes? → A: No. Only the card quantity is announced; the count is read as part
+  of the header's description.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -113,7 +126,8 @@ focus is.
 **Acceptance Scenarios**:
 
 1. **Given** step 1 open, **When** the shopper clicks step 3's header, **Then** step 3 opens and step 1
-   closes (D-06).
+   closes (D-06). If step 3's header ends up outside the viewport after step 1 collapses, the page scrolls
+   it into view; focus stays on it.
 2. **Given** step 3 open, **When** the shopper clicks step 3's header, **Then** it closes and all steps are
    collapsed (D-06).
 3. **Given** step 1 open, **When** the shopper clicks "Next: Choose your plan", **Then** step 1 closes,
@@ -121,7 +135,7 @@ focus is.
 4. **Given** step 4 open, **When** the shopper clicks "Next: Review your system", **Then** step 4 closes,
    the page scrolls to the review panel and focus moves to its heading (D-07).
 5. **Given** any step, **When** it opens or closes, **Then** the change is animated, and the animation is
-   skipped when the shopper's system asks for reduced motion.
+   skipped and every scroll is instant when the shopper's system asks for reduced motion.
 6. **Given** a collapsed step, **Then** none of its cards, chips, steppers or Next button can be reached
    with Tab or by assistive technology.
 
@@ -169,12 +183,15 @@ disabled states with UI tests.
    focus indicator.
 2. **Given** a focused header, chip or stepper button, **When** Enter or Space is pressed, **Then** it does
    the same as a click.
-3. **Given** a step header, **Then** it is announced as a button inside a heading, with its expanded state;
-   its panel is a named region.
+3. **Given** a step header, **Then** it is announced as a button named by the step title, inside a heading,
+   with its expanded state and the description "Step X of 4" (plus "N selected" when open); its panel is a
+   region named by the step title. Changes of "N selected" are not announced on their own.
 4. **Given** a chip, **Then** it is announced with its label and pressed state, inside a group named
    "{product} color".
 5. **Given** a stepper, **Then** its buttons are named after what they change (see FR-021), a disabled
    button is really disabled, and a change of the shown quantity is announced.
+6. **Given** a "Learn More" link, **Then** its accessible name is "Learn More about {product title}" while
+   its visible text is "Learn More"; with the URL `#`, activating it does not move the page.
 
 ---
 
@@ -217,16 +234,21 @@ disabled states with UI tests.
 - **FR-005**: An open step MUST show its products' cards in catalog order, then its Next button with the
   step's `nextLabel` (R5, D-07).
 - **FR-006**: "Next" on a step that is not the last MUST close it, open the following step, scroll to that
-  step's header and move focus to it (R5, D-06; focus move to be added to D-06).
+  step's header and move focus to it (R5, D-06 amended).
+- **FR-006a**: Opening a step by clicking its header MUST, once the other step has finished collapsing,
+  scroll that header into view only if it is outside the viewport; focus MUST stay on the header.
 - **FR-007**: "Next" on the last step MUST close it, scroll to the review column and move focus to its
   heading (D-07).
-- **FR-008**: Opening and closing MUST be animated with CSS only (D-06), and MUST NOT animate when the user
-  prefers reduced motion.
+- **FR-008**: Opening and closing MUST be animated with CSS only (D-06). When the user prefers reduced motion,
+  the accordion MUST NOT animate and every scroll (FR-006, FR-006a, FR-007) MUST be instant.
 - **FR-009**: Content of a collapsed step MUST NOT be reachable by keyboard or exposed to assistive
   technology.
-- **FR-010**: Each step header's clickable area MUST be a native button inside the step's heading, with
-  `aria-expanded` and `aria-controls` pointing to its panel; the panel MUST have `role="region"` and be named
-  by the step title (Constitution V).
+- **FR-010**: Each step header MUST be a native button wrapped in the step's heading (accordion pattern),
+  covering the icon, title and status row, with `aria-expanded` and `aria-controls` pointing to its panel.
+  Its accessible name MUST be the step title; "Step X of Y" and, when open, "N selected" MUST be its
+  description. The panel MUST have `role="region"` and be named by the step title (Constitution V).
+- **FR-010a**: Changes of "N selected" MUST NOT be announced on their own; only the card quantity is
+  announced (FR-024).
 
 **Product card**
 
@@ -235,6 +257,10 @@ disabled states with UI tests.
 - **FR-012**: A card MUST show, when present in the data: badge, image (with its alt text), title,
   description, "Learn More" link to the product's URL, color chips, stepper, compare-at price struck through,
   and price. Absent fields MUST leave no empty space or placeholder (R6, R7, D-03).
+- **FR-012a**: The "Learn More" link's visible text MUST be "Learn More", followed inside the link by
+  visually hidden text " about {product title}", so its accessible name starts with the visible label. When
+  the URL is `#` the link MUST do nothing on click; any other URL MUST work as a normal link, with no code
+  change.
 - **FR-013**: The card price MUST be the unit price (the review panel shows line totals). A monthly product
   MUST add "/mo" to both prices; a price of 0 MUST read "FREE".
 - **FR-014**: A card MUST show its selected state (highlighted border that does not move content) when its
@@ -243,8 +269,8 @@ disabled states with UI tests.
   `portrait-tall`, `square`), each reproducing the reference's exact box and crop; step icons MUST use the
   size given in the step's data, centered in the icon box (D-23). Every other per-card difference in the
   frame (text column width, chip width / padding / background, chip thumbnail corners, chip row position,
-  row alignment) MUST use one general rule for all cards, as listed in D-24. Differences that follow the
-  selected state (footer spacing, gap between image and text) MUST be derived from that state, not from data.
+  row alignment, gap between image and text) MUST use one general rule for all cards, as listed in D-24. The
+  image-to-text gap MUST be 13px on every card, selected or not, so content never moves on selection.
 - **FR-016**: Step cards MUST be laid out in rows of two; an odd last card MUST sit alone at the design's
   single-card width (frame `68-9663`, Battery Cam Pro).
 - **FR-017**: The card MUST render the row layout (image beside text, desktop) and take a layout option whose
@@ -334,9 +360,9 @@ disabled states with UI tests.
   are Phase 005.
 - **Card disabled "+"**: no card design exists for it; it reuses the card's disabled "−" look.
 - **"Learn More"** links to the product's URL from the data (`#` in the current catalog); it is shown only
-  when the product has one.
-- **Reduced motion**: respecting the user's reduced-motion setting is standard; it does not change any
-  design state.
+  when the product has one (behavior: FR-012a).
+- **Reduced motion**: no accordion animation and instant scrolling (FR-008); it does not change any design
+  state.
 - **Out of scope**: review panel content and summary (Phase 003); Save, restore on load, Checkout
   (Phase 004); tablet/phone fidelity (Phase 005); API (Phase 006).
 - **Dependencies**: Phase 001 (catalog, state, derived values, providers) is merged. No new dependency is
