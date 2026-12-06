@@ -44,8 +44,10 @@ Full requirements: `docs/brief.md` (R1–R27, D1–D4). Every decision: `docs/de
 ### Commands
 - `npm run dev` — Vite on :5173. From Phase 006 it also starts the Hono API on :3001 (Vite proxies `/api`).
 - `npm test` — Vitest (domain + UI). `npm run test:watch` while working.
-- `npm run lint` · `npm run typecheck` · `npm run build`.
-- Before every commit: `npm run lint && npm run typecheck && npm test`. CI runs the same plus `build`.
+- `npm run lint` · `npm run typecheck` · `npm run build` · `npm run format` (Prettier write) ·
+  `npm run format:check`.
+- Before every commit: `npm run lint && npm run typecheck && npm test`. CI runs the same plus
+  `format:check` and `build`.
 
 ## 2. Rules
 
@@ -57,7 +59,8 @@ Full requirements: `docs/brief.md` (R1–R27, D1–D4). Every decision: `docs/de
   whole state.
 - Types for catalog data come from `z.infer` in `shared/catalog-schema.ts`. Do not redeclare them.
 - No new dependency without a decision in `docs/decisions.md`. Allowed now: react, react-dom, zod, clsx,
-  hono, @hono/node-server, vitest, @testing-library/react, @testing-library/user-event, jsdom.
+  hono, @hono/node-server, vitest, @testing-library/react, @testing-library/user-event,
+  @testing-library/jest-dom, jsdom. Dev tooling packages: see D-18.
 
 ### Styling
 - CSS Modules only, one file per component. Use tokens from `src/styles/tokens.css`; never hard-code a
@@ -79,3 +82,6 @@ Full requirements: `docs/brief.md` (R1–R27, D1–D4). Every decision: `docs/de
 ### Git
 - Conventional commits: `feat(builder): …`, `fix(review): …`, `test(domain): …`, `docs: …`.
 - One SpecKit phase per branch (`001-setup`, `002-data-state`, …), merged to `main` when its checklist passes.
+- Commit small: as soon as a small piece of work is done and the gates pass, commit it. Group only
+  changes that belong together (a test and the code it checks, one config with its install). Do not
+  pile up several finished pieces into one big commit.

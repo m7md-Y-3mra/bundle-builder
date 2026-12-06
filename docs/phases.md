@@ -19,7 +19,7 @@ Target: everything merged by **2026-12-10**, submit on **2026-12-11**.
 ## 000 · Setup (`001-setup`)
 
 **Build:** Vite + React + TS (strict), ESLint, Vitest + RTL (jsdom), `clsx`, `zod`. npm scripts:
-`dev`, `build`, `preview`, `lint`, `typecheck`, `test`, `test:watch`. `.nvmrc` (20), `engines`.
+`dev`, `build`, `preview`, `lint`, `typecheck`, `test`, `test:watch`, `format`, `format:check` (Prettier, D-18). `.nvmrc` (24), `engines` (`>=22.12.0`).
 `src/styles/tokens.css` + `fonts.css` + `global.css` from `docs/reference/*.html`. Fonts in
 `public/fonts/`, Figma assets in `public/assets/`. GitHub Actions: lint, typecheck, test, build.
 Empty folder skeleton from `docs/structure.md`.
