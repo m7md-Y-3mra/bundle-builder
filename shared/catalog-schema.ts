@@ -12,6 +12,8 @@ export const imageSchema = z.object({
 
 export const swatchSchema = z.object({
   src: z.string().min(1),
+  width: z.number().positive().optional(),
+  height: z.number().positive().optional(),
 });
 
 export const variantSchema = z.object({
@@ -24,7 +26,11 @@ export const variantSchema = z.object({
 export const stepSchema = z.object({
   id: z.string().min(1),
   title: z.string().min(1),
-  icon: z.string().min(1),
+  icon: z.object({
+    src: z.string().min(1),
+    width: z.number().positive(),
+    height: z.number().positive(),
+  }),
   nextLabel: z.string().min(1),
 });
 
@@ -43,6 +49,7 @@ export const productSchema = z
     description: z.string().min(1).optional(),
     learnMoreUrl: z.string().min(1).optional(),
     image: imageSchema,
+    imageLayout: z.enum(["portrait", "portrait-tall", "square"]),
     price: cents,
     compareAtPrice: cents.optional(),
     badge: z.string().min(1).optional(),
