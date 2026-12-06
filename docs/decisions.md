@@ -62,7 +62,9 @@ Each decision links to the open question in `docs/brief.md` (§7).
 - **Problem:** The brief says "accordion" but does not say if several steps can be open together.
 - **Decision:** Single-open accordion. Opening a step closes the others. Clicking the open step's header
   closes it, so all steps can be collapsed. Step 1 is open on load.
-- **Details:** "Next" closes the current step, opens the next one and scrolls to its header.
+- **Details:** "Next" closes the current step, opens the next one, scrolls to its header and moves focus
+  to that header (amended 2026-12-06: the focused Next button disappears when its step closes, so focus
+  needs a new home; same pattern as D-07).
   Open/close is animated with CSS only (`grid-template-rows: 0fr → 1fr`).
   Each header is a `<button>` with `aria-expanded` + `aria-controls`; the panel has `role="region"`.
 - **Why:** The brief talks about "the open step" and "the expanded step" (singular), and "Next"
@@ -313,3 +315,70 @@ Each decision links to the open question in `docs/brief.md` (§7).
   changes.
 - **Rejected:** catalog inside the state context value (`{ catalog, state }`: a new object on every
   dispatch for data that never changes); catalog passed as props from `App` (prop drilling).
+
+---
+
+# Builder presentation
+
+## D-23 · Card image presets and step icon sizes
+
+- **Problem:** The desktop frame gives cards different image boxes (Cam v4 / Pan v3 101×137, Floodlight
+  v2 100×151, Doorbell / Battery Cam Pro 101×101) and step icons different sizes. Constitution II forbids
+  product checks in components, and raw CSS numbers in the JSON would mix styling into data.
+- **Decision:**
+  - Each product has a required `imageLayout`: `"portrait"` | `"portrait-tall"` | `"square"`.
+    Cam v4 and Pan v3 = `portrait`, Floodlight v2 = `portrait-tall`, Doorbell and Battery Cam Pro =
+    `square`. The 4 products of steps 2–4 (no design, D-03) = `square`. The card's CSS module defines one
+    modifier per preset with the exact reference values (box size, radius, image top/height).
+  - Each step's `icon` becomes `{ src, width, height }`, centered in the 26px icon box. Values are the
+    rendered sizes in the reference: cameras 26×26, plan 26×27, sensors 27.55×27.55, extra protection
+    19.47×21.5. (The reference's percentage offsets only center a scaled image.)
+- **Why:** The image box is the one difference that changes the card's size and look a lot, and it
+  depends on the product photo's shape — real product data. A named preset keeps pixels in CSS and the
+  choice in data. Required, so a new product cannot silently get the wrong box.
+- **Effect:** Schema change to Phase 001 code: `step.icon` changes shape and products gain
+  `imageLayout`. The Phase 001 schema tests that read `step.icon` change because the data shape changed.
+- **Rejected:** CSS numbers in the JSON (styling in data); one box for all (Floodlight and the square
+  photos would be cropped or padded visibly).
+
+## D-24 · Accepted per-card differences from the desktop frame
+
+- **Problem:** Apart from the image box (D-23), the frame has per-card differences that carry no product
+  meaning (designer inconsistencies between card instances).
+- **Decision:** One general rule for every card. Accepted differences at 1440px:
+
+  | Item                      | Reference                                                                               | General rule                            | Difference                                                                                                                                        |
+  | ------------------------- | --------------------------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | Text column width         | Cam v4 fluid (~219.5px), others 205px                                                   | 205px for all                           | **~14.5px** on Cam v4: its price's right edge and description wrap width move; "The clearest Wyze Cam ever made. Learn More" may wrap differently |
+  | Chip width                | 65px, Cam v4 "Grey" 63px                                                                | 63px for all                            | 2px narrower on every other chip                                                                                                                  |
+  | Chip padding / background | `swatch--tight` (3px, `--color-white-tint`) on Floodlight / Battery White               | default chip style                      | ≤2px; the tint is 4% white on a white card — no visible change                                                                                    |
+  | Chip thumbnail corners    | Cam v4 rounded (5px), others square                                                     | square for all                          | shape only, on 3 Cam v4 thumbnails                                                                                                                |
+  | Chip row position         | inside the text block on Floodlight / Battery (8px gap), outside on Cam v4 / Pan (10px) | outside for all                         | 2px vertical on 2 cards                                                                                                                           |
+  | Row alignment             | row 1 `flex-start`, row 2 `stretch`                                                     | `stretch` (cards in a row share height) | none while both cards are the same height                                                                                                         |
+  | Step 2 icon box           | 26×27                                                                                   | 26px box, icon 26×27 centered           | ≤1px header height                                                                                                                                |
+
+- **Why the 205px rule and 63px chips:** 4 of 5 cards use 205px; a fluid column for all would move every
+  other card's price by 14.5–21.5px. With 205px, three 65px chips + 2×6px gaps = 207px overflow; three
+  63px chips = 201px fit. So the chip width follows from the column rule.
+- **Check:** the Cam v4 text column is a named item in the Phase 002 hand fidelity pass.
+- **Rejected:** presentation fields for these items (data with no product meaning); fluid column for all.
+
+## D-25 · Card "−" button look
+
+- **Problem:** In the frame the card "−" is muted (white, grey border) at quantity 0 (disabled) and at 1
+  (Cam v4, enabled), and active (grey fill) at 2 (Pan v3).
+- **Decision:** **Product cards only:** "−" is muted when the shown quantity is ≤ 1 and disabled at 0.
+  A disabled card "+" (cap, locked; no card design) uses the same muted look. The review panel's stepper
+  does **not** use this rule: it follows its own design — every "−" looks the same and only locked lines
+  are disabled (grey with border).
+- **Why:** Reproduces the frame exactly (Constitution I). The muted look at 1 hints that the next press
+  removes the product. The review panel has its own design that shows no such state.
+
+## D-26 · Stacked card layout moves to Phase 005
+
+- **Problem:** `docs/phases.md` listed "row + stacked layouts" in Phase 002, but the stacked (image on top)
+  card only exists in the tablet frame (`page-2.html`), and breakpoints are Phase 005.
+- **Decision:** Phase 002 builds the row layout only. `ProductCard` takes a `layout` prop now, with
+  `"row"` as the only value, so Phase 005 adds `"stacked"` without changing the component's API.
+- **Why:** Keeps Phase 002 on its "Done when" (desktop fidelity). The tablet look can only be checked
+  with the tablet breakpoint, which Phase 005 builds.
