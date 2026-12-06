@@ -4,3 +4,5 @@ specs/
 package-lock.json
 dist/
 coverage/
+.claude/skills/
+.agents/
