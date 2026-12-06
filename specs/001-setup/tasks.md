@@ -172,8 +172,8 @@ the manual breakpoint check below.
 ### Implementation for User Story 4
 
 - [X] T045 [P] [US4] Copy all 33 files from `docs/reference/assets/` to `public/assets/` with unchanged names — makes T044 pass
-- [ ] T046 [P] [US4] Create empty `.gitkeep` files in `api/`, `server/`, `shared/`, `data/`, `src/api/`, `src/domain/`, `src/state/`, `src/components/`
-- [ ] T047 [US4] Run the full gate chain (`lint`, `format:check`, `typecheck`, `test`, `build`), then commit → `chore: add design assets and folder skeleton`
+- [X] T046 [P] [US4] Create empty `.gitkeep` files in `api/`, `server/`, `shared/`, `data/`, `src/api/`, `src/domain/`, `src/state/`, `src/components/`
+- [X] T047 [US4] Run the full gate chain (`lint`, `format:check`, `typecheck`, `test`, `build`), then commit → `chore: add design assets and folder skeleton`
 
 **Checkpoint**: All four stories complete.
 
