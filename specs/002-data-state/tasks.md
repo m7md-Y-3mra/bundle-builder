@@ -188,11 +188,11 @@ states (D-13).
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T031 Run [quickstart.md](./quickstart.md) §1–§8 in order and fix anything that fails (incl. `npm run build`, `npm run format:check`, and the §8 `git grep` for product names/prices in non-test `src/` code — expect no matches)
-- [ ] T032 [P] Check every function exported from `src/domain/` has tests in its co-located `*.test.ts` and every test name required by the spec (SC-002, SC-003, SC-004, Clarifications) exists verbatim: `git grep -n "R11: + with no active chip selects the first variant and adds 1\|+ is disabled at the line cap\|R22: a saved qty above the cap loads clamped to the cap\|R22: a seed line reduced to 0 and saved stays 0 after reload\|R22: a product added to the catalog after saving loads as 0 and the saved lines are kept\|R22: saved units without an active variant load with the first line that has units as active" -- src`
-- [ ] T033 [P] Accessibility check (Principle V): loading uses `role="status"`, error uses `role="alert"`; `npm run lint` (jsx-a11y) passes with zero warnings
+- [x] T031 Run [quickstart.md](./quickstart.md) §1–§8 in order and fix anything that fails (incl. `npm run build`, `npm run format:check`, and the §8 `git grep` for product names/prices in non-test `src/` code — expect no matches)
+- [x] T032 [P] Check every function exported from `src/domain/` has tests in its co-located `*.test.ts` and every test name required by the spec (SC-002, SC-003, SC-004, Clarifications) exists verbatim: `git grep -n "R11: + with no active chip selects the first variant and adds 1\|+ is disabled at the line cap\|R22: a saved qty above the cap loads clamped to the cap\|R22: a seed line reduced to 0 and saved stays 0 after reload\|R22: a product added to the catalog after saving loads as 0 and the saved lines are kept\|R22: saved units without an active variant load with the first line that has units as active" -- src`
+- [x] T033 [P] Accessibility check (Principle V): loading uses `role="status"`, error uses `role="alert"`; `npm run lint` (jsx-a11y) passes with zero warnings
 - [ ] T034 Manual: `npm run dev`, open http://localhost:5173 → placeholder heading, no console errors; temporarily set a price to `-1` in `data/catalog.json` → error alert; revert
-- [ ] T035 Tick the four Phase 001 "Done when" items in `docs/phases.md`. **Commit**: `docs: tick phase 001 checklist`
+- [x] T035 Tick the four Phase 001 "Done when" items in `docs/phases.md`. **Commit**: `docs: tick phase 001 checklist`
 
 ---
 

@@ -39,11 +39,11 @@ No styled UI yet.
 
 **Done when:**
 
-- [ ] Seed state gives: Cameras "2 selected", total $209.87, pre-discount $260.79, savings $50.92,
+- [x] Seed state gives: Cameras "2 selected", total $209.87, pre-discount $260.79, savings $50.92,
       financing $16.66 (tests).
-- [ ] R11/R12 scenario passes as a reducer + selector test (2 Black, switch to White → White 0, Black 2).
-- [ ] Hub cannot change; plan cannot exceed 1 (tests).
-- [ ] Invalid / missing saved data falls back to seed (tests).
+- [x] R11/R12 scenario passes as a reducer + selector test (2 Black, switch to White → White 0, Black 2).
+- [x] Hub cannot change; plan cannot exceed 1 (tests).
+- [x] Invalid / missing saved data falls back to seed (tests).
 
 ## 002 · Builder (`003-builder`)
 
