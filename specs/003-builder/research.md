@@ -125,7 +125,9 @@ probed on 2026-12-06 with the installed `vitest` 5.1, `jsdom` 31, `@testing-libr
 - **Decision**: `<div role="group" aria-label="{title} color">` of `<button type="button" aria-pressed>`
   with `<img alt="">` + label. Chip 63×26 (D-24), default padding `1px 5px`, pressed = green tint + green
   border + `1px 3px` padding (reference `.swatch--selected`). Thumbnails square.
-- **Open**: thumbnail size — see "Resolved during planning" in [plan.md](./plan.md).
+- **Thumbnail size** (answered in planning, D-23): `swatch.width/height` from data, default 22×22. The chip
+  keeps `height: 26px`, `align-items: center`, and no `overflow: hidden`, so Cam v4 White's 28px thumbnail
+  extends 1px past the chip's edges as in the reference.
 
 ## R-10 · Quantity stepper
 

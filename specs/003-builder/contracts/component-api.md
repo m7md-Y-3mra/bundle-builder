@@ -61,13 +61,19 @@ Learn More: visible "Learn More", accessible name "Learn More about {title}"; `#
 ```ts
 type VariantChipsProps = {
   productTitle: string;
-  chips: { id: string; label: string; swatchSrc: string; pressed: boolean }[];
+  chips: {
+    id: string;
+    label: string;
+    swatch: { src: string; width: number; height: number }; // data size, default 22×22 (D-23)
+    pressed: boolean;
+  }[];
   onSelect(variantId: string): void;
 };
 ```
 
 `role="group"`, `aria-label="{productTitle} color"`; each chip `<button aria-pressed>` named by its label;
-thumbnail `alt=""`.
+thumbnail `alt=""` with `width`/`height` from `swatch`. The chip is 26px tall, centers its content and
+does not clip it (Cam v4 White's 28px thumbnail extends 1px past the chip's edges, D-23).
 
 ## `src/components/quantity-stepper/` — `QuantityStepper` (shared)
 

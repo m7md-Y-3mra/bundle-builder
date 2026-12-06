@@ -17,7 +17,8 @@ and selectors, matching frame `68-9663` at 1440px:
 - **Cards**: one data-driven `ProductCard` (row layout only, D-26) with image presets (D-23), general
   per-card rules (D-24), variant chips, the shared `QuantityStepper` (card look, D-25) and the shared
   `Price` (`formatDisplayPrice`: "FREE", "/mo").
-- **Catalog**: `step.icon` becomes `{ src, width, height }`, products gain `imageLayout` (D-23).
+- **Catalog**: `step.icon` becomes `{ src, width, height }`, products gain `imageLayout`, swatches gain
+  optional `width` / `height` (D-23).
 
 Research: [research.md](./research.md) (R-01 … R-14).
 
@@ -75,13 +76,9 @@ Complexity Tracking.
 2. **Collapsed content unreachable** → `inert` (R-03), checked by attribute in tests and by hand in a browser.
 3. **Name of a disabled "−" with no active variant** → `Decrease {title} quantity` (R-10).
 
-**Open — needs your answer before tasks** (Constitution I vs the D-23/D-24 split):
-
-- **Chip thumbnail size.** The reference sets thumbnail sizes in the HTML: Cam v4 White 28×28, Grey
-  28×27, Black 23×22; Floodlight White 24×25; all others 22×22. D-23 and D-24 do not cover it.
-  - **A (recommended)**: optional `swatch: { src, width?, height? }` in the catalog, default 22×22. Same
-    reasoning as the step icon sizes (an image's rendered size is image data). Exact match.
-  - **B**: 22×22 for all, added to D-24. Cam v4 thumbnails up to 6px smaller.
+4. **Chip thumbnail size** → optional `swatch.width/height` in the catalog, default 22×22 (D-23 extended):
+   Cam v4 White 28×28, Grey 28×27, Black 23×22, Floodlight White 24×25. The 26px chip centers its content
+   without clipping (Cam v4 White overlaps 1px top and bottom, as in the reference).
 
 **Requirement changes to state in the PR** (AGENTS.md): `shared/catalog-schema.test.ts` (icon shape) and
 `src/app/app.test.tsx` (h1 "Bundle Builder" → "Build your security system"; builder rendered).
@@ -139,7 +136,7 @@ src/
 Each step is one small commit once the gates pass; tests first in each step.
 
 1. **Plan docs** + D-24 footer-gap row → `docs: plan phase 002 builder`.
-2. **Catalog D-23**: schema tests (new + changed) → schema → JSON → `feat(data): step icon sizes and card image presets (D-23)`.
+2. **Catalog D-23**: schema tests (new + changed) → schema → JSON → `feat(data): icon, image and swatch sizes (D-23)`.
 3. **`formatDisplayPrice`** + tests → `feat(domain): display price with FREE and /mo`.
 4. **Test stubs** (`scrollIntoView`, `matchMedia`) → `test: stub scroll and media queries for jsdom`.
 5. **`Price`** + test → `feat(price): stacked price`.

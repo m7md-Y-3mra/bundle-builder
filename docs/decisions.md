@@ -323,7 +323,7 @@ Each decision links to the open question in `docs/brief.md` (§7).
 
 # Builder presentation
 
-## D-23 · Card image presets and step icon sizes
+## D-23 · Card image presets, step icon and chip thumbnail sizes
 
 - **Problem:** The desktop frame gives cards different image boxes (Cam v4 / Pan v3 101×137, Floodlight
   v2 100×151, Doorbell / Battery Cam Pro 101×101) and step icons different sizes. Constitution II forbids
@@ -336,13 +336,20 @@ Each decision links to the open question in `docs/brief.md` (§7).
   - Each step's `icon` becomes `{ src, width, height }`, centered in the 26px icon box. Values are the
     rendered sizes in the reference: cameras 26×26, plan 26×27, sensors 27.55×27.55, extra protection
     19.47×21.5. (The reference's percentage offsets only center a scaled image.)
+  - Each variant's `swatch` gains optional `width` and `height` (drawn size of the chip thumbnail),
+    default 22×22. Set only where the reference differs: Cam v4 White 28×28, Grey 28×27, Black 23×22;
+    Floodlight v2 White 24×25 (added 2026-12-06, planning). The chip keeps its fixed 26px height, centers
+    its content and has **no** `overflow: hidden`: Cam v4 White's 28px thumbnail extends 1px past the
+    chip's top and bottom edges, as in the reference.
 - **Why:** The image box is the one difference that changes the card's size and look a lot, and it
-  depends on the product photo's shape — real product data. A named preset keeps pixels in CSS and the
+  depends on the product photo's shape — real product data. Icon and thumbnail sizes are the same kind of
+  data: how large an image file is drawn. A named preset keeps pixels in CSS and the
   choice in data. Required, so a new product cannot silently get the wrong box.
-- **Effect:** Schema change to Phase 001 code: `step.icon` changes shape and products gain
-  `imageLayout`. The Phase 001 schema tests that read `step.icon` change because the data shape changed.
+- **Effect:** Schema change to Phase 001 code: `step.icon` changes shape, products gain `imageLayout`
+  and swatches gain optional `width` / `height`. The Phase 001 schema tests that read `step.icon` change because the data shape changed.
 - **Rejected:** CSS numbers in the JSON (styling in data); one box for all (Floodlight and the square
-  photos would be cropped or padded visibly).
+  photos would be cropped or padded visibly); one 22×22 thumbnail for all (Cam v4 thumbnails up to 6px
+  smaller).
 
 ## D-24 · Accepted per-card differences from the desktop frame
 

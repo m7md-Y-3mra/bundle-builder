@@ -15,6 +15,11 @@ icon: z.object({
 
 // productSchema
 imageLayout: z.enum(["portrait", "portrait-tall", "square"]), // required
+
+// swatchSchema
+src: z.string().min(1),
+width: z.number().positive().optional(),  // missing → 22 (applied in the UI hook, not in data)
+height: z.number().positive().optional(), // missing → 22
 ```
 
 Types stay `z.infer` (`Step["icon"]`, `Product["imageLayout"]`); no hand-written copies.
@@ -32,11 +37,16 @@ Types stay `z.infer` (`Step["icon"]`, `Product["imageLayout"]`); no hand-written
 "wyze-cam-v4": "portrait", "wyze-cam-pan-v3": "portrait", "wyze-cam-floodlight-v2": "portrait-tall",
 "wyze-duo-cam-doorbell": "square", "wyze-battery-cam-pro": "square", "cam-unlimited": "square",
 "wyze-sense-motion-sensor": "square", "wyze-sense-hub": "square", "wyze-microsd-256gb": "square"
+
+// products[].variants[].swatch → only where the reference is not 22×22
+"wyze-cam-v4"            white: { "width": 28, "height": 28 }, grey: { "width": 28, "height": 27 },
+                         black: { "width": 23, "height": 22 }
+"wyze-cam-floodlight-v2" white: { "width": 24, "height": 25 }
 ```
 
 ## Tests
 
 - New: a step icon without width/height fails; a product without `imageLayout` fails; an unknown preset
-  fails.
+  fails; a swatch with `width: 0` or a negative size fails; a swatch without a size passes.
 - Changed (data shape changed — say so in the PR): the `step.icon` fixture and "every src/icon path exists
   under public/" (reads `step.icon.src`).

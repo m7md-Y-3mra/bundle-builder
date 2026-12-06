@@ -11,6 +11,7 @@ for the catalog fields below. The bundle state, actions and selectors are reused
 | --- | --- | --- | --- | --- |
 | Step | `icon` | `string` (path) | `{ src: string; width: number; height: number }` | `src` non-empty and exists in `public/`; width/height > 0, decimals allowed |
 | Product | `imageLayout` | — | `"portrait" \| "portrait-tall" \| "square"` | **required** |
+| Variant | `swatch.width`, `swatch.height` | — | `number` (optional each) | > 0, decimals allowed; missing → 22 |
 
 Values (from `docs/reference/index.html`):
 
@@ -28,7 +29,16 @@ Values (from `docs/reference/index.html`):
 | wyze-duo-cam-doorbell, wyze-battery-cam-pro | `square` |
 | cam-unlimited, wyze-sense-motion-sensor, wyze-sense-hub, wyze-microsd-256gb | `square` (no design, D-03) |
 
-Pending a planning answer (see [plan.md](./plan.md)): optional swatch thumbnail size on `Variant.swatch`.
+| Variant (swatch) | width × height |
+| --- | --- |
+| wyze-cam-v4 · white | 28 × 28 |
+| wyze-cam-v4 · grey | 28 × 27 |
+| wyze-cam-v4 · black | 23 × 22 |
+| wyze-cam-floodlight-v2 · white | 24 × 25 |
+| every other swatch | not set → 22 × 22 |
+
+The chip box stays 63×26 with centered content and visible overflow, so Cam v4 White's 28px thumbnail
+extends 1px past the chip's top and bottom edges, as in the reference (D-23).
 
 ## 2. UI state (not saved, not in the bundle state)
 
@@ -51,7 +61,7 @@ where `selectedCount = getStepSelectedCount(...)` and `rows: { productIds: strin
 | `selected` | `isProductSelected` (D-05) |
 | `cardVariantId` | `getCardVariantId` (active, else first, else `default`; D-19) |
 | `hasActiveVariant` | `state.activeVariants[productId] != null` |
-| `chips` | `product.variants` → `{ id, label, swatchSrc, pressed: id === activeVariant }` |
+| `chips` | `product.variants` → `{ id, label, swatch: { src, width, height } (defaults 22), pressed: id === activeVariant }` |
 | `quantity` | `getCardQuantity` |
 | `canIncrease` / `canDecrease` | selectors on `(productId, cardVariantId)` (D-03, D-21) |
 | `increaseLabel` / `decreaseLabel` | [research.md R-10](./research.md) table |
