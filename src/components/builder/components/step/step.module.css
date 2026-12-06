@@ -1,0 +1,156 @@
+/* Ports .step* (docs/reference/index.html lines 133–240) and .button-outline (lines 476–494). */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;
+}
+.open {
+  background: var(--color-surface-blue);
+  border-radius: var(--radius-10);
+  padding-top: var(--space-15);
+}
+
+.label {
+  padding: 0 var(--space-15);
+  color: var(--color-label);
+  font-size: var(--fs-10);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+}
+.open .label {
+  font-size: var(--fs-12);
+}
+
+/* Always a column: the header row lives in the button and the region wrapper sits under it.
+   No panel gap — the open 15px spacing is inside the region wrapper (research R-06). */
+.panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--space-20) var(--space-15);
+  border-top: 0.5px solid var(--color-ink);
+  border-bottom: 0.5px solid var(--color-ink);
+}
+.open .panel {
+  border-bottom: 0;
+}
+
+.h2 {
+  font: inherit;
+}
+
+/* .step__header + button resets. Collapsed, the reference panel row has a 3px gap between the
+   heading and the caret. */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  text-align: left;
+}
+.open .header {
+  gap: 0;
+}
+
+.heading {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+/* 26px box; the icon is drawn at its data size and centered (D-23), so it may overflow the box. */
+.icon {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+}
+.icon img {
+  flex-shrink: 0;
+}
+
+.title {
+  flex: 1 1 0;
+  min-width: 0;
+  color: var(--color-obsidian);
+  font-size: var(--fs-22);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.status {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--color-purple);
+  font-size: var(--fs-14);
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.status img {
+  width: 12px;
+  height: 12px;
+}
+
+/* Region wrapper: collapses to 0 height; the open/close transition is added in US3. */
+.content {
+  display: grid;
+  grid-template-rows: 0fr;
+}
+.open .content {
+  grid-template-rows: 1fr;
+}
+
+.region {
+  min-height: 0;
+  overflow: hidden;
+}
+/* Open content is not clipped, so focus rings at its edges stay visible. */
+.open .region {
+  overflow: visible;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-15);
+  padding-top: var(--space-15);
+}
+
+.next {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 39px;
+  padding: var(--space-5) var(--space-24);
+  background: transparent;
+  border: 1px solid var(--color-purple);
+  border-radius: var(--radius-7);
+  color: var(--color-purple);
+  font-size: var(--fs-18);
+  font-weight: 600;
+  line-height: 24px;
+  white-space: nowrap;
+  transition: background-color 0.2s ease;
+}
+.next:hover {
+  background: color-mix(in srgb, var(--color-purple) 6%, transparent);
+}
