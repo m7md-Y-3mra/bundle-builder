@@ -143,7 +143,7 @@ reading on app start are Phase 004.
 
 ### Tests for User Story 4 ⚠️
 
-- [ ] T023 [US4] Write failing tests in `src/domain/persistence.test.ts` with an in-memory `StorageLike` fake (a `Map` behind `getItem`/`setItem`) and a fixed `now`; helper `restore = (storage) => createInitialState(catalog, readSavedBundle(catalog, { storage }))`:
+- [x] T023 [US4] Write failing tests in `src/domain/persistence.test.ts` with an in-memory `StorageLike` fake (a `Map` behind `getItem`/`setItem`) and a fixed `now`; helper `restore = (storage) => createInitialState(catalog, readSavedBundle(catalog, { storage }))`:
   - `saveBundle` writes JSON under `STORAGE_KEY` (`"bundle-builder:v1"`) with `version: 1`, `savedAt` = `now().toISOString()`, only lines > 0 and only non-null active variants (D-20); returns `true`
   - `it("R22: save then reload restores quantities and active variants exactly")` (Cam v4 Black × 2, White active)
   - fallbacks to the seed state (`toEqual(createInitialState(catalog))`): nothing saved; malformed JSON; `version: 2`; missing `quantities`; negative quantity; non-integer quantity; unknown product in a line key; unknown variant in a line key; `default` key on a product with variants; unknown product key in `activeVariants`; unknown variant value in `activeVariants`; storage whose `getItem` throws
@@ -157,7 +157,7 @@ reading on app start are Phase 004.
 
 ### Implementation for User Story 4
 
-- [ ] T024 [US4] Implement `src/domain/persistence.ts` per [contracts/module-api.md](./contracts/module-api.md) and [research R-08](./research.md): `STORAGE_KEY`, `StorageLike`, a saved-bundle Zod schema (`version: z.literal(1)`, `savedAt: z.string()`, plus `bundleSnapshotSchema`'s fields), `saveBundle(state, { storage, now })` → `boolean`, `readSavedBundle(catalog, { storage })` → `BundleSnapshot | null` (null for missing/throwing storage, bad JSON, schema failure, any unknown id in `quantities` keys or `activeVariants` keys/values); over-cap, missing and locked values pass through to `normalizeSnapshot`. Default storage: read `globalThis.localStorage` inside `try`. This is the only file in `src/domain/` that touches storage. Run T023 green. **Commit**: `feat(domain): save and read saved bundle (D-09, D-20, D-21)`
+- [x] T024 [US4] Implement `src/domain/persistence.ts` per [contracts/module-api.md](./contracts/module-api.md) and [research R-08](./research.md): `STORAGE_KEY`, `StorageLike`, a saved-bundle Zod schema (`version: z.literal(1)`, `savedAt: z.string()`, plus `bundleSnapshotSchema`'s fields), `saveBundle(state, { storage, now })` → `boolean`, `readSavedBundle(catalog, { storage })` → `BundleSnapshot | null` (null for missing/throwing storage, bad JSON, schema failure, any unknown id in `quantities` keys or `activeVariants` keys/values); over-cap, missing and locked values pass through to `normalizeSnapshot`. Default storage: read `globalThis.localStorage` inside `try`. This is the only file in `src/domain/` that touches storage. Run T023 green. **Commit**: `feat(domain): save and read saved bundle (D-09, D-20, D-21)`
 
 **Checkpoint**: phases.md "Done when" #4 is provable by test.
 
