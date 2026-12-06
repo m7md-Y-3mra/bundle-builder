@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { divideRoundHalfUp, formatPrice } from "./money";
+import { divideRoundHalfUp, formatDisplayPrice, formatPrice } from "./money";
 
 describe("formatPrice", () => {
   it.each([
@@ -9,6 +9,18 @@ describe("formatPrice", () => {
     [123456, "$1,234.56"],
   ])("formatPrice(%i) → %s", (cents, expected) => {
     expect(formatPrice(cents)).toBe(expected);
+  });
+});
+
+describe("formatDisplayPrice", () => {
+  it.each([
+    [0, "once", "FREE"],
+    [0, "monthly", "FREE"],
+    [999, "monthly", "$9.99/mo"],
+    [2798, "once", "$27.98"],
+    [2992, "once", "$29.92"],
+  ] as const)("formatDisplayPrice(%i, %s) → %s", (cents, billing, expected) => {
+    expect(formatDisplayPrice(cents, billing)).toBe(expected);
   });
 });
 

@@ -64,8 +64,8 @@ allowed differences are D-23/D-24/D-25. No product name, price or id in non-test
 
 ### Display price
 
-- [ ] T007 Write failing tests in `src/domain/money.test.ts` for `formatDisplayPrice(cents, billing)`: `(0, "once")` → `"FREE"`, `(0, "monthly")` → `"FREE"`, `(999, "monthly")` → `"$9.99/mo"`, `(2798, "once")` → `"$27.98"`, `(2992, "once")` → `"$29.92"`
-- [ ] T008 Implement `formatDisplayPrice` in `src/domain/money.ts` (calls `formatPrice`, D-16; billing type from `Product["billing"]`). **Commit**: `feat(domain): display price with FREE and /mo`
+- [X] T007 Write failing tests in `src/domain/money.test.ts` for `formatDisplayPrice(cents, billing)`: `(0, "once")` → `"FREE"`, `(0, "monthly")` → `"FREE"`, `(999, "monthly")` → `"$9.99/mo"`, `(2798, "once")` → `"$27.98"`, `(2992, "once")` → `"$29.92"`
+- [X] T008 Implement `formatDisplayPrice` in `src/domain/money.ts` (calls `formatPrice`, D-16; billing type from `Product["billing"]`). **Commit**: `feat(domain): display price with FREE and /mo`
 
 ### Shared leaf components
 
