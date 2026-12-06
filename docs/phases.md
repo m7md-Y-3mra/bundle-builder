@@ -26,9 +26,9 @@ Empty folder skeleton from `docs/structure.md`.
 
 **Done when:**
 
-- [ ] Clean clone → `npm install && npm run dev` shows a page using Gilroy and a token color.
+- [x] Clean clone → `npm install && npm run dev` shows a page using Gilroy and a token color.
 - [ ] `npm run lint && npm run typecheck && npm test && npm run build` pass locally and in CI.
-- [ ] Every token in the reference `:root` exists in `tokens.css`.
+- [x] Every token in the reference `:root` exists in `tokens.css`.
 
 ## 001 · Data & state (`002-data-state`)
 

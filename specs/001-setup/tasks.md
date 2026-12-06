@@ -181,11 +181,11 @@ the manual breakpoint check below.
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T048 Fresh-clone validation (SC-001, SC-005, D3): `git clone /home/m7md/a/EcomExperts-task /tmp/claude-1000/s/542590210461/scratchpad/clone-check && cd` into it; `npm install`; run the full gate chain; `ls -a api server shared data src/api src/domain src/state src/components`; `ls public/fonts | wc -l` = 10; `ls public/assets | wc -l` = 33; no untracked files appear after `npm run typecheck` (`git status --short` empty)
-- [ ] T049 Fidelity check (constitution I): diff-review `src/styles/tokens.css`, `global.css`, `fonts.css` against the reference blocks once more; confirm no hard-coded color or font size outside `tokens.css`
-- [ ] T050 Accessibility check (constitution V): the placeholder has one `main` landmark and one `h1`; `npm run lint` (jsx-a11y) is clean
-- [ ] T051 Tick the Phase 000 "Done when" boxes in `docs/phases.md` that are verified (leave "in CI" unticked until the developer has pushed and CI is green); commit → `docs: tick phase 000 checklist`
-- [ ] T052 Report to the user: commits made, manual check results (T036, T042), the constitution Quality Gates wording that omits `format:check` (PATCH amendment suggested), and that pushing to trigger the first CI run is theirs to do
+- [X] T048 Fresh-clone validation (SC-001, SC-005, D3): `git clone /home/m7md/a/EcomExperts-task /tmp/claude-1000/s/542590210461/scratchpad/clone-check && cd` into it; `npm install`; run the full gate chain; `ls -a api server shared data src/api src/domain src/state src/components`; `ls public/fonts | wc -l` = 10; `ls public/assets | wc -l` = 33; no untracked files appear after `npm run typecheck` (`git status --short` empty)
+- [X] T049 Fidelity check (constitution I): diff-review `src/styles/tokens.css`, `global.css`, `fonts.css` against the reference blocks once more; confirm no hard-coded color or font size outside `tokens.css`
+- [X] T050 Accessibility check (constitution V): the placeholder has one `main` landmark and one `h1`; `npm run lint` (jsx-a11y) is clean
+- [X] T051 Tick the Phase 000 "Done when" boxes in `docs/phases.md` that are verified (leave "in CI" unticked until the developer has pushed and CI is green); commit → `docs: tick phase 000 checklist`
+- [X] T052 Report to the user: commits made, manual check results (T036, T042), the constitution Quality Gates wording that omits `format:check` (PATCH amendment suggested), and that pushing to trigger the first CI run is theirs to do
 
 ---
 
