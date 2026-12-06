@@ -1,6 +1,9 @@
 /* Ports .step* (docs/reference/index.html lines 133–240) and .button-outline (lines 476–494). */
 
 .root {
+  /* Keep in sync with ACCORDION_DURATION_MS in ../../builder.constants.ts (scroll fallback). */
+  --accordion-duration: 300ms;
+
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
@@ -36,6 +39,7 @@
   border-bottom: 0.5px solid var(--color-ink);
 }
 .open .panel {
+  padding-bottom: calc(var(--space-20) - var(--space-4));
   border-bottom: 0;
 }
 
@@ -57,6 +61,8 @@
   border: 0;
   font: inherit;
   text-align: left;
+  /* Scrolled-to headers keep a gap from the viewport top (research R-04). */
+  scroll-margin-top: var(--space-15);
 }
 .open .header {
   gap: 0;
@@ -109,22 +115,29 @@
   height: 12px;
 }
 
-/* Region wrapper: collapses to 0 height; the open/close transition is added in US3. */
+/* Region wrapper: animates 0fr ↔ 1fr (D-06, research R-03). Its transitionend ends the
+   collapse and runs the builder's pending scroll. */
 .content {
   display: grid;
+  margin: 0 calc(-1 * var(--space-4));
   grid-template-rows: 0fr;
+  transition: grid-template-rows var(--accordion-duration) ease;
 }
 .open .content {
   grid-template-rows: 1fr;
 }
+@media (prefers-reduced-motion: reduce) {
+  .content {
+    transition: none;
+  }
+}
 
+/* Always clipped, so content never spills while the step animates open or closed. A 4px gutter
+   (negative margin on the wrapper, padding on the body, 4px less panel bottom padding when open)
+   leaves room for focus rings at the edges without moving anything. */
 .region {
   min-height: 0;
   overflow: hidden;
-}
-/* Open content is not clipped, so focus rings at its edges stay visible. */
-.open .region {
-  overflow: visible;
 }
 
 .body {
@@ -132,7 +145,7 @@
   flex-direction: column;
   align-items: center;
   gap: var(--space-15);
-  padding-top: var(--space-15);
+  padding: var(--space-15) var(--space-4) var(--space-4);
 }
 
 .next {

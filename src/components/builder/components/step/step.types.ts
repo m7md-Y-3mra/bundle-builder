@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from "react";
+import type { ReactNode, Ref, TransitionEvent } from "react";
 import type { Step as CatalogStep } from "../../../../../shared/catalog-schema";
 
 export type StepProps = {
@@ -14,7 +14,7 @@ export type StepProps = {
   headerRef: Ref<HTMLButtonElement>;
   onToggle: () => void;
   onNext: () => void;
-  /** transitionend of the region wrapper (grid-template-rows); wired with the animation (US3). */
+  /** transitionend of the closed region wrapper (grid-template-rows): the collapse is over. */
   onCollapseEnd: () => void;
   /** The card grid. */
   children: ReactNode;
@@ -26,4 +26,6 @@ export type StepView = {
   statusId: string;
   regionId: string;
   caretSrc: string;
+  /** Calls onCollapseEnd when the closed wrapper's grid-template-rows transition ends. */
+  onContentTransitionEnd: (event: TransitionEvent<HTMLDivElement>) => void;
 };

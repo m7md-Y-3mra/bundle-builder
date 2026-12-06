@@ -1,3 +1,4 @@
+import type { RefCallback } from "react";
 import type { Step } from "../../../shared/catalog-schema";
 
 /** One catalog step as the builder draws it (data-model §2). */
@@ -18,8 +19,12 @@ export type BuilderStepView = {
 
 export type BuilderView = {
   steps: BuilderStepView[];
-  /** Wired with the accordion (US3). */
+  /** Header click: opens the step, or closes it when it is the open one (D-06). */
   onToggle: (stepId: string) => void;
-  /** Wired with the accordion (US3). */
+  /** Opens the following step and focuses its header; the last step goes to the review (D-06, D-07). */
   onNext: (stepId: string) => void;
+  /** The step's region finished collapsing; runs a scroll waiting for it (research R-04). */
+  onCollapseEnd: (stepId: string) => void;
+  /** Ref for the step's header button, used to focus and scroll it. */
+  headerRef: (stepId: string) => RefCallback<HTMLButtonElement>;
 };

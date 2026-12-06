@@ -4,7 +4,7 @@ import { Step } from "./components/step";
 import { useBuilder } from "./use-builder";
 
 export function Builder() {
-  const { steps, onToggle, onNext } = useBuilder();
+  const { steps, onToggle, onNext, onCollapseEnd, headerRef } = useBuilder();
 
   return (
     <div className={styles.root}>
@@ -17,10 +17,10 @@ export function Builder() {
             total={total}
             open={open}
             selectedCount={selectedCount}
-            headerRef={null}
+            headerRef={headerRef(step.id)}
             onToggle={() => onToggle(step.id)}
             onNext={() => onNext(step.id)}
-            onCollapseEnd={() => {}}
+            onCollapseEnd={() => onCollapseEnd(step.id)}
           >
             {/* Pairs go in the grid; the lone card is a sibling, centered by the step body
               (reference lines 885–1026). */}

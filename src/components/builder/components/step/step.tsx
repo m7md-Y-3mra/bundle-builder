@@ -12,10 +12,10 @@ export function Step({
   headerRef,
   onToggle,
   onNext,
+  onCollapseEnd,
   children,
 }: StepProps) {
-  // onCollapseEnd is wired with the open/close animation (US3).
-  const view = useStep({ step, open });
+  const view = useStep({ step, open, onCollapseEnd });
 
   return (
     <section className={clsx(styles.root, open && styles.open)}>
@@ -57,7 +57,10 @@ export function Step({
             </span>
           </button>
         </h2>
-        <div className={styles.content}>
+        <div
+          className={styles.content}
+          onTransitionEnd={view.onContentTransitionEnd}
+        >
           <div
             id={view.regionId}
             role="region"

@@ -1,4 +1,10 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import catalogJson from "../../../../../data/catalog.json";
@@ -14,6 +20,7 @@ function renderStep(stepIndex: number, open: boolean) {
   if (!step) throw new Error(`No step at ${stepIndex}`);
   const onToggle = vi.fn();
   const onNext = vi.fn();
+  const onCollapseEnd = vi.fn();
   const { container } = render(
     <Step
       step={step}
@@ -24,14 +31,14 @@ function renderStep(stepIndex: number, open: boolean) {
       headerRef={() => {}}
       onToggle={onToggle}
       onNext={onNext}
-      onCollapseEnd={() => {}}
+      onCollapseEnd={onCollapseEnd}
     >
       <p>Step content</p>
     </Step>,
   );
   const heading = screen.getByRole("heading", { level: 2 });
   const header = within(heading).getByRole("button", { name: step.title });
-  return { step, container, header, onToggle, onNext };
+  return { step, container, header, onToggle, onNext, onCollapseEnd };
 }
 
 afterEach(() => {
@@ -112,5 +119,31 @@ describe("Step", () => {
 
     await user.click(screen.getByRole("button", { name: step.nextLabel }));
     expect(onNext).toHaveBeenCalledTimes(1);
+  });
+
+  it("onCollapseEnd fires on the closed wrapper's grid-template-rows transitionend only", () => {
+    const { step, onCollapseEnd } = renderStep(1, false);
+    const region = screen.getByRole("region", { name: step.title });
+    const wrapper = region.parentElement;
+    if (!wrapper) throw new Error("No region wrapper");
+
+    // Bubbled from content, or another property: ignored.
+    fireEvent.transitionEnd(region, { propertyName: "grid-template-rows" });
+    fireEvent.transitionEnd(wrapper, { propertyName: "opacity" });
+    expect(onCollapseEnd).not.toHaveBeenCalled();
+
+    fireEvent.transitionEnd(wrapper, { propertyName: "grid-template-rows" });
+    expect(onCollapseEnd).toHaveBeenCalledTimes(1);
+  });
+
+  it("onCollapseEnd does not fire while the step is open", () => {
+    const { step, onCollapseEnd } = renderStep(0, true);
+    const wrapper = screen.getByRole("region", {
+      name: step.title,
+    }).parentElement;
+    if (!wrapper) throw new Error("No region wrapper");
+
+    fireEvent.transitionEnd(wrapper, { propertyName: "grid-template-rows" });
+    expect(onCollapseEnd).not.toHaveBeenCalled();
   });
 });
