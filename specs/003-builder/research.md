@@ -115,7 +115,7 @@ probed on 2026-12-06 with the installed `vitest` 5.1, `jsdom` 31, `@testing-libr
   - Body 205px fixed for every card; image–text gap 13px on every card (D-24); footer gap 10px.
   - Chip row is a sibling of the info block (10px body gap) on every card.
   - Selected: `box-shadow: inset 0 0 0 2px var(--color-purple-70)` (AGENTS.md pitfall), so nothing moves.
-  - Learn More: `<a href={url}>Learn More<span className="visually-hidden"> about {title}</span></a>`,
+  - Learn More: `<a href={url}>Learn More{" "}<span className="visually-hidden">about {title}</span></a>` (the space sits before the span so the computed name is "Learn More about {title}"; it collapses at the end of the line),
     `preventDefault` only when `url === "#"` (clarify Q3). Uses the global `.visually-hidden`.
 - **Footer gap (46px vs 10px in the reference)**: the price is `flex: 1` and right-aligned, so the gap does
   not change what is drawn; 10px for all. Added to D-24 as a no-visible-change row.
