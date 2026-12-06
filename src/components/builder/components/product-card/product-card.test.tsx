@@ -1,22 +1,61 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 import catalogJson from "../../../../../data/catalog.json";
 import { catalogSchema } from "../../../../../shared/catalog-schema";
-import { BundleProvider, CatalogProvider } from "../../../../state";
+import { getStepSelectedCount } from "../../../../domain/selectors";
+import {
+  BundleProvider,
+  CatalogProvider,
+  useBundleState,
+  useCatalog,
+} from "../../../../state";
 import { ProductCard } from "./index";
 import styles from "./product-card.module.css";
 
 const catalog = catalogSchema.parse(catalogJson);
+
+/** Shows the cameras step count and every line quantity of the bundle. */
+function BundleProbe() {
+  const probeCatalog = useCatalog();
+  const state = useBundleState();
+  return (
+    <>
+      <output data-testid="step-count">
+        {getStepSelectedCount(probeCatalog, state, "cameras")}
+      </output>
+      <output data-testid="quantities">
+        {JSON.stringify(state.quantities)}
+      </output>
+    </>
+  );
+}
 
 function renderCard(productId: string) {
   render(
     <CatalogProvider catalog={catalog}>
       <BundleProvider>
         <ProductCard productId={productId} layout="row" />
+        <BundleProbe />
       </BundleProvider>
     </CatalogProvider>,
   );
   return screen.getByRole("article");
+}
+
+function stepCount() {
+  return Number(screen.getByTestId("step-count").textContent);
+}
+
+function quantities(): Record<string, number> {
+  return JSON.parse(
+    screen.getByTestId("quantities").textContent ?? "{}",
+  ) as Record<string, number>;
+}
+
+/** The card stepper's value (the only live region in the card). */
+function cardQuantity(card: HTMLElement) {
+  return card.querySelector('[aria-live="polite"]')?.textContent;
 }
 
 afterEach(() => {
@@ -147,5 +186,139 @@ describe("ProductCard", () => {
         name: "Add Wyze Cam Floodlight v2, White",
       }),
     ).toBeEnabled();
+  });
+
+  it("R11: switching chip shows the new variant's quantity and keeps the other", async () => {
+    const user = userEvent.setup();
+    const card = renderCard("wyze-cam-v4");
+    const group = within(card).getByRole("group", {
+      name: "Wyze Cam v4 color",
+    });
+    const white = within(group).getByRole("button", { name: "White" });
+    const black = within(group).getByRole("button", { name: "Black" });
+
+    await user.click(black);
+    expect(black).toHaveAttribute("aria-pressed", "true");
+    expect(cardQuantity(card)).toBe("0");
+
+    const increaseBlack = within(card).getByRole("button", {
+      name: "Increase Wyze Cam v4 Black quantity",
+    });
+    await user.click(increaseBlack);
+    await user.click(increaseBlack);
+    expect(cardQuantity(card)).toBe("2");
+
+    await user.click(white);
+    expect(white).toHaveAttribute("aria-pressed", "true");
+    expect(black).toHaveAttribute("aria-pressed", "false");
+    expect(cardQuantity(card)).toBe("1");
+    expect(
+      within(card).getByRole("button", {
+        name: "Increase Wyze Cam v4 White quantity",
+      }),
+    ).toBeInTheDocument();
+
+    await user.click(black);
+    expect(cardQuantity(card)).toBe("2");
+    expect(quantities()).toMatchObject({
+      "wyze-cam-v4:white": 1,
+      "wyze-cam-v4:black": 2,
+    });
+    expect(card).toHaveClass(styles.selected);
+  });
+
+  it("R11: + with no active chip presses the first chip and adds 1", async () => {
+    const user = userEvent.setup();
+    const card = renderCard("wyze-cam-floodlight-v2");
+    const countBefore = stepCount();
+
+    await user.click(
+      within(card).getByRole("button", {
+        name: "Add Wyze Cam Floodlight v2, White",
+      }),
+    );
+
+    const group = within(card).getByRole("group", {
+      name: "Wyze Cam Floodlight v2 color",
+    });
+    expect(
+      within(group).getByRole("button", { name: "White" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    expect(
+      within(group).getByRole("button", { name: "Black" }),
+    ).toHaveAttribute("aria-pressed", "false");
+    expect(
+      within(card).getByRole("button", {
+        name: "Increase Wyze Cam Floodlight v2 White quantity",
+      }),
+    ).toBeEnabled();
+    expect(
+      within(card).getByRole("button", {
+        name: "Decrease Wyze Cam Floodlight v2 White quantity",
+      }),
+    ).toBeEnabled();
+    expect(cardQuantity(card)).toBe("1");
+    expect(quantities()["wyze-cam-floodlight-v2:white"]).toBe(1);
+    expect(card).toHaveClass(styles.selected);
+    expect(stepCount()).toBe(countBefore + 1);
+  });
+
+  it("R12: pressing a chip changes no quantity", async () => {
+    const user = userEvent.setup();
+    const card = renderCard("wyze-cam-v4");
+    const countBefore = stepCount();
+    const quantitiesBefore = quantities();
+    const group = within(card).getByRole("group", {
+      name: "Wyze Cam v4 color",
+    });
+
+    for (const name of ["Grey", "Black", "White"]) {
+      const chip = within(group).getByRole("button", { name });
+      await user.click(chip);
+      expect(chip).toHaveAttribute("aria-pressed", "true");
+      expect(quantities()).toEqual(quantitiesBefore);
+      expect(stepCount()).toBe(countBefore);
+    }
+    expect(cardQuantity(card)).toBe("1");
+  });
+
+  it("R14: the Doorbell stepper changes its single quantity", async () => {
+    const user = userEvent.setup();
+    const card = renderCard("wyze-duo-cam-doorbell");
+    const increase = within(card).getByRole("button", {
+      name: "Increase Wyze Duo Cam Doorbell quantity",
+    });
+    const decrease = within(card).getByRole("button", {
+      name: "Decrease Wyze Duo Cam Doorbell quantity",
+    });
+
+    await user.click(increase);
+    expect(cardQuantity(card)).toBe("1");
+    expect(quantities()["wyze-duo-cam-doorbell:default"]).toBe(1);
+    expect(decrease).toBeEnabled();
+    expect(card).toHaveClass(styles.selected);
+
+    await user.click(decrease);
+    expect(cardQuantity(card)).toBe("0");
+    expect(quantities()["wyze-duo-cam-doorbell:default"]).toBeUndefined();
+    expect(decrease).toBeDisabled();
+  });
+
+  it("R8: the border disappears when the product total drops to 0", async () => {
+    const user = userEvent.setup();
+    const card = renderCard("wyze-cam-v4");
+    const countBefore = stepCount();
+    expect(card).toHaveClass(styles.selected);
+
+    await user.click(
+      within(card).getByRole("button", {
+        name: "Decrease Wyze Cam v4 White quantity",
+      }),
+    );
+
+    expect(cardQuantity(card)).toBe("0");
+    expect(card).toHaveClass(styles.root);
+    expect(card).not.toHaveClass(styles.selected);
+    expect(stepCount()).toBe(countBefore - 1);
   });
 });

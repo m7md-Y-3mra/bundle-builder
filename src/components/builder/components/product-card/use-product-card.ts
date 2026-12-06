@@ -6,7 +6,11 @@ import {
   getCardVariantId,
   isProductSelected,
 } from "../../../../domain/selectors";
-import { useBundleState, useCatalog } from "../../../../state";
+import {
+  useBundleDispatch,
+  useBundleState,
+  useCatalog,
+} from "../../../../state";
 import {
   DEFAULT_SWATCH_SIZE,
   IMAGE_LAYOUT_CLASS,
@@ -43,6 +47,7 @@ export function useProductCard({
 }: Pick<ProductCardProps, "productId">): ProductCardView {
   const catalog = useCatalog();
   const state = useBundleState();
+  const dispatch = useBundleDispatch();
 
   const product = catalog.products.find(
     (candidate) => candidate.id === productId,
@@ -70,9 +75,24 @@ export function useProductCard({
     canIncrease: canIncrease(catalog, state, productId, cardVariantId),
     canDecrease: canDecrease(catalog, state, productId, cardVariantId),
     ...stepperLabels(product, activeVariantId),
-    // Read-only card: dispatching comes with T025 (US2).
-    selectVariant: () => {},
-    increase: () => {},
-    decrease: () => {},
+    selectVariant: (variantId) => {
+      dispatch({ type: "selectVariant", productId, variantId });
+    },
+    increase: () => {
+      dispatch({
+        type: "changeQuantity",
+        productId,
+        variantId: cardVariantId,
+        delta: 1,
+      });
+    },
+    decrease: () => {
+      dispatch({
+        type: "changeQuantity",
+        productId,
+        variantId: cardVariantId,
+        delta: -1,
+      });
+    },
   };
 }
