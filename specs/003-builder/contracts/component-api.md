@@ -35,9 +35,9 @@ type StepProps = {
   open: boolean;
   selectedCount: number;
   headerRef: Ref<HTMLButtonElement>;
-  onToggle(): void;
-  onNext(): void;
-  onCollapseEnd(): void;    // transitionend of the region wrapper (grid-template-rows)
+  onToggle: () => void;
+  onNext: () => void;
+  onCollapseEnd: () => void; // transitionend of the region wrapper (grid-template-rows)
   children: ReactNode;      // the card grid
 };
 ```
@@ -68,7 +68,7 @@ type VariantChipsProps = {
     swatch: { src: string; width: number; height: number }; // data size, default 22×22 (D-23)
     pressed: boolean;
   }[];
-  onSelect(variantId: string): void;
+  onSelect: (variantId: string) => void;
 };
 ```
 
@@ -86,8 +86,8 @@ type QuantityStepperProps = {
   canDecrease: boolean;
   increaseLabel: string;
   decreaseLabel: string;
-  onIncrease(): void;
-  onDecrease(): void;
+  onIncrease: () => void;
+  onDecrease: () => void;
 };
 ```
 
