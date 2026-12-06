@@ -91,10 +91,10 @@ phase therefore happens at the end of US1.
 ### Design foundations (tests first)
 
 - [X] T022 [P] Write failing test `src/styles/tokens.test.ts` (first line `// @vitest-environment node`; read files with `node:fs` relative to the repo root via `new URL("../../", import.meta.url)`): extract `--name: value` pairs from the first `:root { … }` block of `docs/reference/index.html`, `page-2.html`, `page-3.html`; build the expected map = desktop value when present, else the tablet/phone value; assert there are 77 distinct names; parse `src/styles/tokens.css` and assert its top-level `:root` defines every expected name with the expected value (compare after collapsing whitespace); assert a `@media (max-width: 768px)` block contains `:root` with `--ls-item: 0.06px`; assert `tokens.css` defines no name that is absent from all three references
-- [ ] T023 [P] Write failing test `src/styles/global.test.ts` (`// @vitest-environment node`): take the text of `docs/reference/index.html` between the `/* ---------- Base ---------- */` comment and the next `/* ---------- ` comment (`Page layout`); assert `src/styles/global.css`, with comments removed and whitespace collapsed, equals that block with comments removed and whitespace collapsed
+- [X] T023 [P] Write failing test `src/styles/global.test.ts` (`// @vitest-environment node`): take the text of `docs/reference/index.html` between the `/* ---------- Base ---------- */` comment and the next `/* ---------- ` comment (`Page layout`); assert `src/styles/global.css`, with comments removed and whitespace collapsed, equals that block with comments removed and whitespace collapsed
 - [X] T024 Create `src/styles/tokens.css` (makes T022 pass): one `:root { … }` with all 77 tokens grouped under the reference comments `/* Colors */`, `/* Typography */`, `/* Spacing */`, `/* Radius */`, `/* Layout */` in reference order (desktop tokens first, then tablet-only and phone-only additions in each group), values copied character-for-character; then `@media (max-width: 768px) { :root { --ls-item: 0.06px; } }`
-- [ ] T025 Create `src/styles/global.css` (makes T023 pass): copy the Base block of `docs/reference/index.html` (lines 94–113: `*, *::before, *::after` … `.visually-hidden`) verbatim, de-indented
-- [ ] T026 Run `npx vitest run src/styles` → `tokens.test.ts` and `global.test.ts` pass
+- [X] T025 Create `src/styles/global.css` (makes T023 pass): copy the Base block of `docs/reference/index.html` (lines 94–113: `*, *::before, *::after` … `.visually-hidden`) verbatim, de-indented
+- [X] T026 Run `npx vitest run src/styles` → `tokens.test.ts` and `global.test.ts` pass
 
 **Checkpoint**: tooling installed and configured; tokens and base styles ported and tested.
 
