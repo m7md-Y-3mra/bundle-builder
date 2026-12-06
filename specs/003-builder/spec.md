@@ -8,7 +8,8 @@
 
 **Input**: User description: "make a spec for 002 builder on /doc/phases.md" → Phase 002 · Builder
 (`003-builder`): accordion, step header, product card (row + stacked layouts), variant chips, quantity
-stepper, price, Next button. Requirements: R1–R14, R26. Decisions: D-03–D-07 (plus D-19, D-21 from Phase 001).
+stepper, price, Next button. Requirements: R1–R14, R26. Decisions: D-03–D-07, D-23–D-26 (plus D-19, D-21
+from Phase 001).
 
 > **Scope note.** This phase builds the left column of the page — the 4-step builder — on top of the data and
 > state from Phase 001. Its users are the shopper (who picks cameras, plan, sensors and accessories) and the
@@ -16,6 +17,23 @@ stepper, price, Next button. Requirements: R1–R14, R26. Decisions: D-03–D-07
 > already come from Phase 001's state and derived values; this phase only shows them and sends the shopper's
 > actions. Exact sizes, colors and states come from `docs/reference/index.html` (Constitution I), not from
 > this spec. Decisions are referred to by ID instead of re-decided.
+
+## Clarifications
+
+### Session 2026-12-06
+
+- Q: Per-product presentation differences (FR-015)? → A: Data for images and step icons, general rules for
+  the rest. Products get a named `imageLayout` preset (`portrait` | `portrait-tall` | `square`; steps 2–4 =
+  `square`), steps get `icon: { src, width, height }` centered in the 26px box (D-23). Chip width/padding,
+  rounded chip thumbnails, Cam v4's wider text column and chip row position use one general rule; the
+  accepted differences are listed with their real sizes in D-24 (Cam v4's text column ~14.5px, the rest
+  ≤ 2px or no visible change).
+- Q: Card "−" look (FR-023)? → A: Product cards only: muted at quantity ≤ 1, disabled at 0 (D-25). The review
+  panel's stepper follows its own design (all "−" look the same; only locked lines disabled).
+- Q: Stacked card layout (FR-017)? → A: Moves to Phase 005 (D-26). The card takes a `layout` option now with
+  `row` as its only value.
+- Assumptions (review column placeholder, focus after Next, hidden collapsed steps, steps 2–4 layout, "/mo"
+  and "FREE", card disabled "+") confirmed. D-06 amended: Next moves focus to the opened step's header.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -221,17 +239,17 @@ disabled states with UI tests.
   MUST add "/mo" to both prices; a price of 0 MUST read "FREE".
 - **FR-014**: A card MUST show its selected state (highlighted border that does not move content) when its
   product's total quantity across variants is > 0 (R8, D-05).
-- **FR-015**: Per-product presentation differences in the desktop frame (image box size and crop, fluid text
-  column, chip widths and padding, rounded chip thumbnails, chip row inside or outside the text block, step
-  icon sizing) MUST be reproduced [NEEDS CLARIFICATION: through optional presentation fields in the catalog,
-  or through generic rules with the remaining pixel differences accepted in a decision?]. Differences that
-  follow the selected state (footer spacing, gap between image and text) MUST be derived from that state, not
-  from data.
+- **FR-015**: The card image box MUST follow the product's `imageLayout` preset (`portrait`,
+  `portrait-tall`, `square`), each reproducing the reference's exact box and crop; step icons MUST use the
+  size given in the step's data, centered in the icon box (D-23). Every other per-card difference in the
+  frame (text column width, chip width / padding / background, chip thumbnail corners, chip row position,
+  row alignment) MUST use one general rule for all cards, as listed in D-24. Differences that follow the
+  selected state (footer spacing, gap between image and text) MUST be derived from that state, not from data.
 - **FR-016**: Step cards MUST be laid out in rows of two; an odd last card MUST sit alone at the design's
   single-card width (frame `68-9663`, Battery Cam Pro).
-- **FR-017**: The card MUST support a row layout (image beside text, desktop) and a stacked layout (image
-  above text, tablet frame `page-2.html`) [NEEDS CLARIFICATION: build the stacked layout in this phase and
-  check its fidelity in Phase 005, or move it to Phase 005 entirely?].
+- **FR-017**: The card MUST render the row layout (image beside text, desktop) and take a layout option whose
+  only value in this phase is `row`, so Phase 005 can add the stacked layout (tablet frame `page-2.html`)
+  without changing how the card is used (D-26).
 
 **Variant chips**
 
@@ -251,13 +269,13 @@ disabled states with UI tests.
   "Decrease {title} quantity" for products without variants.
 - **FR-022**: A stepper button MUST be disabled (the `disabled` attribute, not only a style) when its action
   is not possible: "−" at 0, "+" at the line cap, both when locked (D-03, D-21).
-- **FR-023**: The "−" button's look MUST follow the desktop frame, where it is muted at quantity 0 (disabled)
-  and at quantity 1 (still enabled, Cam v4) and active at 2 (Pan v3) [NEEDS CLARIFICATION: rule "muted when
-  the quantity is 1 or less, disabled at 0", or "muted only when disabled"?]. A disabled "+" on a card (no
-  card design) MUST use the same muted look as the card's disabled "−".
+- **FR-023**: On a product card, "−" MUST look muted when the shown quantity is ≤ 1 (still enabled at 1)
+  and be disabled at 0, as in the desktop frame (D-25). A disabled "+" on a card (no card design) MUST use
+  the same muted look. This rule MUST NOT apply to the review look of the stepper.
 - **FR-024**: The shown quantity MUST be announced politely when it changes.
 - **FR-025**: The stepper MUST be one shared component with a card look and a review look, so Phase 003 can
-  reuse it (docs/structure.md).
+  reuse it (docs/structure.md). This phase builds and tests the card look; the review look follows the review
+  panel's own design (all "−" alike, only locked lines disabled; D-25) and is finished in Phase 003.
 
 **Price**
 
@@ -288,7 +306,7 @@ disabled states with UI tests.
 
 - **SC-001**: Desktop builder matches frame `68-9663` side by side (cards, chips, steppers, badges, step
   headers). *(phases.md "Done when" #1.)* Checked by hand at 1440px against `docs/reference/index.html`;
-  any remaining difference is recorded in a decision.
+  the only differences are those listed in D-24 (Cam v4's text column is a named item of the check).
 - **SC-002**: UI tests: R4/R5 accordion + Next, R8 selected border, R11 chip switch updates stepper.
   *(phases.md "Done when" #2.)* At least: "R4: step 1 is open on load and opening a step closes the
   others", "R5: Next opens the following step and focuses its header", "R5: Next on the last step focuses
@@ -312,7 +330,8 @@ disabled states with UI tests.
   (D-03).
 - **Title accent** (purple "Unlimited") appears only in the review panel (Phase 003); the card shows the
   plain title.
-- **Collapsed-step counts on phones** (D-04) and all tablet/phone layouts are Phase 005.
+- **Collapsed-step counts on phones** (D-04), the stacked card layout (D-26) and all tablet/phone layouts
+  are Phase 005.
 - **Card disabled "+"**: no card design exists for it; it reuses the card's disabled "−" look.
 - **"Learn More"** links to the product's URL from the data (`#` in the current catalog); it is shown only
   when the product has one.
@@ -322,3 +341,6 @@ disabled states with UI tests.
   (Phase 004); tablet/phone fidelity (Phase 005); API (Phase 006).
 - **Dependencies**: Phase 001 (catalog, state, derived values, providers) is merged. No new dependency is
   needed (react, clsx and the test tools are already allowed).
+- **Catalog shape change** (D-23): products gain a required `imageLayout`, and `step.icon` becomes
+  `{ src, width, height }`. The Phase 001 schema tests that read `step.icon` change because the data shape
+  changed (requirement change, to be stated in the PR per AGENTS.md).

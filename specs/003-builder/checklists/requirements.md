@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,8 +31,8 @@
 
 ## Notes
 
-- 3 [NEEDS CLARIFICATION] markers open: FR-015 (per-product presentation), FR-017 (stacked layout
-  scope), FR-023 ("−" muted rule). Answers become decisions D-23+ in `docs/decisions.md`.
+- 3 clarifications resolved 2026-12-06: FR-015 → D-23 + D-24, FR-023 → D-25, FR-017 → D-26. D-06
+  amended (focus after Next). All items pass.
 - Accessibility attributes (`aria-expanded`, `aria-pressed`, `disabled`, `role="region"`) and "CSS-only
   animation" are named because the constitution (Principle V) and D-06 make them requirements, not
   implementation choices; same level as the Phase 001 spec.
