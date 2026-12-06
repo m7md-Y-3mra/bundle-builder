@@ -246,3 +246,70 @@ Each decision links to the open question in `docs/brief.md` (§7).
 - **Why (jest-dom):** Dev-only, no runtime cost. Clearer accessibility assertions and failure messages
   (`toBeDisabled`, `toHaveAttribute("aria-expanded", "true")`, `toBeInTheDocument`) for the many
   `aria-*` / disabled-stepper checks in later phases. Standard companion to Testing Library.
+
+---
+
+# State details
+
+## D-19 · Products with no active chip on first load
+
+- **Problem:** The desktop frame shows Wyze Cam Floodlight v2 and Wyze Battery Cam Pro with White and Black
+  chips and **neither one pressed**. The card stepper edits the active variant (R11), so the state needs a
+  rule for a product with no active variant.
+- **Decision:** `activeVariant` is `Record<productId, variantId | null>`. The seed sets it only where the
+  design shows a pressed chip (Cam v4 and Pan v3 = White). Floodlight v2 and Battery Cam Pro start with
+  `null`: no chip pressed, stepper shows 0, minus disabled. `+` makes the **first variant in JSON order**
+  active and adds 1 in one action (no hard-coded color). The `+` aria-label names what it adds, e.g.
+  "Add Wyze Cam Floodlight v2, White". Once a variant is active it never returns to `null`.
+- **Saved data:** `null` is a valid active variant in `bundle-builder:v1`.
+- **Why:** The first load matches the design exactly (Principle I, chip states). The shopper can still add the
+  product in one click without picking a color first. The first variant comes from data (Principle II).
+- **Test:** "R11: + with no active chip selects the first variant and adds 1".
+- **Rejected:** first variant active from the start (a chip would be pressed where the design shows none);
+  `+` disabled until a chip is picked (blocks adding, easy to miss).
+
+## D-20 · Lines missing from saved data (extends D-09)
+
+- **Problem:** D-09 falls back to the seed for "missing or invalid" saved data, but does not say what a line
+  that the saved data simply does not mention means. The catalog may gain a product or variant after a save.
+- **Decision:** Save stores only lines with qty > 0 and active variants that are not `null`. On load:
+  - a catalog line missing from the saved data = **0** (not its seed value);
+  - a product with variants missing from the saved active variants = `null` (D-19) when its total is 0;
+    when it has units, the **first variant in catalog order with qty > 0** becomes active (amended
+    2026-12-06, so the card stepper stays consistent with the review panel even for hand-edited storage);
+  - a locked product always takes its seed quantity, whatever the saved data holds for it.
+  - Unknown ids or schema-invalid data still fall back to the **whole** seed (D-09). Quantities above the
+    cap are clamped (D-21).
+- **Why:** A shopper who removed a seed item gets it back as 0, not re-added. Adding a product to the JSON
+  does not wipe every saved system. Saved data stays small.
+- **Tests:** "R22: a seed line reduced to 0 and saved stays 0 after reload", "R22: a product added to the
+  catalog after saving loads as 0 and the saved lines are kept" and "R22: saved units without an active variant load with the first line that has units as active".
+- **Rejected:** whole fallback when any line is missing (any catalog change wipes saved systems); missing =
+  seed value (a new product with a non-zero seed would appear in bundles the shopper never chose).
+
+## D-21 · Quantity cap per line
+
+- **Problem:** Products without `maxQuantity` had no upper limit, but the design's stepper number boxes are
+  fixed-width and fit at most 2 digits.
+- **Decision:** `settings.maxQuantityPerLine` = 10 in the JSON. A product's `maxQuantity` lowers it:
+  effective cap = min of both (plan = 1). `+` is disabled at the cap, using the design's disabled stepper
+  state. Saved quantities above the cap are **clamped** to the cap on load, not a full seed fallback — same
+  idea as D-20: a catalog change must not wipe a saved system. Full fallback stays only for unknown ids or
+  schema-invalid data (D-09).
+- **Why:** A shop-like limit that keeps numbers inside the stepper box. The cap is data, not code.
+- **Tests:** "+ is disabled at the line cap" and "R22: a saved qty above the cap loads clamped to the cap".
+- **Rejected:** cap 99 (looser than a shop would allow); no cap (3-digit counts overflow the stepper box).
+
+## D-22 · Catalog context (extends D-12)
+
+- **Problem:** Every selector needs the catalog (prices, caps, names, variants). The catalog is static data,
+  not state, and D-12 names only two contexts (state, dispatch).
+- **Decision:** A third, read-only `CatalogContext` with `useCatalog()`. Contexts are split by how often
+  their value changes: catalog never, state on every action, dispatch never. `CatalogProvider` renders only
+  after `fetchCatalog()` succeeds, so `useCatalog()` always returns a loaded catalog (never `null`); the
+  loading and error states stay in the app shell. `useCatalog()` throws a clear error outside its provider,
+  like `useBundleState()`.
+- **Why:** No prop drilling (AGENTS.md); components that only read the catalog never re-render on state
+  changes.
+- **Rejected:** catalog inside the state context value (`{ catalog, state }`: a new object on every
+  dispatch for data that never changes); catalog passed as props from `App` (prop drilling).

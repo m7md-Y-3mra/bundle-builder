@@ -23,7 +23,7 @@ bundle-builder/
 │   ├── app/                   # App shell: loads catalog, provides state, two-column layout
 │   ├── api/                   # fetchCatalog() — the only place that knows where data comes from
 │   ├── domain/                # PURE TypeScript. No React, no DOM, no fetch
-│   ├── state/                 # BundleProvider, contexts, useBundleState / useBundleDispatch
+│   ├── state/                 # CatalogProvider, BundleProvider, contexts, useCatalog / useBundleState / useBundleDispatch (D-22)
 │   ├── components/            # UI components (layout below)
 │   └── styles/                # tokens.css, fonts.css, global.css
 ├── docs/                      # brief, decisions, phases, this file, reference HTML
