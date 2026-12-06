@@ -42,6 +42,7 @@ Catalog
 | `stepId` | string | must name a step |
 | `groupId` | string | must name a review group |
 | `title` | string | verbatim from the design |
+| `titleAccent` | string? | suffix of `title` shown in the accent color; refine: `title.endsWith(titleAccent)` |
 | `description` | string? | only where the design has one (step 1) |
 | `learnMoreUrl` | string? | only where the design shows "Learn More" |
 | `image` | `{ src, alt }` | product image; `alt` may be `""` only for a decorative icon (plan) |
@@ -79,7 +80,7 @@ Catalog
 | `wyze-cam-floodlight-v2` | cameras → cameras | 6998 / 8998 | Save 22% | white, black | |
 | `wyze-duo-cam-doorbell` | cameras → cameras | 6998 / — | — | — | |
 | `wyze-battery-cam-pro` | cameras → cameras | 8998 / — | — | white, black | |
-| `cam-unlimited` | plan → plan | 999 / 1299 | — | — | `billing: monthly`, `maxQuantity: 1` |
+| `cam-unlimited` | plan → plan | 999 / 1299 | — | — | `billing: monthly`, `maxQuantity: 1`, `titleAccent: "Unlimited"` |
 | `wyze-sense-motion-sensor` | sensors → sensors | 2999 / — | — | — | |
 | `wyze-sense-hub` | sensors → sensors | 0 / 2992 | — | — | `locked: true` |
 | `wyze-microsd-256gb` | extra-protection → accessories | 2098 / — | — | — | |
@@ -93,7 +94,7 @@ Steps: `cameras` (icon-cameras.svg), `plan` (icon-plan.svg), `sensors` (icon-sen
 
 1. Ids unique: steps, review groups, products; variant ids unique within a product.
 2. `stepId` and `groupId` exist; every step has ≥ 1 product.
-3. No variant id equals `"default"`.
+3. No variant id equals `"default"`; `titleAccent`, when present, ends `title`.
 4. Seed line keys name a product and one of its variants (`default` only when it has none).
 5. Seed quantities are integers in `0 … lineCap` (D-21).
 6. Seed active variants: key is a product with variants; value is one of its variant ids or `null`.
@@ -157,8 +158,9 @@ Applied to the seed and to saved data (D-20, D-21):
 | line missing | 0 (absent) |
 | quantity > `lineCap` | `lineCap` |
 | locked product (any value or missing) | its seed quantity |
-| active variant missing or not a variant of the product, product total = 0 | `null` |
-| active variant missing or not a variant of the product, product total > 0 | first variant (catalog order) with quantity > 0 |
+| active variant missing, product total = 0 | `null` |
+| active variant missing, product total > 0 | first variant (catalog order) with quantity > 0 |
+| active variant not a variant of the product *(defensive only: the schema and `readSavedBundle` reject unknown ids first)* | treated as missing |
 
 ### Actions and transitions
 
@@ -225,8 +227,8 @@ Read outcome (D-09, D-20, D-21):
 |---|---|---|
 | nothing / storage throws / bad JSON | `null` | seed |
 | wrong `version` or shape, negative or non-integer quantity | `null` | seed |
-| unknown product, variant or line key | `null` | seed |
-| over-cap quantity, missing line, locked product with another value | snapshot | normalized (clamp / 0 / seed qty) |
+| unknown product, variant or line key in `quantities`, or unknown product key / variant value in `activeVariants` | `null` | seed |
+| over-cap quantity, missing line, locked product with another value, units without an active variant | snapshot | normalized (clamp / 0 / seed qty / first line with units active) |
 | valid | snapshot | restored exactly |
 
 ## 7. App shell load state (`src/app/app.types.ts`)

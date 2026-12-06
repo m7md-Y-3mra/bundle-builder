@@ -30,6 +30,9 @@ Checked on 2026-12-06 against the installed packages: `zod` 4.6.7, `react` 19.3.
   but would need a rounding rule the design never states; the brief lists the badge as data.
 - **Alternatives**: `recurring: boolean` (less descriptive); detect the plan by `groupId === "plan"`
   (couples money rules to a display group).
+- **Title accent**: optional `titleAccent` (e.g. `"Unlimited"` on Cam Unlimited), validated with a refine
+  that `title` ends with it. Phase 003 renders the title minus the accent, then the accent in a purple span,
+  from data only (the reference shows "Cam " + purple "Unlimited").
 
 ## R-03 · Images and alt text
 
@@ -51,7 +54,8 @@ Checked on 2026-12-06 against the installed packages: `zod` 4.6.7, `react` 19.3.
   `.superRefine()` on the root object: unique ids (steps, groups, products, variants within a product),
   `stepId` / `groupId` exist, no variant uses the reserved id `default`, every step has ≥ 1 product,
   seed line keys name a real product + variant (`default` only for products without variants), seed
-  quantities are whole numbers within the line's effective cap (D-21), seed active variants name a
+  quantities are whole numbers within the line's effective cap (D-21), `titleAccent` (when present) ends
+  `title`, seed active variants name a
   product with variants and one of its variants (or `null`, D-19).
 - **Facts**: zod 4.6.7 keeps `.superRefine((value, ctx) => ctx.addIssue({ code: "custom", … }))`
   (verified); `z.int()` is the v4 integer schema.
@@ -72,8 +76,7 @@ Checked on 2026-12-06 against the installed packages: `zod` 4.6.7, `react` 19.3.
   variant (catalog order) with quantity > 0. That last rule keeps the invariant "active is `null` only when
   the product total is 0", so the card never shows 0 while "+" would add to a line that already has units.
   The UI cannot produce that state (the first "+" always sets an active variant, D-19); it can only come
-  from edited storage or a bad seed. It refines spec FR-027 ("not mentioned = no active variant") for that
-  unreachable case only.
+  from edited storage or a bad seed. Agreed with the user and recorded as the D-20 amendment (spec FR-027).
 - **Rationale**: Sparse quantities make "saved data = state" (D-20 stores only lines > 0) and make test
   equality simple (`{}` has no zero noise). Dense active variants let the UI read `null` vs a variant
   without `?? null` everywhere. One normalizer means seed, saved data and future API data obey the same
@@ -100,9 +103,6 @@ Checked on 2026-12-06 against the installed packages: `zod` 4.6.7, `react` 19.3.
   "+ selects the first variant and adds 1" is one dispatch, so the UI never sends two actions that could
   interleave. Rules need product data (`locked`, caps, variant list); a closure is pure and avoids putting
   the catalog in state (it is not state).
-- **Edge**: a review-panel "+" on a product whose active variant is `null` (possible after loading a save
-  that held quantities but no active variant) also activates that line's variant. Accepted: the card then
-  shows the line the shopper just changed.
 - **Alternatives**: separate `cardIncrement` / `lineIncrement` actions (two code paths, conflicts with
   FR-010); `setQuantity(n)` (not needed by any UI in the brief; steppers are ±1).
 
@@ -124,7 +124,8 @@ Checked on 2026-12-06 against the installed packages: `zod` 4.6.7, `react` 19.3.
     (only lines > 0, only non-null active variants; D-20). Returns `false` if storage is missing or throws.
   - `readSavedBundle(catalog, options?) → BundleSnapshot | null` returns `null` when nothing is saved,
     storage throws, JSON is malformed, the shape/version fails the Zod schema (incl. negative or non-whole
-    quantities), or any id is unknown (D-09). Over-cap quantities, missing lines and a locked product's
+    quantities), or any id is unknown — line keys in `quantities` and keys/values in `activeVariants`
+    (D-09). Over-cap quantities, missing lines and a locked product's
     value pass through and are fixed by `normalizeSnapshot` (D-20, D-21).
   - `options.storage` (a `Pick<Storage, "getItem" | "setItem">`) and `options.now` are injectable for
     tests; the default storage is read inside `try` because touching `window.localStorage` itself can
@@ -138,23 +139,26 @@ Checked on 2026-12-06 against the installed packages: `zod` 4.6.7, `react` 19.3.
 
 ## R-09 · State provider and a catalog context
 
-- **Decision**: `src/state/` provides **three** contexts: `CatalogContext` (the validated catalog, never
-  changes), `BundleStateContext` and `BundleDispatchContext` (D-12). Hooks: `useCatalog()`,
-  `useBundleState()`, `useBundleDispatch()`; each throws a clear error outside the provider.
-  `BundleProvider({ catalog, children })` runs `useReducer(reducer, catalog, createInitialState)`.
+- **Decision** (D-22): `src/state/` provides **three** contexts: `CatalogContext` (the validated catalog,
+  never changes), `BundleStateContext` and `BundleDispatchContext` (D-12). `CatalogProvider({ catalog })`
+  is rendered by the app shell only after `fetchCatalog()` succeeds, so `useCatalog()` never returns
+  `null`. `BundleProvider({ children })` sits inside it, reads the catalog with `useCatalog()` and runs
+  `useReducer(reducer, catalog, createInitialState)`. Hooks: `useCatalog()`, `useBundleState()`,
+  `useBundleDispatch()`; each throws a clear error outside its provider.
 - **Rationale**: Every selector needs the catalog (prices, caps, names). It is static data, not state, so it
   is not in the reducer; a separate context avoids prop drilling (AGENTS.md) and never triggers
   re-renders. State and dispatch stay split as D-12 says.
 - **Alternatives**: catalog inside the state context value (`{ catalog, state }` — a new object every
   dispatch for data that never changes); catalog passed as props from `App` (prop drilling).
-- **Follow-up**: add `useCatalog` to `docs/structure.md` (`src/state/` line) in the implementation.
+- **Done with D-22**: `useCatalog()` added to AGENTS.md and `docs/structure.md`.
 
 ## R-10 · App shell loading flow and testing it
 
 - **Decision**: `src/app/use-app.ts` holds a `LoadState` union — `{ status: "loading" }`,
   `{ status: "error" }`, `{ status: "ready", catalog }` — and calls `fetchCatalog()` in a `useEffect`
   with an "ignore" flag (safe under StrictMode's double effect). `app.tsx` renders
-  `<p role="status">` while loading, `<p role="alert">` on error, and `<BundleProvider>` + the existing
+  `<p role="status">` while loading, `<p role="alert">` on error, and `<CatalogProvider>` +
+  `<BundleProvider>` around the existing
   placeholder `<main><h1>Bundle Builder</h1></main>` when ready. `fetchCatalog()` imports the JSON
   statically and returns `catalogSchema.parseAsync(raw)`, so a schema failure is a rejected promise →
   error state (one failure path).

@@ -55,20 +55,18 @@ Complexity Tracking.
 | III | One Source of Truth for Quantities | One sparse `quantities` map keyed `productId:variantId`. Card and review use the same `changeQuantity` action with an explicit variant (R-06). Every derived value is a selector in `selectors.ts` | ✅ |
 | IV | Pure, Tested Domain | `line-key`, `money`, `bundle-reducer` and `selectors` have no React, DOM or storage. `persistence.ts` is the only storage user, with injectable storage. Money is in cents (R-07). Each file has a co-located `*.test.ts`. Tests are named after R3, R10–R12, R18, R22 and R24, plus the clarification test names | ✅ |
 | V | Accessible by Default | Loading uses `role="status"` and the error uses `role="alert"`. No controls yet. Selectors expose the data Phase 002 needs for a11y: the label for the variant "+" adds (D-19) and `canIncrease`/`canDecrease` for the `disabled` attribute | ✅ |
-| VI | Simplicity | Only `useReducer` and Context, no new dependency. `useEffect` load instead of Suspense and an error boundary (R-10). Nothing outside the brief beyond D-07 and D-19–D-21 | ✅ |
-| VII | Structure and Naming | `src/domain/` files match the `docs/structure.md` table. `src/state/` has the provider, contexts and hooks. `src/app/` gets `use-app.ts` + `app.types.ts`. Kebab-case files and camelCase hooks. One addition: `useCatalog()` (R-09). `docs/structure.md` gets updated with it | ✅ |
+| VI | Simplicity | Only `useReducer` and Context, no new dependency. `useEffect` load instead of Suspense and an error boundary (R-10). Nothing outside the brief beyond D-07 and D-19–D-22 | ✅ |
+| VII | Structure and Naming | `src/domain/` files match the `docs/structure.md` table. `src/state/` has the providers, contexts and hooks, with `useCatalog()` added by D-22 (`docs/structure.md` updated). `src/app/` gets `use-app.ts` + `app.types.ts`. Kebab-case files and camelCase hooks | ✅ |
 
 **Post-design re-check (after Phase 1)**: unchanged. Every gate is ✅ and there are no violations.
 
-**Flags for the user (no violation)**:
-1. **`CatalogContext` / `useCatalog()`** (R-09): D-12 names two contexts. A third, read-only context
-   for the static catalog avoids prop drilling and never re-renders. AGENTS.md "Read state with
-   `useBundleState()`" still holds. If you want this recorded as a decision, it would be D-22.
-2. **Normalization refinement** (research R-05): when saved data has quantities for a product but no
-   active variant, the first variant with quantity > 0 becomes active instead of `null`. This keeps the card and
-   "+" consistent. The UI can't reach that state; only edited storage can. It refines spec FR-027 for
-   that case only.
-3. **App placeholder test** changes: the shell is now async, so the heading appears after loading.
+**Resolved during planning** (asked and answered, recorded in the spec's Clarifications):
+1. **`CatalogContext` / `useCatalog()`** → D-22; AGENTS.md and `docs/structure.md` updated.
+2. **Units without an active variant** → the first variant with quantity > 0 becomes active (D-20
+   amended, spec FR-027).
+3. **`titleAccent`** → optional product field, must end the title; Cam Unlimited = "Unlimited".
+
+**Note**: the **app placeholder test** changes: the shell is now async, so the heading appears after loading.
    The requirement changed, so per AGENTS.md the PR must say so.
 
 ## Project Structure
@@ -110,7 +108,8 @@ src/
 │   └── persistence.ts (+ .test.ts)  # NEW
 ├── state/
 │   ├── bundle-context.ts            # NEW — CatalogContext, BundleStateContext, BundleDispatchContext
-│   ├── bundle-provider.tsx          # NEW
+│   ├── catalog-provider.tsx         # NEW — D-22
+│   ├── bundle-provider.tsx          # NEW — reads useCatalog()
 │   ├── bundle-provider.test.tsx     # NEW
 │   ├── use-catalog.ts               # NEW
 │   ├── use-bundle-state.ts          # NEW
@@ -123,7 +122,7 @@ src/
     └── app.test.tsx                 # CHANGED — async shell (requirement changed)
 tsconfig.app.json                    # CHANGED — include "shared", exclude its tests, resolveJsonModule
 tsconfig.test.json                   # CHANGED — include "shared/**/*.test.ts", resolveJsonModule
-docs/structure.md                    # CHANGED — useCatalog in src/state/
+docs/structure.md, AGENTS.md         # CHANGED (planning, D-22) — useCatalog in src/state/
 ```
 
 **Structure Decision**: single Vite project at the repository root, following `docs/structure.md`. `shared/` stays outside `src/` so the Phase 006 server can import it, and both tsconfigs cover it (R-11). The domain test files sit next to their sources (Principle IV).
@@ -140,7 +139,7 @@ Each step is one small commit once the gates pass (AGENTS.md "commit small"). Wr
 6. **Reducer**: `normalizeSnapshot`, `createInitialState`, `createBundleReducer`. Tests: R10–R12, D-19, locked, caps, unknown ids, no-op identity → `feat(domain): bundle reducer`.
 7. **Selectors**: the SC-001 table, R3, D-05, D-08, group order, `canIncrease`/`canDecrease` → `feat(domain): selectors for counts, review lines and totals`.
 8. **Persistence**: save shape, round-trip, every fallback, D-20/D-21 tests → `feat(domain): save and read saved bundle`.
-9. **State**: contexts, provider, hooks + test → `feat(state): bundle provider and hooks`; update `docs/structure.md`.
+9. **State**: contexts, `CatalogProvider`, `BundleProvider`, hooks + test → `feat(state): catalog and bundle providers with hooks`.
 10. **App shell**: `use-app.ts`, `app.types.ts`, `app.tsx`, updated test → `feat(app): load catalog with loading and error states`.
 11. **Validate**: run [quickstart.md](./quickstart.md) §1–8, then tick the `docs/phases.md` Phase 001 checklist → `docs: tick phase 001 checklist`.
 

@@ -40,6 +40,12 @@ D-12, D-13, D-16.
   Saved quantities above the cap are **clamped** to the cap on load, not a seed fallback; the whole-seed
   fallback stays only for unknown ids or schema-invalid data (D-09). Tests: "+ is disabled at the line cap"
   and "R22: a saved qty above the cap loads clamped to the cap".
+- Q (planning): Saved units for a product but no active variant (only hand-edited storage) — none or a
+  variant? → A: The first variant in catalog order with quantity > 0 becomes active; none only when the
+  product total is 0 (D-20 amended). Test: "R22: saved units without an active variant load with the first line that has units as active".
+- Q (planning): Third context for the static catalog? → A: Yes, `CatalogContext` + `useCatalog()` (D-22).
+- Q (planning): Carry the review panel's purple "Unlimited" in data? → A: Yes, optional `titleAccent`, which
+  must end the title (validated); Cam Unlimited has `titleAccent: "Unlimited"`.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -223,7 +229,8 @@ rejects, and one that returns invalid data; check the message shown in each case
   your system", D-07), the 9 products of brief §6, the seed, and settings (financing months = 12, line cap
   `maxQuantityPerLine` = 10 (D-21), shipping name "Fast Shipping", compare-at $5.99, price $0.00).
 - **FR-002**: Each product MUST carry its step, review group (Cameras, Sensors, Accessories, Plan), title,
-  description, image and image alt text, unit price and optional compare-at price in whole cents, optional
+  optional title accent (a suffix of the title shown in the accent color), description, image and image
+  alt text, unit price and optional compare-at price in whole cents, optional
   badge, optional variants (id, label, chip thumbnail, optional line image), and optional rules `locked`
   and `maxQuantity`. A product priced per month MUST be marked as recurring in the data.
 - **FR-003**: Product texts, badges, images, alt texts and variant order MUST match the desktop reference
@@ -298,8 +305,9 @@ rejects, and one that returns invalid data; check the message shown in each case
 - **FR-027**: Load MUST return the seed state when nothing is saved, or when the saved data is unreadable,
   malformed, the wrong version (schema-invalid), or names an unknown product or variant (D-09). Otherwise it
   MUST rebuild the full state from the saved data: a catalog line the saved data does not mention = 0, a
-  product with variants it does not mention = no active variant, a locked product = its seed quantity
-  (D-20), and a quantity above the line's effective cap = the cap (D-21). It MUST never throw.
+  product with variants it does not mention = no active variant when its total is 0, else the first
+  variant in catalog order with quantity > 0 (D-20, amended), a locked product = its seed quantity (D-20),
+  and a quantity above the line's effective cap = the cap (D-21). It MUST never throw.
 - **FR-028**: The open accordion step MUST NOT be part of the state or the saved data (D-06, D-09).
 
 **App shell**
@@ -354,7 +362,8 @@ rejects, and one that returns invalid data; check the message shown in each case
   least: nothing saved, malformed text, wrong version, negative or non-whole quantity, unknown product,
   unknown variant, storage that throws. Plus "R22: a saved qty above the cap loads clamped to the cap"
   (D-21) and the D-20 tests: "R22: a seed line reduced to 0 and saved stays 0 after
-  reload" and "R22: a product added to the catalog after saving loads as 0 and the saved lines are kept".
+  reload", "R22: a product added to the catalog after saving loads as 0 and the saved lines are kept" and
+  "R22: saved units without an active variant load with the first line that has units as active".
 - **SC-005**: Every domain function has unit tests next to it, and the behavior tests are named after the
   requirement they prove (R3, R10, R11, R12, R18).
 - **SC-006**: No product name, price or product id appears in UI or logic code; changing a price, badge or

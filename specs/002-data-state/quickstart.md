@@ -54,9 +54,11 @@ npx vitest run src/domain/persistence.test.ts
 ```
 
 Expected: round-trip restores quantities and active variants; seed for nothing saved, bad JSON, wrong
-version, negative or non-integer quantity, unknown product, unknown variant, storage that throws;
+version, negative or non-integer quantity, unknown product, unknown variant (in a line key and in
+`activeVariants`), storage that throws;
 "R22: a seed line reduced to 0 and saved stays 0 after reload"; "R22: a product added to the catalog after
-saving loads as 0 and the saved lines are kept"; "R22: a saved qty above the cap loads clamped to the cap".
+saving loads as 0 and the saved lines are kept"; "R22: a saved qty above the cap loads clamped to the cap";
+"R22: saved units without an active variant load with the first line that has units as active".
 No test writes storage without calling `saveBundle` (D-09).
 
 ## 6. Catalog validity (FR-001 … FR-006)
@@ -66,6 +68,7 @@ npx vitest run shared/catalog-schema.test.ts src/api/fetch-catalog.test.ts
 ```
 
 Expected: the real catalog parses; each broken copy (duplicate id, unknown step, `default` variant id,
+a `titleAccent` that does not end the title,
 unknown seed key, seed above cap, unknown active variant) is rejected; every image/icon `src` exists
 under `public/`.
 

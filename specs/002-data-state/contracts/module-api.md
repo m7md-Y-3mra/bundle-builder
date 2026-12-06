@@ -69,14 +69,16 @@ export const STORAGE_KEY = "bundle-builder:v1";
 type StorageLike = Pick<Storage, "getItem" | "setItem">;
 export function saveBundle(state: BundleState, options?: { storage?: StorageLike; now?: () => Date }): boolean;
 export function readSavedBundle(catalog: Catalog, options?: { storage?: StorageLike }): BundleSnapshot | null;
-// Never throw. Phase 004 lazy init: createInitialState(catalog, readSavedBundle(catalog)).
+// Never throw. Returns null (→ seed) for unknown ids in quantities keys AND in activeVariants
+// keys/values. Phase 004 lazy init: createInitialState(catalog, readSavedBundle(catalog)).
 ```
 
 ## `src/state`
 
 ```ts
-export function BundleProvider(props: { catalog: Catalog; children: ReactNode }): JSX.Element;
-export function useCatalog(): Catalog;
+export function CatalogProvider(props: { catalog: Catalog; children: ReactNode }): JSX.Element; // D-22
+export function BundleProvider(props: { children: ReactNode }): JSX.Element; // reads useCatalog()
+export function useCatalog(): Catalog; // never null: CatalogProvider renders only after a successful load
 export function useBundleState(): BundleState;
 export function useBundleDispatch(): Dispatch<BundleAction>;
 // Each hook throws `Error("useX must be used inside <BundleProvider>")` outside the provider.
@@ -88,4 +90,4 @@ export function useBundleDispatch(): Dispatch<BundleAction>;
 |---|---|
 | loading | `<p role="status">Loading your security system…</p>` |
 | error | `<p role="alert">We couldn't load the products. Please reload the page.</p>` |
-| ready | `<BundleProvider catalog>` around `<main><h1>Bundle Builder</h1></main>` (placeholder until Phase 002) |
+| ready | `<CatalogProvider catalog><BundleProvider>` around `<main><h1>Bundle Builder</h1></main>` (placeholder until Phase 002) |

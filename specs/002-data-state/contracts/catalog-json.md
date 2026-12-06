@@ -31,6 +31,7 @@ Every string below is copied from `docs/reference/index.html`; every `src` exist
 | `wyze-sense-hub` | Wyze Sense Hub (Required) | — | `/assets/wyze-sense-hub.png` · Wyze Sense Hub |
 | `wyze-microsd-256gb` | Wyze MicroSD Card (256GB) | — | `/assets/wyze-microsd-256gb.png` · Black 256GB Wyze microSD card, Class 10 and UHS-3 (U3) |
 
+`cam-unlimited` has `titleAccent: "Unlimited"` (purple in the reference review row).
 The five step-1 products have `learnMoreUrl: "#"` (the reference link target). Line breaks in the
 reference markup (`<br>`, `&nbsp;`) are layout, not data; Phase 002 handles them in CSS if needed.
 
