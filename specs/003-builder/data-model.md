@@ -49,9 +49,9 @@ extends 1px past the chip's top and bottom edges, as in the reference (D-23).
 
 ## 3. View models (derived in hooks, never stored)
 
-**Step view** (`useBuilder`, per catalog step): `{ step, index, total, open, selectedCount, rows }`,
-where `selectedCount = getStepSelectedCount(...)` and `rows: { productIds: string[]; single: boolean }[]`
-(pairs in catalog order; an odd last product → `single: true`).
+**Step view** (`useBuilder`, per catalog step): `{ step, index, total, open, selectedCount, pairs, single }`,
+where `selectedCount = getStepSelectedCount(...)`, `pairs: string[][]` (product ids in rows of two, catalog
+order) and `single: string | undefined` (an odd last product, drawn alone at single width).
 
 **Product card view** (`useProductCard(productId)`):
 
