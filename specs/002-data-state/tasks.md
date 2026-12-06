@@ -122,13 +122,13 @@ D-01, D-02, D-05, D-08, D-16).
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T019 [US3] Write failing tests in `src/domain/bundle-reducer.test.ts` (describe "reducer — rules"): `it("D-03: Sense Hub stays 1 on + and −")` (same object returned); `it("D-03: plan cannot exceed 1")` (+ at 1 → same object; − → 0; + → 1); `it("FR-011: a line at 0 stays 0 on −")`; `it("D-21: a line stops at the cap of 10")` (Cam v4 Black driven to 10, then + → same object); rules come from data: a catalog copy with `locked` removed from the hub lets it change, and one with `maxQuantityPerLine: 3` caps at 3
-- [ ] T020 [P] [US3] Write failing tests in `src/domain/selectors.test.ts` (describe "rules"): `it("+ is disabled at the line cap")` (`canIncrease` false at 10, true at 9); `canIncrease`/`canDecrease` false for the locked hub; `canDecrease` false at 0; `canIncrease` false for the plan at 1
+- [x] T019 [US3] Write failing tests in `src/domain/bundle-reducer.test.ts` (describe "reducer — rules"): `it("D-03: Sense Hub stays 1 on + and −")` (same object returned); `it("D-03: plan cannot exceed 1")` (+ at 1 → same object; − → 0; + → 1); `it("FR-011: a line at 0 stays 0 on −")`; `it("D-21: a line stops at the cap of 10")` (Cam v4 Black driven to 10, then + → same object); rules come from data: a catalog copy with `locked` removed from the hub lets it change, and one with `maxQuantityPerLine: 3` caps at 3
+- [x] T020 [P] [US3] Write failing tests in `src/domain/selectors.test.ts` (describe "rules"): `it("+ is disabled at the line cap")` (`canIncrease` false at 10, true at 9); `canIncrease`/`canDecrease` false for the locked hub; `canDecrease` false at 0; `canIncrease` false for the plan at 1
 
 ### Implementation for User Story 3
 
-- [ ] T021 [US3] Add the rules to `changeQuantity` in `src/domain/bundle-reducer.ts`: locked → same state; +1 at `getLineCap` → same state; −1 at 0 → same state
-- [ ] T022 [US3] Implement `canIncrease(catalog, state, productId, variantId)` and `canDecrease(…)` in `src/domain/selectors.ts` (not locked and quantity < cap / > 0). Run T019–T020 green. **Commit**: `feat(domain): locked items, line cap and zero floor (D-03, D-21)`
+- [x] T021 [US3] Add the rules to `changeQuantity` in `src/domain/bundle-reducer.ts`: locked → same state; +1 at `getLineCap` → same state; −1 at 0 → same state
+- [x] T022 [US3] Implement `canIncrease(catalog, state, productId, variantId)` and `canDecrease(…)` in `src/domain/selectors.ts` (not locked and quantity < cap / > 0). Run T019–T020 green. **Commit**: `feat(domain): locked items, line cap and zero floor (D-03, D-21)`
 
 **Checkpoint**: phases.md "Done when" #3 is provable by test.
 

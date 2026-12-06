@@ -1,10 +1,6 @@
-import type {
-  BundleSnapshot,
-  Catalog,
-  Product,
-} from "../../shared/catalog-schema";
+import type { BundleSnapshot, Catalog } from "../../shared/catalog-schema";
 import { lineKey, productVariantIds, type LineKey } from "./line-key";
-import { getLineCap } from "./selectors";
+import { findLineProduct, getLineCap } from "./selectors";
 
 /**
  * The shopper's bundle.
@@ -72,21 +68,6 @@ export function createInitialState(
   return normalizeSnapshot(catalog, saved ?? catalog.seed);
 }
 
-/** The product when `variantId` is one of its lines, else undefined. */
-function findLineProduct(
-  catalog: Catalog,
-  productId: string,
-  variantId: string,
-): Product | undefined {
-  const product = catalog.products.find(
-    (candidate) => candidate.id === productId,
-  );
-  if (!product || !productVariantIds(product).includes(variantId)) {
-    return undefined;
-  }
-  return product;
-}
-
 /**
  * ±1 on one line (R10, R19). Removes the key at 0; on +1 a product with
  * variants and no active variant gets `variantId` as active (D-19).
@@ -103,7 +84,8 @@ function changeQuantity(
   const key = lineKey(productId, variantId);
   const next = (state.quantities[key] ?? 0) + delta;
   if (next < 0) return state;
-  // Product rules (locked, line cap) go here (US3).
+  if (product.locked) return state;
+  if (delta > 0 && next > getLineCap(catalog, productId)) return state;
 
   const quantities = { ...state.quantities };
   if (next === 0) delete quantities[key];

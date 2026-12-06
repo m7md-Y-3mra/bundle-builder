@@ -144,6 +144,52 @@ export function getCardQuantity(
   );
 }
 
+/** The product when `variantId` is one of its lines, else undefined. */
+export function findLineProduct(
+  catalog: Catalog,
+  productId: string,
+  variantId: string,
+): Product | undefined {
+  const product = findProduct(catalog, productId);
+  if (!product || !productVariantIds(product).includes(variantId)) {
+    return undefined;
+  }
+  return product;
+}
+
+/**
+ * Whether "+" may add a unit to a line (D-03, D-21): a known line of an
+ * unlocked product below its line cap.
+ */
+export function canIncrease(
+  catalog: Catalog,
+  state: BundleState,
+  productId: string,
+  variantId: string,
+): boolean {
+  const product = findLineProduct(catalog, productId, variantId);
+  if (!product || product.locked) return false;
+  return (
+    getLineQuantity(state, productId, variantId) <
+    getLineCap(catalog, productId)
+  );
+}
+
+/**
+ * Whether "−" may remove a unit from a line (D-03, FR-011): a known line of
+ * an unlocked product above 0.
+ */
+export function canDecrease(
+  catalog: Catalog,
+  state: BundleState,
+  productId: string,
+  variantId: string,
+): boolean {
+  const product = findLineProduct(catalog, productId, variantId);
+  if (!product || product.locked) return false;
+  return getLineQuantity(state, productId, variantId) > 0;
+}
+
 function getProductLines(product: Product, state: BundleState): ReviewLine[] {
   const unitCompareAt = product.compareAtPrice ?? product.price;
   const filled = productVariantIds(product)

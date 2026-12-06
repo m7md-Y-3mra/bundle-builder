@@ -388,3 +388,92 @@ describe("reducer — variants", () => {
     expect(seedState).toStrictEqual(snapshot);
   });
 });
+
+describe("reducer — rules", () => {
+  const reduce = createBundleReducer(catalog);
+  const seedState = createInitialState(catalog);
+
+  function plus(productId: string, variantId: string): BundleAction {
+    return { type: "changeQuantity", productId, variantId, delta: 1 };
+  }
+
+  function minus(productId: string, variantId: string): BundleAction {
+    return { type: "changeQuantity", productId, variantId, delta: -1 };
+  }
+
+  /** Applies `action` `times` times in a row. */
+  function repeat(
+    reducer: (state: BundleState, action: BundleAction) => BundleState,
+    state: BundleState,
+    action: BundleAction,
+    times: number,
+  ): BundleState {
+    let next = state;
+    for (let i = 0; i < times; i += 1) next = reducer(next, action);
+    return next;
+  }
+
+  it("D-03: Sense Hub stays 1 on + and −", () => {
+    expect(getLineQuantity(seedState, "wyze-sense-hub", "default")).toBe(1);
+    expect(reduce(seedState, plus("wyze-sense-hub", "default"))).toBe(
+      seedState,
+    );
+    expect(reduce(seedState, minus("wyze-sense-hub", "default"))).toBe(
+      seedState,
+    );
+  });
+
+  it("D-03: plan cannot exceed 1", () => {
+    expect(getLineQuantity(seedState, "cam-unlimited", "default")).toBe(1);
+    expect(reduce(seedState, plus("cam-unlimited", "default"))).toBe(seedState);
+
+    const removed = reduce(seedState, minus("cam-unlimited", "default"));
+    expect(getLineQuantity(removed, "cam-unlimited", "default")).toBe(0);
+
+    const readded = reduce(removed, plus("cam-unlimited", "default"));
+    expect(getLineQuantity(readded, "cam-unlimited", "default")).toBe(1);
+  });
+
+  it("FR-011: a line at 0 stays 0 on −", () => {
+    const empty = reduce(seedState, minus("wyze-cam-v4", "white"));
+    expect(getLineQuantity(empty, "wyze-cam-v4", "white")).toBe(0);
+    expect(reduce(empty, minus("wyze-cam-v4", "white"))).toBe(empty);
+  });
+
+  it("D-21: a line stops at the cap of 10", () => {
+    const full = repeat(reduce, seedState, plus("wyze-cam-v4", "black"), 10);
+    expect(getLineQuantity(full, "wyze-cam-v4", "black")).toBe(10);
+    expect(reduce(full, plus("wyze-cam-v4", "black"))).toBe(full);
+  });
+
+  it("D-03: a hub without locked in the data can change", () => {
+    const products = catalog.products.map((product) => {
+      if (product.id !== "wyze-sense-hub") return product;
+      const unlocked = { ...product };
+      delete unlocked.locked;
+      return unlocked;
+    });
+    const unlockedCatalog = { ...catalog, products };
+    const reduceUnlocked = createBundleReducer(unlockedCatalog);
+    const start = createInitialState(unlockedCatalog);
+
+    const up = reduceUnlocked(start, plus("wyze-sense-hub", "default"));
+    expect(getLineQuantity(up, "wyze-sense-hub", "default")).toBe(2);
+    const down = reduceUnlocked(start, minus("wyze-sense-hub", "default"));
+    expect(getLineQuantity(down, "wyze-sense-hub", "default")).toBe(0);
+  });
+
+  it("D-21: the line cap comes from settings.maxQuantityPerLine", () => {
+    const cappedCatalog = {
+      ...catalog,
+      settings: { ...catalog.settings, maxQuantityPerLine: 3 },
+    };
+    const reduceCapped = createBundleReducer(cappedCatalog);
+    const start = createInitialState(cappedCatalog);
+    expect(getLineQuantity(start, "wyze-cam-v4", "black")).toBe(0);
+
+    const full = repeat(reduceCapped, start, plus("wyze-cam-v4", "black"), 3);
+    expect(getLineQuantity(full, "wyze-cam-v4", "black")).toBe(3);
+    expect(reduceCapped(full, plus("wyze-cam-v4", "black"))).toBe(full);
+  });
+});

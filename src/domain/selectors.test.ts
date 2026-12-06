@@ -3,6 +3,9 @@ import catalogJson from "../../data/catalog.json";
 import { catalogSchema } from "../../shared/catalog-schema";
 import { createInitialState, type BundleState } from "./bundle-reducer";
 import {
+  findLineProduct,
+  canDecrease,
+  canIncrease,
   getCardQuantity,
   getCardVariantId,
   getLineCap,
@@ -381,5 +384,102 @@ describe("variants in counts and review lines", () => {
     expect(group.lines.map((line) => [line.key, line.name])).toEqual([
       ["wyze-cam-v4:black", "Wyze Cam v4"],
     ]);
+  });
+});
+
+describe("rules", () => {
+  function withLine(key: string, quantity: number): BundleState {
+    return {
+      ...seedState,
+      quantities: { ...seedState.quantities, [key]: quantity },
+    };
+  }
+
+  it("+ is disabled at the line cap", () => {
+    const atNine = withLine("wyze-cam-v4:black", 9);
+    expect(canIncrease(catalog, atNine, "wyze-cam-v4", "black")).toBe(true);
+    const atTen = withLine("wyze-cam-v4:black", 10);
+    expect(canIncrease(catalog, atTen, "wyze-cam-v4", "black")).toBe(false);
+    expect(canDecrease(catalog, atTen, "wyze-cam-v4", "black")).toBe(true);
+  });
+
+  it("D-03: + and − are disabled for the locked hub", () => {
+    expect(canIncrease(catalog, seedState, "wyze-sense-hub", "default")).toBe(
+      false,
+    );
+    expect(canDecrease(catalog, seedState, "wyze-sense-hub", "default")).toBe(
+      false,
+    );
+  });
+
+  it("FR-011: − is disabled at 0", () => {
+    expect(canDecrease(catalog, seedState, "wyze-cam-v4", "black")).toBe(false);
+    expect(canIncrease(catalog, seedState, "wyze-cam-v4", "black")).toBe(true);
+  });
+
+  it("D-03: + is disabled for the plan at 1, − is not", () => {
+    expect(canIncrease(catalog, seedState, "cam-unlimited", "default")).toBe(
+      false,
+    );
+    expect(canDecrease(catalog, seedState, "cam-unlimited", "default")).toBe(
+      true,
+    );
+  });
+
+  it("+ and − are enabled inside the range", () => {
+    expect(canIncrease(catalog, seedState, "wyze-cam-pan-v3", "white")).toBe(
+      true,
+    );
+    expect(canDecrease(catalog, seedState, "wyze-cam-pan-v3", "white")).toBe(
+      true,
+    );
+  });
+
+  it("follows the cap in the data", () => {
+    const capped = {
+      ...catalog,
+      settings: { ...catalog.settings, maxQuantityPerLine: 3 },
+    };
+    const atThree = withLine("wyze-cam-v4:black", 3);
+    expect(canIncrease(capped, atThree, "wyze-cam-v4", "black")).toBe(false);
+    expect(canIncrease(catalog, atThree, "wyze-cam-v4", "black")).toBe(true);
+  });
+
+  it("is false for an unknown product or variant", () => {
+    const lines: Array<[string, string]> = [
+      ["no-such-product", "default"],
+      ["wyze-cam-v4", "purple"],
+      ["wyze-cam-v4", "default"],
+      ["wyze-microsd-256gb", "white"],
+    ];
+    for (const [productId, variantId] of lines) {
+      expect(canIncrease(catalog, seedState, productId, variantId)).toBe(false);
+      expect(canDecrease(catalog, seedState, productId, variantId)).toBe(false);
+    }
+  });
+
+  it("− is false for an unknown line even when its key holds units", () => {
+    const state = withLine("wyze-cam-v4:purple", 2);
+    expect(canDecrease(catalog, state, "wyze-cam-v4", "purple")).toBe(false);
+  });
+});
+
+describe("findLineProduct", () => {
+  it("returns the product for one of its variant lines", () => {
+    expect(findLineProduct(catalog, "wyze-cam-v4", "black")?.id).toBe(
+      "wyze-cam-v4",
+    );
+  });
+
+  it("returns the product for the default line of a product without variants", () => {
+    expect(findLineProduct(catalog, "wyze-sense-hub", "default")?.id).toBe(
+      "wyze-sense-hub",
+    );
+  });
+
+  it("returns undefined for an unknown product, an unknown variant or default on a product with variants", () => {
+    expect(findLineProduct(catalog, "nope", "default")).toBeUndefined();
+    expect(findLineProduct(catalog, "wyze-cam-v4", "purple")).toBeUndefined();
+    expect(findLineProduct(catalog, "wyze-cam-v4", "default")).toBeUndefined();
   });
 });
