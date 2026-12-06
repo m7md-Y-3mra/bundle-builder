@@ -3,6 +3,8 @@ dist/
 .vercel/
 coverage/
 *.log
+*.local
+*.tsbuildinfo
 .env*
 !.env.example
 .DS_Store
