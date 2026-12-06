@@ -258,7 +258,8 @@ disabled states with UI tests.
   description, "Learn More" link to the product's URL, color chips, stepper, compare-at price struck through,
   and price. Absent fields MUST leave no empty space or placeholder (R6, R7, D-03).
 - **FR-012a**: The "Learn More" link's visible text MUST be "Learn More", followed inside the link by
-  visually hidden text " about {product title}", so its accessible name starts with the visible label. When
+  visually hidden text "about {product title}" (the separating space sits before the hidden text, inside the
+  link), so its accessible name is "Learn More about {product title}" and starts with the visible label. When
   the URL is `#` the link MUST do nothing on click; any other URL MUST work as a normal link, with no code
   change.
 - **FR-013**: The card price MUST be the unit price (the review panel shows line totals). A monthly product

@@ -24,6 +24,8 @@ export type StepView = {
   labelId: string;
   titleId: string;
   statusId: string;
+  /** "Step X of Y", plus "N selected" when open (FR-010). */
+  describedBy: string;
   regionId: string;
   caretSrc: string;
   /** Calls onCollapseEnd when the closed wrapper's grid-template-rows transition ends. */

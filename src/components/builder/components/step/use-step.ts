@@ -8,11 +8,15 @@ export function useStep({
   onCollapseEnd,
 }: Pick<StepProps, "step" | "open" | "onCollapseEnd">): StepView {
   const base = `${useId()}-${step.id}`;
+  const labelId = `${base}-label`;
+  const statusId = `${base}-status`;
 
   return {
-    labelId: `${base}-label`,
+    labelId,
     titleId: `${base}-title`,
-    statusId: `${base}-status`,
+    statusId,
+    // A collapsed status holds only the caret; pointing at it would add a trailing space.
+    describedBy: open ? `${labelId} ${statusId}` : labelId,
     regionId: `${base}-region`,
     caretSrc: open ? CARET_UP_SRC : CARET_DOWN_SRC,
     // Only the wrapper's own row animation ends a collapse; card and button transitions bubble.

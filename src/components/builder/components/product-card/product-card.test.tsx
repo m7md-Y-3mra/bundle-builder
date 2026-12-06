@@ -1,8 +1,18 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import {
+  cleanup,
+  createEvent,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 import catalogJson from "../../../../../data/catalog.json";
-import { catalogSchema } from "../../../../../shared/catalog-schema";
+import {
+  catalogSchema,
+  type Catalog,
+} from "../../../../../shared/catalog-schema";
 import { getStepSelectedCount } from "../../../../domain/selectors";
 import {
   BundleProvider,
@@ -31,9 +41,9 @@ function BundleProbe() {
   );
 }
 
-function renderCard(productId: string) {
+function renderCard(productId: string, cardCatalog: Catalog = catalog) {
   render(
-    <CatalogProvider catalog={catalog}>
+    <CatalogProvider catalog={cardCatalog}>
       <BundleProvider>
         <ProductCard productId={productId} layout="row" />
         <BundleProbe />
@@ -58,8 +68,17 @@ function cardQuantity(card: HTMLElement) {
   return card.querySelector('[aria-live="polite"]')?.textContent;
 }
 
+/** jsdom runs a link's fragment navigation in a later task. */
+function navigationSettled() {
+  return new Promise((resolve) => {
+    setTimeout(resolve, 10);
+  });
+}
+
 afterEach(() => {
   cleanup();
+  // Fragment links change the URL; start every test from the same one.
+  window.history.replaceState(null, "", "/");
 });
 
 describe("ProductCard", () => {
@@ -320,5 +339,83 @@ describe("ProductCard", () => {
     expect(card).toHaveClass(styles.root);
     expect(card).not.toHaveClass(styles.selected);
     expect(stepCount()).toBe(countBefore - 1);
+  });
+
+  it('FR-012a: Learn More reads "Learn More about {title}" and shows "Learn More"', () => {
+    const card = renderCard("wyze-cam-v4");
+
+    const link = within(card).getByRole("link", {
+      name: "Learn More about Wyze Cam v4",
+    });
+    const hidden = within(link).getByText("about Wyze Cam v4");
+    expect(hidden).toHaveClass("visually-hidden");
+
+    const visible = link.cloneNode(true) as HTMLElement;
+    visible.querySelector(".visually-hidden")?.remove();
+    // The separating space sits before the hidden span (a leading space inside it is dropped
+    // from the computed name); it is trailing whitespace and never shows.
+    expect(visible.textContent?.trim()).toBe("Learn More");
+  });
+
+  it('FR-012a: a "#" Learn More does not navigate', async () => {
+    const card = renderCard("wyze-cam-v4");
+    const link = within(card).getByRole("link", {
+      name: "Learn More about Wyze Cam v4",
+    });
+    const hrefBefore = window.location.href;
+
+    const click = createEvent.click(link);
+    fireEvent(link, click);
+
+    expect(click.defaultPrevented).toBe(true);
+    await navigationSettled();
+    expect(window.location.href).toBe(hrefBefore);
+  });
+
+  it("FR-012a: a Learn More with another URL works as a normal link", async () => {
+    const withUrl = catalogSchema.parse({
+      ...catalogJson,
+      products: catalogJson.products.map((product) =>
+        product.id === "wyze-cam-v4"
+          ? { ...product, learnMoreUrl: "#cam-v4-details" }
+          : product,
+      ),
+    });
+    const card = renderCard("wyze-cam-v4", withUrl);
+    const link = within(card).getByRole("link", {
+      name: "Learn More about Wyze Cam v4",
+    });
+
+    const click = createEvent.click(link);
+    fireEvent(link, click);
+
+    expect(click.defaultPrevented).toBe(false);
+    await navigationSettled();
+    expect(window.location.hash).toBe("#cam-v4-details");
+  });
+
+  it("SC-003: Tab skips disabled stepper buttons", async () => {
+    const user = userEvent.setup();
+    const card = renderCard("wyze-duo-cam-doorbell");
+    const decrease = within(card).getByRole("button", {
+      name: "Decrease Wyze Duo Cam Doorbell quantity",
+    });
+    expect(decrease).toBeDisabled();
+
+    await user.tab();
+    expect(
+      within(card).getByRole("link", {
+        name: "Learn More about Wyze Duo Cam Doorbell",
+      }),
+    ).toHaveFocus();
+    await user.tab();
+    expect(
+      within(card).getByRole("button", {
+        name: "Increase Wyze Duo Cam Doorbell quantity",
+      }),
+    ).toHaveFocus();
+    await user.tab();
+    expect(document.body).toHaveFocus();
+    expect(decrease).not.toHaveFocus();
   });
 });

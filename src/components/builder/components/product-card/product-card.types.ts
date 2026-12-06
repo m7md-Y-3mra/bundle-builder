@@ -1,3 +1,4 @@
+import type { MouseEvent } from "react";
 import type { Product } from "../../../../../shared/catalog-schema";
 import type { VariantChip } from "./components/variant-chips";
 
@@ -25,4 +26,6 @@ export type ProductCardView = {
   selectVariant: (variantId: string) => void;
   increase: () => void;
   decrease: () => void;
+  /** Stops a "#" placeholder URL from navigating; other URLs work as normal links (FR-012a). */
+  onLearnMoreClick: (event: MouseEvent<HTMLAnchorElement>) => void;
 };

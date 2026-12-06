@@ -1,3 +1,4 @@
+import type { MouseEvent } from "react";
 import type { Product } from "../../../../../shared/catalog-schema";
 import {
   canDecrease,
@@ -14,6 +15,7 @@ import {
 import {
   DEFAULT_SWATCH_SIZE,
   IMAGE_LAYOUT_CLASS,
+  PLACEHOLDER_URL,
 } from "./product-card.constants";
 import type { ProductCardProps, ProductCardView } from "./product-card.types";
 
@@ -93,6 +95,9 @@ export function useProductCard({
         variantId: cardVariantId,
         delta: -1,
       });
+    },
+    onLearnMoreClick: (event: MouseEvent<HTMLAnchorElement>) => {
+      if (product.learnMoreUrl === PLACEHOLDER_URL) event.preventDefault();
     },
   };
 }

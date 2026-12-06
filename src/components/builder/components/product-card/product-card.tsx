@@ -33,7 +33,11 @@ export function ProductCard(props: ProductCardProps) {
                 product.learnMoreUrl !== undefined &&
                 " "}
               {product.learnMoreUrl !== undefined && (
-                <a className={styles.link} href={product.learnMoreUrl}>
+                <a
+                  className={styles.link}
+                  href={product.learnMoreUrl}
+                  onClick={view.onLearnMoreClick}
+                >
                   Learn More{" "}
                   <span className="visually-hidden">about {product.title}</span>
                 </a>

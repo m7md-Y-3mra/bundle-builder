@@ -13,3 +13,6 @@ export const IMAGE_LAYOUT_CLASS: Record<
 
 /** Chip thumbnail size when the variant's swatch has none (D-23). */
 export const DEFAULT_SWATCH_SIZE = 22;
+
+/** A Learn More URL that means "no page yet": the click does nothing (FR-012a). */
+export const PLACEHOLDER_URL = "#";

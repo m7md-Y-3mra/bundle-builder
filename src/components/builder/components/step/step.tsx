@@ -31,7 +31,7 @@ export function Step({
             aria-expanded={open}
             aria-controls={view.regionId}
             aria-labelledby={view.titleId}
-            aria-describedby={`${view.labelId} ${view.statusId}`}
+            aria-describedby={view.describedBy}
             onClick={onToggle}
           >
             <span className={styles.heading}>

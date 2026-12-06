@@ -550,4 +550,122 @@ describe("Builder", () => {
     );
     expect(header).toHaveAccessibleDescription("Step 1 of 4 3\u00a0selected");
   });
+
+  it("FR-010: the header is named by the step title and described by its label and count", () => {
+    renderBuilder();
+
+    const open = screen.getByRole("button", { name: "Choose your cameras" });
+    expect(open).toHaveAttribute("aria-expanded", "true");
+    expect(open).toHaveAccessibleDescription("Step 1 of 4 2\u00a0selected");
+
+    const collapsed = screen.getByRole("button", { name: "Choose your plan" });
+    expect(collapsed).toHaveAttribute("aria-expanded", "false");
+    expect(collapsed).toHaveAccessibleDescription("Step 2 of 4");
+
+    expect(
+      screen.getByRole("region", { name: "Choose your cameras" }),
+    ).toHaveAttribute("id", open.getAttribute("aria-controls"));
+  });
+
+  it("FR-010a: N selected is not a live region", () => {
+    renderBuilder();
+
+    const header = getHeader(0);
+    const statusId = header.getAttribute("aria-describedby")?.split(" ")[1];
+    const status = statusId ? document.getElementById(statusId) : null;
+    expect(status).toHaveTextContent(/^2\sselected$/);
+    expect(status).not.toHaveAttribute("aria-live");
+    expect(status?.querySelector("[aria-live]")).toBe(null);
+    expect(header.closest("[aria-live]")).toBe(null);
+    expect(header.querySelector("[aria-live]")).toBe(null);
+  });
+
+  // jsdom ignores `inert`, so the walk stops at step 2's header (research R-03).
+  it("SC-003: Tab from the top walks step 1 in visual order up to step 2's header", async () => {
+    const user = userEvent.setup();
+    renderBuilder();
+
+    /** Controls of one step 1 card, in DOM order: Learn More link, chips, stepper buttons. */
+    function cardStops(title: string, chips: string[], stepper: string[]) {
+      const card = getCard(0, title);
+      return [
+        within(card).getByRole("link", { name: `Learn More about ${title}` }),
+        ...chips.map((name) => within(card).getByRole("button", { name })),
+        ...stepper.map((name) => within(card).getByRole("button", { name })),
+      ];
+    }
+
+    const expected = [
+      getHeader(0),
+      ...cardStops(
+        "Wyze Cam v4",
+        ["White", "Grey", "Black"],
+        [
+          "Decrease Wyze Cam v4 White quantity",
+          "Increase Wyze Cam v4 White quantity",
+        ],
+      ),
+      ...cardStops(
+        "Wyze Cam Pan v3",
+        ["White", "Black"],
+        [
+          "Decrease Wyze Cam Pan v3 White quantity",
+          "Increase Wyze Cam Pan v3 White quantity",
+        ],
+      ),
+      // Products at 0: "\u2212" is disabled and skipped.
+      ...cardStops(
+        "Wyze Cam Floodlight v2",
+        ["White", "Black"],
+        ["Add Wyze Cam Floodlight v2, White"],
+      ),
+      ...cardStops(
+        "Wyze Duo Cam Doorbell",
+        [],
+        ["Increase Wyze Duo Cam Doorbell quantity"],
+      ),
+      ...cardStops(
+        "Wyze Battery Cam Pro",
+        ["White", "Black"],
+        ["Add Wyze Battery Cam Pro, White"],
+      ),
+      getNext(0),
+      getHeader(1),
+    ];
+
+    const visited: HTMLElement[] = [];
+    while (visited.length < expected.length) {
+      await user.tab();
+      const focused = document.activeElement;
+      if (!(focused instanceof HTMLElement) || focused === document.body) break;
+      visited.push(focused);
+    }
+
+    // Compare identities: toEqual on DOM nodes uses isEqualNode, and chips look alike.
+    expect(visited.map((element) => expected.indexOf(element))).toEqual(
+      expected.map((_, i) => i),
+    );
+  });
+
+  it("SC-003: Enter and Space on a focused header toggle it", async () => {
+    const user = userEvent.setup();
+    renderBuilder();
+
+    const cameras = getHeader(0);
+    cameras.focus();
+    await user.keyboard("{Enter}");
+    expect(cameras).toHaveAttribute("aria-expanded", "false");
+
+    await user.keyboard(" ");
+    expect(cameras).toHaveAttribute("aria-expanded", "true");
+
+    const plan = getHeader(1);
+    plan.focus();
+    await user.keyboard(" ");
+    expect(plan).toHaveAttribute("aria-expanded", "true");
+    expect(cameras).toHaveAttribute("aria-expanded", "false");
+
+    await user.keyboard("{Enter}");
+    expect(plan).toHaveAttribute("aria-expanded", "false");
+  });
 });
