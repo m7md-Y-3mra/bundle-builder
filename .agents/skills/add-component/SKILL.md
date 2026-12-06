@@ -6,11 +6,13 @@ description: Use when creating a new React component or a private child componen
 # Add a component
 
 ## 1. Decide where it goes
+
 - Used by one parent only → `<parent>/components/<name>/`.
 - Used by two or more components → `src/components/<name>/`.
 - Name is kebab-case (`review-line`). The exported component is PascalCase (`ReviewLine`).
 
 ## 2. Find the design values first
+
 - Open `docs/reference/index.html` (desktop) and find the matching BEM block, e.g. `.review-item`.
 - Copy its CSS rules into the module, renaming `.block__element` → `.element` and
   `.block--modifier` → `.modifier`. Replace raw values with tokens from `src/styles/tokens.css`.
@@ -58,6 +60,7 @@ export function use<Name>(props: <Name>Props) {
 ```
 
 ## 4. Check before finishing
+
 - [ ] No product names, prices or product-id checks in the component (data comes from props/selectors).
 - [ ] No hard-coded colors or font sizes; tokens only.
 - [ ] Buttons are `<button type="button">` with `aria-label` when they have no visible text.

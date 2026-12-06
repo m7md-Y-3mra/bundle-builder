@@ -40,7 +40,19 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+Source: `.specify/memory/constitution.md` (v1.0.0). Mark each gate ✅ pass, ➖ not touched by this
+feature, or ❌ violation. Every ❌ MUST name a decision (D-xx) in `docs/decisions.md` and appear in
+Complexity Tracking.
+
+| # | Gate | Check for this feature | Status |
+|---|------|------------------------|--------|
+| I | Desktop Fidelity (NON-NEGOTIABLE) | Every size, color, spacing, radius, line-height and state is taken from `docs/reference/index.html` (tablet/phone: `page-2.html`, `page-3.html`); no added visual elements; any difference has a D-xx | [ ] |
+| II | Data-Driven UI | All products, steps, prices, badges, variants, seed and settings come from `data/catalog.json` via `shared/catalog-schema.ts`; no product names, prices or productId checks in components | [ ] |
+| III | One Source of Truth for Quantities | Quantities keyed once by `productId:variantId`; cards and review lines share the entry; counts, selected state, lines, totals, savings, financing are selectors, not state | [ ] |
+| IV | Pure, Tested Domain | `src/domain/` has no React/DOM/fetch/storage (except `persistence.ts`); money in integer cents; every new domain function has a co-located `*.test.ts`; each behavioral R-id touched has a test named after it | [ ] |
+| V | Accessible by Default | Native buttons/links with accessible names; `aria-expanded` + `aria-controls` on step headers; `disabled` on steppers; `aria-pressed` on chips; `aria-live` on status; descriptive `alt` | [ ] |
+| VI | Simplicity | Only React built-ins for state; no new dependency without a D-xx; nothing outside `docs/brief.md` without a D-xx | [ ] |
+| VII | Structure and Naming | Files follow `docs/structure.md`: kebab-case component folders with `.tsx` (markup only), `use-*.ts`, `.module.css`, `.types.ts`, `index.ts`; imports through `index.ts`; private children in `components/` | [ ] |
 
 ## Project Structure
 
@@ -105,9 +117,10 @@ directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
+> **Fill ONLY if Constitution Check has violations that must be justified.** Each row MUST cite the
+> decision (D-xx) in `docs/decisions.md` that allows it.
 
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+| Violation (gate) | Decision | Why Needed | Simpler Alternative Rejected Because |
+|------------------|----------|------------|-------------------------------------|
+| [e.g., VI: new dependency] | [D-xx] | [current need] | [why React built-ins are insufficient] |
+| [e.g., I: visual difference from frame] | [D-xx] | [specific problem] | [why matching the reference is not possible] |

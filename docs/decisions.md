@@ -160,7 +160,7 @@ Each decision links to the open question in `docs/brief.md` (§7).
   review lines), saved-data parsing and fallback to seed.
 - **UI tests, named after requirements:** variant switching keeps the other variant's line (R11/R12),
   card ↔ review sync (R19), save → reload → restore (R21/R22), accordion + Next (R4/R5).
-- **CI:** lint, typecheck, test and build on every push — proves "builds from a clean clone" (D3).
+- **CI:** lint, format check (D-18), typecheck, test and build on every push — proves "builds from a clean clone" (D3).
 - **Not done:** Playwright / screenshot tests. Visual fidelity is checked by hand against the Figma
   (checklist in Phase 005).
 
@@ -168,7 +168,10 @@ Each decision links to the open question in `docs/brief.md` (§7).
 
 - **Decision:** Deploy on **Vercel** (Vite app + Hono API as a serverless function, one project,
   auto-deploy on push). Live demo link is the first line of the README.
-- **Package manager:** npm, with `.nvmrc` and `"engines": { "node": ">=20" }`.
+- **Package manager:** npm, with `.nvmrc` (`24`) and `"engines": { "node": ">=22.12.0" }`.
+- **Runtime:** Pinned to Node 24 LTS (widely installed, supported). Node 20 is EOL.
+  engines >=22.12.0 — the real floor of Vite 8, @vitejs/plugin-react and Vitest 5, so npm warns on older
+  Node 22 instead of the toolchain failing with unclear errors. Node 22.12+, 24 and 26 all work.
 - **Why:** Reviewers see the app in one click. npm needs no extra tools on a clean clone (D3).
 - **Rejected:** own VPS (server skills are not what a frontend role is judged on; hours of setup),
   GitHub Pages (no API).
@@ -203,3 +206,43 @@ Each decision links to the open question in `docs/brief.md` (§7).
 - **Note for the README:** Gilroy is a commercial font, taken from a public repository and included only
   so this prototype matches the design for evaluation. TT Norms Pro (Checkout button) is not available;
   the button uses Gilroy Bold.
+
+---
+
+# Tooling
+
+## D-18 · Development tooling packages
+
+- **Problem:** AGENTS.md allows only a short list of dependencies. Setup (Phase 000) needs build, type,
+  lint and test tooling that is not on that list.
+- **Decision:** Dev-only tooling packages are recorded here before they are installed.
+  - `@testing-library/jest-dom` (devDependency). Registered once in the Vitest setup file with
+    `import "@testing-library/jest-dom/vitest";` so its matchers and their types work with Vitest's `expect`.
+  - `prettier` + `eslint-config-prettier` (devDependencies). Config stays close to Prettier defaults;
+    `eslint-config-prettier` turns off ESLint rules that conflict with Prettier. Scripts:
+    `"format": "prettier --write ."`, `"format:check": "prettier --check ."`; CI runs `format:check`.
+    `.prettierignore`: `docs/reference/`, `.specify/`, `specs/`, `package-lock.json`, `dist/`, `coverage/`.
+    The first full format is its own commit: `style: format codebase with Prettier`.
+  - ESLint (flat config): `typescript-eslint` **recommendedTypeChecked** (not strict),
+    `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh`, `eslint-plugin-jsx-a11y` (recommended
+    config), with `eslint-config-prettier` **last**. Lint runs with `--max-warnings 0`. Ignored:
+    `docs/reference/`, `.specify/`, `specs/`, `dist/`, `coverage/`.
+  - Build, types and test runtime (D-10, D-14): `vite`, `@vitejs/plugin-react`, `typescript`,
+    `@types/react`, `@types/react-dom`, `@types/node` (Node 24 line, for config files and file-reading
+    tests), `@testing-library/dom` (required peer of `@testing-library/react` 16 and jest-dom 8),
+    `@eslint/js` and `globals` (base ESLint config).
+  - **Version pins** (checked against peer dependencies on 2026-12-05; see `specs/001-setup/research.md`):
+    - `typescript` **~6.0.3**, not 7.x — `typescript-eslint` 8.74 supports `typescript <6.1.0`.
+    - `eslint` / `@eslint/js` **^9.39**, not 10.x — `eslint-plugin-jsx-a11y` 6.10.2 supports eslint up to ^9.
+    - `vite` ^8.4, `@vitejs/plugin-react` ^6.3, `vitest` ^5.1, `@testing-library/jest-dom` ^8.0 (needs
+      vitest >=5 <6), `jsdom` ^31, `@types/node` ^24.
+  - Install with plain `npm install`; never `--legacy-peer-deps`. An `ERESOLVE` error means a pin is wrong.
+- **Why (Prettier):** Consistent formatting across phases and agents, enforced by CI instead of
+  depending on each editor.
+- **Why (ESLint set):** Type-checked rules catch real bugs (e.g. floating promises in `fetchCatalog()`
+  and save handlers). `strict` adds style rules that are noisy with the catalog's optional fields.
+  `jsx-a11y` enforces the accessibility rules in AGENTS.md automatically (constitution
+  Principle V). Zero warnings keeps the gate binary.
+- **Why (jest-dom):** Dev-only, no runtime cost. Clearer accessibility assertions and failure messages
+  (`toBeDisabled`, `toHaveAttribute("aria-expanded", "true")`, `toBeInTheDocument`) for the many
+  `aria-*` / disabled-stepper checks in later phases. Standard companion to Testing Library.

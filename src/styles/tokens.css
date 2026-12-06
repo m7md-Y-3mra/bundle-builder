@@ -1,0 +1,96 @@
+:root {
+  /* Colors */
+  --color-white: #ffffff;
+  --color-surface-blue: #edf4ff;
+  --color-purple: #4e2fd2;
+  --color-purple-70: rgba(78, 47, 210, 0.7);
+  --color-obsidian: #0b0d10;
+  --color-ink: #1f1f1f;
+  --color-ink-75: rgba(31, 31, 31, 0.75);
+  --color-label: #484848;
+  --color-gray-200: #f0f4f7;
+  --color-gray-300: #e6ebf0;
+  --color-gray-400: #ced6de;
+  --color-gray-500: #a8b2bd;
+  --color-gray-600: #6f7882;
+  --color-gray-70: #575757;
+  --color-disabled-bg: #f1f1f2;
+  --color-swatch-border: #cccccc;
+  --color-green: #0aa288;
+  --color-green-tint: rgba(29, 240, 187, 0.04);
+  --color-white-tint: rgba(255, 255, 255, 0.04);
+  --color-red: #d8392b;
+  --color-link: #0000ee;
+  --color-black: #000000;
+  --color-purple-hover: #4329b8;
+
+  /* Typography */
+  --font-primary:
+    "Gilroy", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-button: "TT Norms Pro", var(--font-primary);
+  --fs-10: 10px;
+  --fs-12: 12px;
+  --fs-14: 14px;
+  --fs-16: 16px;
+  --fs-17: 17px;
+  --fs-18: 18px;
+  --fs-22: 22px;
+  --fs-24: 24px;
+  --ls-label: 1.6px;
+  --ls-title: 0.6px;
+  --ls-group: 0.36px;
+  --ls-item: 0.07px;
+  --fs-20: 20px;
+  --fs-28: 28px;
+  --fs-hero: 31.875px;
+
+  /* Spacing */
+  --space-1: 1px;
+  --space-2: 2px;
+  --space-3: 3px;
+  --space-4: 4px;
+  --space-5: 5px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-11: 11px;
+  --space-12: 12px;
+  --space-13: 13px;
+  --space-15: 15px;
+  --space-16: 16px;
+  --space-19: 19px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-29: 29px;
+  --space-31: 31px;
+  --space-46: 46px;
+  --space-49: 49px;
+  --space-25: 25px;
+  --space-52: 52px;
+
+  /* Radius */
+  --radius-2: 2px;
+  --radius-3: 3px;
+  --radius-4: 4px;
+  --radius-5: 5px;
+  --radius-7: 7px;
+  --radius-10: 10px;
+
+  /* Layout */
+  --builder-width: 768px;
+  --review-width: 399px;
+  --review-inner-width: 390px;
+  --container-width: 1213px;
+  --review-details-width: 552px;
+  --summary-width: 486px;
+  --builder-review-gap: 33.6px;
+  --column-width: 390px;
+  --hero-width: 348px;
+}
+
+/* Phone (page-3.html) */
+@media (max-width: 768px) {
+  :root {
+    --ls-item: 0.06px;
+  }
+}

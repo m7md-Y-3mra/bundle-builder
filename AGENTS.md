@@ -6,6 +6,7 @@ Full requirements: `docs/brief.md` (R1–R27, D1–D4). Every decision: `docs/de
 ## 1. Context you cannot get from the code
 
 ### Sources of truth
+
 - **IMPORTANT: the UI must look exactly like the design files in `docs/reference/`.** Do not redesign,
   restyle, "improve" or add visual elements. Any difference needs a decision in `docs/decisions.md`.
 - `docs/reference/` is self-contained (HTML + `assets/` + `fonts/`); open the pages in a browser to compare.
@@ -18,6 +19,7 @@ Full requirements: `docs/brief.md` (R1–R27, D1–D4). Every decision: `docs/de
 - **Layout and naming**: `docs/structure.md`.
 
 ### Business rules that are easy to get wrong
+
 - A quantity belongs to a **variant**, not a product: key `productId:variantId` (`"default"` when the
   product has no variants). The card stepper edits the **active** variant only (R11).
 - Switching the active variant never changes any quantity (R11/R12).
@@ -32,6 +34,7 @@ Full requirements: `docs/brief.md` (R1–R27, D1–D4). Every decision: `docs/de
 - Accordion is single-open; all steps may be closed; step 1 is open on load and the open step is not saved (D-06).
 
 ### Pitfalls
+
 - Money is integer **cents** everywhere in `domain/`. Convert to dollars only in `formatPrice()`.
   `0.1 + 0.2` bugs will show up in the totals otherwise.
 - Selected-card border is `box-shadow: inset 0 0 0 2px …`, not `border`. Figma strokes are inside
@@ -42,14 +45,18 @@ Full requirements: `docs/brief.md` (R1–R27, D1–D4). Every decision: `docs/de
   available; the Checkout button falls back to Gilroy Bold.
 
 ### Commands
+
 - `npm run dev` — Vite on :5173. From Phase 006 it also starts the Hono API on :3001 (Vite proxies `/api`).
 - `npm test` — Vitest (domain + UI). `npm run test:watch` while working.
-- `npm run lint` · `npm run typecheck` · `npm run build`.
-- Before every commit: `npm run lint && npm run typecheck && npm test`. CI runs the same plus `build`.
+- `npm run lint` · `npm run typecheck` · `npm run build` · `npm run format` (Prettier write) ·
+  `npm run format:check`.
+- Before every commit: `npm run lint && npm run typecheck && npm test`. CI runs the same plus
+  `format:check` and `build`.
 
 ## 2. Rules
 
 ### Code
+
 - `src/domain/` is pure TypeScript: no React, no DOM, no `fetch`, no `localStorage` outside `persistence.ts`.
 - Derived values are **never stored** in state. Compute them with selectors in `domain/selectors.ts`.
 - Components get logic from their own hook (`use-<component>.ts`); the `.tsx` file is markup only.
@@ -57,25 +64,33 @@ Full requirements: `docs/brief.md` (R1–R27, D1–D4). Every decision: `docs/de
   whole state.
 - Types for catalog data come from `z.infer` in `shared/catalog-schema.ts`. Do not redeclare them.
 - No new dependency without a decision in `docs/decisions.md`. Allowed now: react, react-dom, zod, clsx,
-  hono, @hono/node-server, vitest, @testing-library/react, @testing-library/user-event, jsdom.
+  hono, @hono/node-server, vitest, @testing-library/react, @testing-library/user-event,
+  @testing-library/jest-dom, jsdom. Dev tooling packages: see D-18.
 
 ### Styling
+
 - CSS Modules only, one file per component. Use tokens from `src/styles/tokens.css`; never hard-code a
   color or font size.
 - Conditional classes with `clsx`.
 - Breakpoints: `max-width: 1024px` (tablet), `max-width: 768px` (phone). Desktop is the default.
 
 ### Accessibility
+
 - Step headers are `<button>` with `aria-expanded` and `aria-controls`; panels have `role="region"`.
 - Steppers are real `<button>`s with `aria-label` ("Increase Wyze Cam v4 Black quantity").
   Disabled = the `disabled` attribute, not only a style.
 - Chips are buttons with `aria-pressed`. Images have descriptive `alt`; decorative icons use `alt=""`.
 
 ### Tests
+
 - Every domain function has unit tests next to it.
 - UI behavior tests are named after the requirement: `it("R12: switching variant keeps the other line", …)`.
 - Never change a test to make it pass unless the requirement changed. Say so in the PR if it did.
 
 ### Git
+
 - Conventional commits: `feat(builder): …`, `fix(review): …`, `test(domain): …`, `docs: …`.
 - One SpecKit phase per branch (`001-setup`, `002-data-state`, …), merged to `main` when its checklist passes.
+- Commit small: as soon as a small piece of work is done and the gates pass, commit it. Group only
+  changes that belong together (a test and the code it checks, one config with its install). Do not
+  pile up several finished pieces into one big commit.

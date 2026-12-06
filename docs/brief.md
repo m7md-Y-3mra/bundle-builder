@@ -13,11 +13,11 @@ Quality bar: production UI we are proud of.
 
 Figma file: `Frontend-Test-Figma`, page **Bundle Builder**.
 
-| Frame | Node | Size | Use |
-|---|---|---|---|
-| Two-column layout | `68-9663` | 1440 | **Desktop — must match exactly** |
-| Wide layout, review below | `70-14135` | 1440 | Reference for tablet |
-| Phone, steps collapsed | `74-19845` | 390 | Reference for mobile |
+| Frame                     | Node       | Size | Use                              |
+| ------------------------- | ---------- | ---- | -------------------------------- |
+| Two-column layout         | `68-9663`  | 1440 | **Desktop — must match exactly** |
+| Wide layout, review below | `70-14135` | 1440 | Reference for tablet             |
+| Phone, steps collapsed    | `74-19845` | 390  | Reference for mobile             |
 
 Static HTML/CSS versions of the three frames live in `docs/reference/` (`index.html`, `page-2.html`, `page-3.html`).
 They hold the exact sizes, colors, spacing and BEM class names to port into React.
@@ -34,6 +34,7 @@ They hold the exact sizes, colors, spacing and BEM class names to port into Reac
 ## 4. Requirements
 
 ### Builder
+
 - **R1.** Each step header shows: "STEP X OF 4", an icon, the step title, and a state indicator on the right.
 - **R2.** Open step: "N selected" + up-chevron. Collapsed step: down-chevron.
 - **R3.** "N selected" = number of **distinct products** chosen in that step (not units).
@@ -41,12 +42,14 @@ They hold the exact sizes, colors, spacing and BEM class names to port into Reac
 - **R5.** The open step ends with a "Next: …" button that opens the following step.
 
 ### Product card
+
 - **R6.** A card can have: discount badge (optional), image, title, short description, "Learn More" link,
   color/variant selector (optional), quantity stepper, compare-at price (struck through) + active price.
 - **R7.** Show only what the design shows for each product (some have no badge, some have no variants).
 - **R8.** A card with quantity > 0 shows its **selected state** (highlighted border).
 
 ### Variant selector (most important behavior)
+
 - **R9.** Products with variants show a row of color chips (small thumbnail + label).
 - **R10.** **Each variant has its own quantity.** Black and White of one product are counted separately.
 - **R11.** The card stepper is bound to the **active** variant. Selecting a chip makes it active; the stepper
@@ -58,6 +61,7 @@ They hold the exact sizes, colors, spacing and BEM class names to port into Reac
 - **R14.** Products without variants (e.g. the doorbell) have no selector; the single stepper controls the product.
 
 ### Review panel
+
 - **R15.** Lists selected items grouped under: Cameras, Sensors, Accessories, Plan.
 - **R16.** Each line: thumbnail, name, its own quantity stepper, pricing.
 - **R17.** Below the lines: shipping row, satisfaction-guarantee badge, financing line,
@@ -67,16 +71,19 @@ They hold the exact sizes, colors, spacing and BEM class names to port into Reac
 - **R20.** Checkout: a placeholder or a simple confirmation is enough.
 
 ### Persistence
+
 - **R21.** "Save my system for later" saves the configuration on the client (localStorage).
 - **R22.** After a reload or a later visit, the saved system is restored exactly.
 
 ### Data
+
 - **R23.** Data-driven: render from a JSON source we define. No per-product hard-coded markup.
 - **R24.** Seed state makes the first load look exactly like the design, including the pre-filled
   sensors, accessory and plan in the review panel.
 - **R25.** Bonus (optional): serve the JSON from a small backend/API. A local JSON file is fine.
 
 ### Fidelity & responsiveness
+
 - **R26.** Desktop matches Figma precisely: layout, spacing, typography, color, radii, and states
   (selected/unselected cards, active/inactive chips, disabled steppers).
 - **R27.** Smaller screens are responsive and stay usable and coherent down to a phone.
@@ -92,18 +99,18 @@ They hold the exact sizes, colors, spacing and BEM class names to port into Reac
 
 Prices in USD. Review-panel prices are line totals (quantity × unit price).
 
-| Step / group | Product | Variants | Badge | Compare-at | Price | Seed qty |
-|---|---|---|---|---|---|---|
-| 1 Cameras | Wyze Cam v4 | White, Grey, Black | Save 22% | 35.98 | 27.98 | White × 1 |
-| 1 Cameras | Wyze Cam Pan v3 | White, Black | Save 12% | 39.98 | 34.98 | White × 2 |
-| 1 Cameras | Wyze Cam Floodlight v2 | White, Black | Save 22% | 89.98 | 69.98 | 0 |
-| 1 Cameras | Wyze Duo Cam Doorbell | — | — | — | 69.98 | 0 |
-| 1 Cameras | Wyze Battery Cam Pro | White, Black | — | — | 89.98 | 0 |
-| 2 Plan | Cam Unlimited | — | — | 12.99/mo | 9.99/mo | 1 |
-| 3 Sensors | Wyze Sense Motion Sensor | — | — | — | 59.98 for 2 | 2 |
-| 3 Sensors | Wyze Sense Hub (Required) | — | — | 29.92 | FREE | 1 (locked) |
-| 4 Accessories | Wyze MicroSD Card (256GB) | — | — | — | 41.96 for 2 | 2 |
-| Shipping | Fast Shipping | — | — | 5.99 | FREE | — |
+| Step / group  | Product                   | Variants           | Badge    | Compare-at | Price       | Seed qty   |
+| ------------- | ------------------------- | ------------------ | -------- | ---------- | ----------- | ---------- |
+| 1 Cameras     | Wyze Cam v4               | White, Grey, Black | Save 22% | 35.98      | 27.98       | White × 1  |
+| 1 Cameras     | Wyze Cam Pan v3           | White, Black       | Save 12% | 39.98      | 34.98       | White × 2  |
+| 1 Cameras     | Wyze Cam Floodlight v2    | White, Black       | Save 22% | 89.98      | 69.98       | 0          |
+| 1 Cameras     | Wyze Duo Cam Doorbell     | —                  | —        | —          | 69.98       | 0          |
+| 1 Cameras     | Wyze Battery Cam Pro      | White, Black       | —        | —          | 89.98       | 0          |
+| 2 Plan        | Cam Unlimited             | —                  | —        | 12.99/mo   | 9.99/mo     | 1          |
+| 3 Sensors     | Wyze Sense Motion Sensor  | —                  | —        | —          | 59.98 for 2 | 2          |
+| 3 Sensors     | Wyze Sense Hub (Required) | —                  | —        | 29.92      | FREE        | 1 (locked) |
+| 4 Accessories | Wyze MicroSD Card (256GB) | —                  | —        | —          | 41.96 for 2 | 2          |
+| Shipping      | Fast Shipping             | —                  | —        | 5.99       | FREE        | —          |
 
 Summary in the design: financing "as low as $19.19/mo", total **$187.89**, pre-discount **$238.81**,
 savings **$50.92**.

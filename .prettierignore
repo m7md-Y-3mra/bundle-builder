@@ -1,0 +1,6 @@
+docs/reference/
+.specify/
+specs/
+package-lock.json
+dist/
+coverage/
