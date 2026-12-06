@@ -109,17 +109,17 @@ renders in Gilroy and is purple (`--color-purple`) — quickstart §1.
 
 ### Tests for User Story 1 (write first, see them fail)
 
-- [ ] T027 [P] [US1] Write failing test `src/styles/fonts.test.ts` (`// @vitest-environment node`): parse `src/styles/fonts.css`; assert exactly five `font-family: "Gilroy"` faces with (weight, style) = (400, normal), (400, italic), (500, normal), (600, normal), (700, normal); each lists a `/fonts/….woff` source before a `/fonts/….ttf` source and `font-display: swap`; every `url("/…")` resolves to an existing file under `public/`; no `.eot` is referenced; a `"TT Norms Pro"` face exists that uses only `local(…)` sources
+- [X] T027 [P] [US1] Write failing test `src/styles/fonts.test.ts` (`// @vitest-environment node`): parse `src/styles/fonts.css`; assert exactly five `font-family: "Gilroy"` faces with (weight, style) = (400, normal), (400, italic), (500, normal), (600, normal), (700, normal); each lists a `/fonts/….woff` source before a `/fonts/….ttf` source and `font-display: swap`; every `url("/…")` resolves to an existing file under `public/`; no `.eot` is referenced; a `"TT Norms Pro"` face exists that uses only `local(…)` sources
 - [X] T028 [P] [US1] Write failing test `src/app/app.test.tsx`: `render(<App />)` from `./index`; assert `screen.getByRole("main")` is in the document and `screen.getByRole("heading", { level: 1, name: "Bundle Builder" })` is in the document
 
 ### Implementation for User Story 1
 
-- [ ] T029 [P] [US1] Copy the 10 font files `docs/reference/fonts/Gilroy-{Regular,RegularItalic,Medium,SemiBold,Bold}.{woff,ttf}` to `public/fonts/` (do not copy `.eot`)
-- [ ] T030 [P] [US1] Create `src/styles/fonts.css`: the six `@font-face` rules of `docs/reference/index.html` lines 9–15, unchanged except `url("fonts/…")` → `url("/fonts/…")` (TT Norms Pro `local()` rule kept as-is) — makes T027 pass
+- [X] T029 [P] [US1] Copy the 10 font files `docs/reference/fonts/Gilroy-{Regular,RegularItalic,Medium,SemiBold,Bold}.{woff,ttf}` to `public/fonts/` (do not copy `.eot`)
+- [X] T030 [P] [US1] Create `src/styles/fonts.css`: the six `@font-face` rules of `docs/reference/index.html` lines 9–15, unchanged except `url("fonts/…")` → `url("/fonts/…")` (TT Norms Pro `local()` rule kept as-is) — makes T027 pass
 - [X] T031 [P] [US1] Create `src/app/app.module.css` with `.title { color: var(--color-purple); }` (token only, no hard-coded values)
 - [X] T032 [US1] Create `src/app/app.tsx`: `export function App()` returning `<main><h1 className={styles.title}>Bundle Builder</h1></main>` (`styles` from `./app.module.css`; markup only)
 - [X] T033 [US1] Create `src/app/index.ts`: `export { App } from "./app";` — makes T028 pass
-- [ ] T034 [US1] Create `src/main.tsx`: import `./styles/fonts.css`, `./styles/tokens.css`, `./styles/global.css` in that order; get `#root` (throw an `Error` if missing, no non-null assertion); `createRoot(root).render(<StrictMode><App /></StrictMode>)` with `App` imported from `./app`
+- [X] T034 [US1] Create `src/main.tsx`: import `./styles/fonts.css`, `./styles/tokens.css`, `./styles/global.css` in that order; get `#root` (throw an `Error` if missing, no non-null assertion); `createRoot(root).render(<StrictMode><App /></StrictMode>)` with `App` imported from `./app`
 - [ ] T035 [US1] Run `npm run lint && npm run format:check && npm run typecheck && npm test && npm run build`; fix until all exit 0 with zero lint warnings (fix the code, not the rules)
 - [ ] T036 [US1] Manual browser check (quickstart §1): `npm run dev` → Rendered Fonts = Gilroy (or `document.fonts.check("16px Gilroy")` → `true`), heading color `rgb(78, 47, 210)`, fonts load from same-origin `/fonts/…`; report the result to the user
 - [ ] T037 [US1] Commit in three commits (gates already green on the working tree): `chore: scaffold Vite, React, TypeScript, ESLint and Vitest` (package files, lockfile, tsconfigs, `vite.config.ts`, `eslint.config.js`, `index.html`, `src/setup-tests.ts`); `feat(styles): port design tokens, fonts and base styles` (`src/styles/*`, `public/fonts/`); `feat(app): placeholder page using Gilroy and a token color` (`src/app/*`, `src/main.tsx`)
