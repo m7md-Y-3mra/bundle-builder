@@ -45,6 +45,8 @@ message shows (Constitution I, research R-05); the only new UI is D-29 (Checkout
   `vi.useFakeTimers()` at the start of the test, `const user = userEvent.setup({ advanceTimers:
   vi.advanceTimersByTime })`, every advance as `act(() => { vi.advanceTimersByTime(ms); })`,
   `vi.useRealTimers()` in `afterEach`. No `findBy*` / `waitFor` while fake timers are on.
+  In `summary.test.tsx` use the existing `fakeTimerUser()` helper (it also stubs a global `jest` for RTL,
+  research R-08 correction).
 - **App tests** (`src/app/app.test.tsx`) use real timers, `vi.mocked(fetchCatalog).mockResolvedValue(…)`
   and `await screen.findByRole("main")` after each `render(<App />)`.
 - **Query scoping**: card and review stepper buttons share names. Stepper and chip queries go through

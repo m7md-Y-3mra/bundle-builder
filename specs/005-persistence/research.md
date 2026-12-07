@@ -132,6 +132,12 @@ code on `005-persistence` (branched from `main` after Phase 003): `src/domain/pe
   `summary.test.tsx` already does), with `vi.useFakeTimers()`,
   `userEvent.setup({ advanceTimers: vi.advanceTimersByTime })`, every `vi.advanceTimersByTime` inside
   `act`, and `vi.useRealTimers()` in `afterEach`. No `findBy*` / `waitFor` in those tests.
+- **Correction (found in T005)**: with `globals: false`, RTL's `asyncWrapper` (around every user-event call)
+  waits on a `setTimeout(0)` that it advances only when a global `jest` exists, so under fake timers every
+  user-event call hangs, even in synchronous renders. `summary.test.tsx` has `fakeTimerUser()`:
+  `vi.useFakeTimers()`, `vi.stubGlobal("jest", { advanceTimersByTime: vi.advanceTimersByTime })`, then
+  `userEvent.setup({ advanceTimers: vi.advanceTimersByTime })`; `afterEach` calls `vi.unstubAllGlobals()`.
+  Later timer tests reuse it.
 - **Re-mount tests** (App with mocked `fetchCatalog`) use real timers and `findByRole`.
 - **FR-008a**: unmount while a message shows, then `expect(vi.getTimerCount()).toBe(0)`.
 - **Rationale**: with `globals: false`, Testing Library does not detect Vitest's fake timers, so its async
