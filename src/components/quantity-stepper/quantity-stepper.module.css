@@ -1,17 +1,22 @@
-/* Ported from docs/reference/index.html .qty, .qty__btn, .qty__btn--plus, .qty__btn--muted,
-   .qty__icon--active, .qty__icon--muted, .qty__value (lines 415–457). */
+/* Shared by both looks (.qty and .review-qty have these in common). */
 .root {
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  justify-content: center;
-  gap: var(--space-10);
-  width: 80px;
   padding: var(--space-4) 0;
   border-radius: var(--radius-4);
 }
 
-.btn {
+/* Card look. Every rule is scoped under .card so it cannot leak into the review look.
+   Ported from docs/reference/index.html .qty, .qty__btn, .qty__btn--plus, .qty__btn--muted,
+   .qty__icon--active, .qty__icon--muted, .qty__value (lines 415–457). */
+.card {
+  justify-content: center;
+  gap: var(--space-10);
+  width: 80px;
+}
+
+.card .btn {
   position: relative;
   display: flex;
   flex-shrink: 0;
@@ -25,46 +30,81 @@
   border-radius: var(--radius-4);
 }
 
-.plus {
+.card .plus {
   border: 0;
 }
 
-.muted {
+.card .muted {
   background: var(--color-white);
   border-color: var(--color-gray-300);
 }
 
 /* D-25: a disabled "+" matches the muted "−"; .plus removed the border, so restore it in full. */
-.plus.muted {
+.card .plus.muted {
   background: var(--color-white);
   border: 2px solid var(--color-gray-300);
 }
 
-.btn:disabled {
+.card .btn:disabled {
   cursor: not-allowed;
 }
 
-.btn .iconActive {
+.card .btn .iconActive {
   display: block;
 }
 
-.btn .iconMuted {
+.card .btn .iconMuted {
   display: none;
 }
 
-.muted .iconActive {
+.card .muted .iconActive {
   display: none;
 }
 
-.muted .iconMuted {
+.card .muted .iconMuted {
   display: block;
 }
 
-.value {
+.card .value {
   flex-shrink: 0;
   color: var(--color-obsidian);
   font-size: var(--fs-16);
   font-weight: 500;
   line-height: 20px;
   white-space: nowrap;
+}
+
+/* Review look. Ported from docs/reference/index.html .review-qty, .review-qty__btn,
+   .review-qty__btn:disabled, .review-qty__value (lines 652–683). */
+.review {
+  justify-content: space-between;
+  width: 72px;
+}
+
+.review .btn {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  background: var(--color-white);
+  border: 0;
+  border-radius: var(--radius-4);
+}
+
+.review .btn:disabled {
+  background: var(--color-disabled-bg);
+  border: 1px solid var(--color-gray-400);
+  cursor: not-allowed;
+}
+
+/* Research R-04: min-width instead of the reference width: 8px, so a 2-digit "10" widens the box. */
+.review .value {
+  min-width: 8px;
+  color: var(--color-obsidian);
+  font-size: var(--fs-14);
+  font-weight: 600;
+  line-height: 16px;
 }
