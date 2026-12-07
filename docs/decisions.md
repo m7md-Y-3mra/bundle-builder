@@ -395,3 +395,51 @@ Each decision links to the open question in `docs/brief.md` (§7).
   `"row"` as the only value, so Phase 005 adds `"stacked"` without changing the component's API.
 - **Why:** Keeps Phase 002 on its "Done when" (desktop fidelity). The tablet look can only be checked
   with the tablet breakpoint, which Phase 005 builds.
+
+---
+
+# Review presentation
+
+## D-27 · Plan and shipping rows have no stepper
+
+- **Problem:** R16 says each review line has its own quantity stepper, but the desktop frame's Plan row
+  ("Cam **Unlimited**" + monthly price) and Fast Shipping row have none.
+- **Decision:** R16 applies to **product lines**. The plan and shipping rows are not product lines in the
+  design: they show an icon instead of a thumbnail and no stepper. The Plan row reproduces the design (plan
+  icon, title with its `titleAccent` part in the accent color, monthly price); the plan is changed only from
+  its card in step 2. When the plan is at 0, the Plan group is hidden like any empty group. The shipping row
+  comes from `settings.shipping` and is always shown.
+- **Why:** Matches the frame (Constitution I). A review stepper on the plan would have a "+" that is never
+  usable: the line is shown only at quantity 1 and the plan's cap is 1 (D-21).
+- **Rejected:** a 0–1 stepper on the Plan row (an element the design does not have, with a dead "+");
+  a "Remove" button (invented UI).
+
+## D-28 · Review thumbnail presets and accepted review differences
+
+- **Problem:** The frame crops each review thumbnail differently (Cam v4 stretched to fill, Pan v3 `cover`,
+  Motion Sensor inset 12%, Hub a 40px-tall box with an 8.33% inset, MicroSD fill), and gives the Cameras
+  group 12px gaps with top-aligned lines while Sensors and Accessories use 8px gaps and centered lines.
+  Constitution II forbids product checks in components.
+- **Decision:**
+  - Each product has a required `thumbLayout`: `"fill"` | `"cover"` | `"inset-12"` | `"inset-8"`.
+    Cam v4 and MicroSD = `fill`, Pan v3 = `cover`, Motion Sensor = `inset-12`, Hub = `inset-8`. The
+    `inset-8` preset includes the Hub's 41×40 box (the only product using it). Products with no review line
+    in the design (Floodlight v2, Doorbell, Battery Cam Pro) = `fill`; the plan = `fill` (unused: its row has
+    an icon, D-27). The review line's CSS module defines one modifier per preset with the reference values.
+  - Group spacing is **one general rule** for all groups: 8px between lines, lines centered vertically (as in
+    3 of the 4 groups in the reference).
+- **Accepted differences at 1440px:**
+
+  | Item                   | Reference          | General rule       | Difference                                                                                                              |
+  | ---------------------- | ------------------ | ------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+  | Cameras line gap       | 12px               | 8px for all groups | 4px tighter between the two seed camera lines; the panel below Cameras moves up 4px                                     |
+  | Cameras line alignment | top (`flex-start`) | centered for all   | each camera line's 32px price sits 4.5px lower, centered on the 41px row (thumbnail, name and stepper already centered) |
+
+- **Why:** The crop depends on the product photo, which is real product data — same reasoning as D-23. A
+  named preset keeps pixels in CSS and the choice in data. Required, so a new product cannot silently get the
+  wrong crop. The group spacing difference carries no product meaning (designer inconsistency), so one rule
+  wins, as in D-24. All current photos are square, so `fill` and `cover` look the same today; `cover` is kept
+  for Pan v3 to follow the reference.
+- **Effect:** Schema change to Phase 001 code: products gain a required `thumbLayout`.
+- **Rejected:** spacing per group in data (styling with no product meaning in the JSON); one crop for all
+  (Motion Sensor and Hub would fill the box edge to edge, visibly larger than the design).
