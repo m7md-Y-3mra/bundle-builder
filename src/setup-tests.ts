@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { vi } from "vitest";
+import { beforeEach, vi } from "vitest";
 
 // jsdom has no layout or media queries. Stub only what is missing, and only
 // in DOM environments (some test files run with `@vitest-environment node`).
@@ -24,4 +24,12 @@ if (typeof window !== "undefined") {
       dispatchEvent: vi.fn(),
     }));
   }
+}
+
+// The bundle provider reads the saved system from localStorage, so saved data
+// must not leak from one test into the next.
+if (typeof window !== "undefined") {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
 }

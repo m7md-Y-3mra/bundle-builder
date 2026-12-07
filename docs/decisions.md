@@ -443,3 +443,29 @@ Each decision links to the open question in `docs/brief.md` (§7).
 - **Effect:** Schema change to Phase 001 code: products gain a required `thumbLayout`.
 - **Rejected:** spacing per group in data (styling with no product meaning in the JSON); one crop for all
   (Motion Sensor and Hub would fill the box edge to edge, visibly larger than the design).
+
+## D-29 · Checkout confirmation (R20)
+
+- **Problem:** R20 asks for "a placeholder or a simple confirmation" for Checkout; the design has no
+  confirmation state.
+- **Decision:** Clicking Checkout shows the inline message **"Checkout isn’t available in this demo."** under
+  the Checkout button for **4 seconds**, as a polite status message (`role="status"`). Focus stays on
+  Checkout. A second click while it shows restarts the 4 seconds (one message at a time). The timer is
+  cleared on unmount. Checkout never navigates, never changes the bundle and never saves (D-09).
+- **Look:** Uses the savings callout's text style (size, weight, line-height, centered) in the label color,
+  existing tokens only. It sits in the Checkout column, below the button.
+- **Why:** The smallest element that confirms the click and is honest that this is a prototype. No focus
+  move, no new component type.
+- **Rejected:** a modal dialog (new styling, focus management, more markup for a placeholder); a message that
+  never hides (stays stale); swapping the Checkout label (the primary button would read as broken).
+
+## D-30 · Save failure feedback (extends D-09)
+
+- **Problem:** Saving can fail (storage blocked or full). D-09 defines only the success feedback.
+- **Decision:** `saveBundle()` catches every storage error and returns `true`/`false`; it never throws. On
+  `false` the Save link reads **"Couldn’t save"** for 2 seconds instead of "Saved ✓", announced politely,
+  then returns to its label. Same look and rules as "Saved ✓" (stays enabled, focus stays, a click while it
+  shows retries and restarts the 2 seconds). Previously saved data is untouched. Load errors keep the D-09
+  fallback to the seed, with no message.
+- **Why:** A shopper must not believe a failed save worked. Reusing the text swap adds no new element.
+- **Rejected:** no feedback (silent data loss); a separate error banner (new UI for a rare case).
