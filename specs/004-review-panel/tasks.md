@@ -137,11 +137,11 @@ actions never move the card's active chip.
 
 ### Tests for User Story 3 ⚠️
 
-- [ ] T021 [US3] Add tests to `src/components/review-panel/review-panel.test.tsx` (using `renderPage()`): "R12: two variants of one product show two lines with (Color)" (Cam v4 card: press "Black", "+" → lines "Wyze Cam v4 (White)" then "Wyze Cam v4 (Black)", each 1; pressing "White" on the card keeps both); "R12: one line left goes back to the plain name" (review "Decrease Wyze Cam v4 White quantity" → one line "Wyze Cam v4", card still selected, "Black" chip pressed); "R11: review + on the inactive variant's line keeps the card's active chip" (with White active, review "Increase Wyze Cam v4 Black quantity" → Black line 2, card stepper still shows White's 1, "White" still `aria-pressed="true"`, FR-013); each line's thumbnail uses the product image alt (no variant images, D-08)
+- [X] T021 [US3] Add tests to `src/components/review-panel/review-panel.test.tsx` (using `renderPage()`): "R12: two variants of one product show two lines with (Color)" (Cam v4 card: press "Black", "+" → lines "Wyze Cam v4 (White)" then "Wyze Cam v4 (Black)", each 1; pressing "White" on the card keeps both); "R12: one line left goes back to the plain name" (review "Decrease Wyze Cam v4 White quantity" → one line "Wyze Cam v4", card still selected, "Black" chip pressed); "R11: review + on the inactive variant's line keeps the card's active chip" (with White active, review "Increase Wyze Cam v4 Black quantity" → Black line 2, card stepper still shows White's 1, "White" still `aria-pressed="true"`, FR-013); each line's thumbnail uses the product image alt (no variant images, D-08)
 
 ### Implementation for User Story 3
 
-- [ ] T022 [US3] Run T021; they are expected to pass on the US1–US2 code (selectors and reducer already implement D-08 / R11, research R-05). If one fails, fix the component, not the test. **Commit**: `test(review): two variants show two named lines (R12)`
+- [X] T022 [US3] Run T021; they are expected to pass on the US1–US2 code (selectors and reducer already implement D-08 / R11, research R-05). If one fails, fix the component, not the test. **Commit**: `test(review): two variants show two named lines (R12)`
 
 **Checkpoint**: phases.md "Done when" #2 and #3 tests exist and pass.
 

@@ -372,3 +372,108 @@ describe("ReviewPanel sync with the builder", () => {
     ).toBeEnabled();
   });
 });
+
+describe("ReviewPanel with two variants of one product", () => {
+  const camV4ImageAlt = "Wyze Cam v4 indoor/outdoor security camera in white";
+
+  /** Cam v4 card: press "Black", then "+" → White 1 and Black 1. */
+  async function addBlackCamV4(user: ReturnType<typeof userEvent.setup>) {
+    const card = getCard(0, "Wyze Cam v4");
+    await user.click(within(card).getByRole("button", { name: "Black" }));
+    await user.click(
+      within(card).getByRole("button", {
+        name: "Increase Wyze Cam v4 Black quantity",
+      }),
+    );
+    return card;
+  }
+
+  it("R12: two variants of one product show two lines with (Color)", async () => {
+    const user = userEvent.setup();
+    const aside = renderPage();
+
+    const card = await addBlackCamV4(user);
+
+    expectRows(getGroup(aside, "Cameras"), [
+      {
+        name: "Wyze Cam v4 (White)",
+        quantity: 1,
+        struck: "$35.98",
+        price: "$27.98",
+      },
+      {
+        name: "Wyze Cam v4 (Black)",
+        quantity: 1,
+        struck: "$35.98",
+        price: "$27.98",
+      },
+      {
+        name: "Wyze Cam Pan v3",
+        quantity: 2,
+        struck: "$79.96",
+        price: "$69.96",
+      },
+    ]);
+    // D-08: variants have no images, so both thumbnails use the product image.
+    for (const name of ["Wyze Cam v4 (White)", "Wyze Cam v4 (Black)"]) {
+      expect(getLine(aside, name).querySelector("img")).toHaveAttribute(
+        "alt",
+        camV4ImageAlt,
+      );
+    }
+
+    await user.click(within(card).getByRole("button", { name: "White" }));
+
+    expect(lineQuantity(getLine(aside, "Wyze Cam v4 (White)"))).toBe("1");
+    expect(lineQuantity(getLine(aside, "Wyze Cam v4 (Black)"))).toBe("1");
+  });
+
+  it("R12: one line left goes back to the plain name", async () => {
+    const user = userEvent.setup();
+    const aside = renderPage();
+
+    const card = await addBlackCamV4(user);
+    await user.click(
+      within(aside).getByRole("button", {
+        name: "Decrease Wyze Cam v4 White quantity",
+      }),
+    );
+
+    expect(findLine(aside, "Wyze Cam v4 (White)")).toBeUndefined();
+    expect(findLine(aside, "Wyze Cam v4 (Black)")).toBeUndefined();
+    const line = getLine(aside, "Wyze Cam v4");
+    expect(lineQuantity(line)).toBe("1");
+    expect(line.querySelector("img")).toHaveAttribute("alt", camV4ImageAlt);
+    expect(card).toHaveClass(cardStyles.selected);
+    expect(within(card).getByRole("button", { name: "Black" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+  });
+
+  it("R11: review + on the inactive variant's line keeps the card's active chip", async () => {
+    const user = userEvent.setup();
+    const aside = renderPage();
+
+    const card = await addBlackCamV4(user);
+    await user.click(within(card).getByRole("button", { name: "White" }));
+
+    await user.click(
+      within(aside).getByRole("button", {
+        name: "Increase Wyze Cam v4 Black quantity",
+      }),
+    );
+
+    expect(lineQuantity(getLine(aside, "Wyze Cam v4 (Black)"))).toBe("2");
+    expect(lineQuantity(getLine(aside, "Wyze Cam v4 (White)"))).toBe("1");
+    expect(cardQuantity(card)).toBe("1");
+    expect(within(card).getByRole("button", { name: "White" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(within(card).getByRole("button", { name: "Black" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+  });
+});
