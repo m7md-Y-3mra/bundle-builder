@@ -1,0 +1,33 @@
+/* Reference: docs/reference/index.html .plan (lines 687–692) */
+.root {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
+}
+
+/* Reference: .plan__name (lines 693–704) */
+.name {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-black);
+  font-size: var(--fs-16);
+  font-weight: 700;
+  line-height: 1;
+  /* Not in tokens.css: copied from the reference .plan__name rule (research R-11). */
+  letter-spacing: -0.032px;
+  white-space: nowrap;
+}
+
+/* Reference: .plan__name img (line 705) */
+.icon {
+  width: 20px;
+  height: 23.704px;
+}
+
+/* Reference: .plan__accent (line 706) */
+.accent {
+  color: var(--color-purple);
+}

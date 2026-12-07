@@ -52,6 +52,7 @@
         "alt": "Wyze Cam v4 indoor/outdoor security camera in white"
       },
       "imageLayout": "portrait",
+      "thumbLayout": "fill",
       "price": 2798,
       "compareAtPrice": 3598,
       "badge": "Save 22%",
@@ -98,6 +99,7 @@
         "alt": "Wyze Cam Pan v3 pan and tilt security camera in white"
       },
       "imageLayout": "portrait",
+      "thumbLayout": "cover",
       "price": 3498,
       "compareAtPrice": 3998,
       "badge": "Save 12%",
@@ -127,6 +129,7 @@
         "alt": "Wyze Cam Floodlight v2 camera with two floodlights in white"
       },
       "imageLayout": "portrait-tall",
+      "thumbLayout": "fill",
       "price": 6998,
       "compareAtPrice": 8998,
       "badge": "Save 22%",
@@ -160,6 +163,7 @@
         "alt": "Wyze Duo Cam Doorbell with chime in black"
       },
       "imageLayout": "square",
+      "thumbLayout": "fill",
       "price": 6998,
       "billing": "once"
     },
@@ -175,6 +179,7 @@
         "alt": "Wyze Battery Cam Pro wire-free security camera in white"
       },
       "imageLayout": "square",
+      "thumbLayout": "fill",
       "price": 8998,
       "billing": "once",
       "variants": [
@@ -198,6 +203,7 @@
       "titleAccent": "Unlimited",
       "image": { "src": "/assets/icon-cam-unlimited.svg", "alt": "" },
       "imageLayout": "square",
+      "thumbLayout": "fill",
       "price": 999,
       "compareAtPrice": 1299,
       "billing": "monthly",
@@ -213,6 +219,7 @@
         "alt": "Wyze Sense Motion Sensor"
       },
       "imageLayout": "square",
+      "thumbLayout": "inset-12",
       "price": 2999,
       "billing": "once"
     },
@@ -223,6 +230,7 @@
       "title": "Wyze Sense Hub (Required)",
       "image": { "src": "/assets/wyze-sense-hub.png", "alt": "Wyze Sense Hub" },
       "imageLayout": "square",
+      "thumbLayout": "inset-8",
       "price": 0,
       "compareAtPrice": 2992,
       "billing": "once",
@@ -238,6 +246,7 @@
         "alt": "Black 256GB Wyze microSD card, Class 10 and UHS-3 (U3)"
       },
       "imageLayout": "square",
+      "thumbLayout": "fill",
       "price": 2098,
       "billing": "once"
     }

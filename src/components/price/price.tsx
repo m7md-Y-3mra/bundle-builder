@@ -7,12 +7,7 @@ export function Price(props: PriceProps) {
   const { oldText, newText } = usePrice(props);
 
   return (
-    <p
-      className={clsx(
-        styles.root,
-        props.layout === "stacked" && styles.stacked,
-      )}
-    >
+    <p className={clsx(styles.root, styles[props.variant])}>
       {oldText !== undefined && <s className={styles.old}>{oldText}</s>}
       <span className={styles.new}>{newText}</span>
     </p>

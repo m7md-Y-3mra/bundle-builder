@@ -14,13 +14,13 @@ describe("Price", () => {
         price={2798}
         compareAtPrice={3598}
         billing="once"
-        layout="stacked"
+        variant="card"
       />,
     );
 
     const root = container.firstElementChild;
     expect(root?.tagName).toBe("P");
-    expect(root).toHaveClass(styles.root, styles.stacked);
+    expect(root).toHaveClass(styles.root, styles.card);
 
     const old = root?.firstElementChild;
     expect(old?.tagName).toBe("S");
@@ -35,7 +35,7 @@ describe("Price", () => {
 
   it("no <s> without compareAtPrice", () => {
     const { container } = render(
-      <Price price={6998} billing="once" layout="stacked" />,
+      <Price price={6998} billing="once" variant="card" />,
     );
 
     expect(container.querySelector("s")).not.toBeInTheDocument();
@@ -48,7 +48,7 @@ describe("Price", () => {
         price={999}
         compareAtPrice={1299}
         billing="monthly"
-        layout="stacked"
+        variant="card"
       />,
     );
 
@@ -57,8 +57,68 @@ describe("Price", () => {
   });
 
   it('price 0 shows "FREE"', () => {
-    render(<Price price={0} billing="once" layout="stacked" />);
+    render(<Price price={0} billing="once" variant="card" />);
 
     expect(screen.getByText("FREE")).toHaveClass(styles.new);
+  });
+
+  it("review variant: compare-at struck above the price with review classes", () => {
+    const { container } = render(
+      <Price
+        price={6996}
+        compareAtPrice={7996}
+        billing="once"
+        variant="review"
+      />,
+    );
+
+    const root = container.firstElementChild;
+    expect(root?.tagName).toBe("P");
+    expect(root).toHaveClass(styles.root, styles.review);
+    expect(root).not.toHaveClass(styles.card);
+
+    const old = root?.firstElementChild;
+    expect(old?.tagName).toBe("S");
+    expect(old).toHaveTextContent("$79.96");
+    expect(old).toHaveClass(styles.old);
+
+    const current = old?.nextElementSibling;
+    expect(current?.tagName).toBe("SPAN");
+    expect(current).toHaveTextContent("$69.96");
+    expect(current).toHaveClass(styles.new);
+  });
+
+  it("review variant: no <s> without compare-at", () => {
+    const { container } = render(
+      <Price price={6998} billing="once" variant="review" />,
+    );
+
+    expect(container.firstElementChild).toHaveClass(styles.review);
+    expect(container.querySelector("s")).not.toBeInTheDocument();
+    expect(screen.getByText("$69.98")).toHaveClass(styles.new);
+  });
+
+  it("review variant: 0 reads FREE", () => {
+    const { container } = render(
+      <Price price={0} billing="once" variant="review" />,
+    );
+
+    expect(container.firstElementChild).toHaveClass(styles.review);
+    expect(screen.getByText("FREE")).toHaveClass(styles.new);
+  });
+
+  it("review variant: monthly ends in /mo", () => {
+    const { container } = render(
+      <Price
+        price={999}
+        compareAtPrice={1299}
+        billing="monthly"
+        variant="review"
+      />,
+    );
+
+    expect(container.firstElementChild).toHaveClass(styles.review);
+    expect(container.querySelector("s")).toHaveTextContent("$12.99/mo");
+    expect(screen.getByText("$9.99/mo")).toHaveClass(styles.new);
   });
 });

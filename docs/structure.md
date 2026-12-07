@@ -76,10 +76,12 @@ src/components/
 ├── review-panel/              # "Your security system"
 │   └── components/
 │       ├── review-group/      # Cameras / Sensors / Accessories / Plan
-│       ├── review-line/       # thumbnail, name (+ variant, D-08), stepper, price
-│       └── summary/           # shipping, badge, financing, totals, savings, Checkout, Save
+│       ├── review-line/       # thumbnail (thumbLayout, D-28), name (+ variant, D-08), stepper, price
+│       ├── plan-row/          # plan icon, accented title, monthly price; no stepper (D-27)
+│       ├── shipping-row/      # Fast Shipping from settings; no stepper (D-27)
+│       └── summary/           # badge, financing, totals, savings, Checkout, Save
 ├── quantity-stepper/          # shared by cards and review lines; `variant: "card" | "review"`
-└── price/                     # compare-at (struck) + active price; `layout: "stacked" | "inline"`
+└── price/                     # compare-at (struck) + active price; `variant: "card" | "review"`
 ```
 
 ## Styles

@@ -67,7 +67,7 @@ export function ProductCard(props: ProductCardProps) {
             price={product.price}
             compareAtPrice={product.compareAtPrice}
             billing={product.billing}
-            layout="stacked"
+            variant="card"
           />
         </div>
       </div>

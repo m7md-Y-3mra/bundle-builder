@@ -6,8 +6,8 @@ export type PriceProps = {
   /** Compare-at price in cents; struck through when present. */
   compareAtPrice?: number | undefined;
   billing: Product["billing"];
-  /** "inline" is added in Phase 003. */
-  layout: "stacked";
+  /** Both variants are stacked; they differ in type and color (research R-03). */
+  variant: "card" | "review";
 };
 
 export type PriceView = {
