@@ -1,0 +1,60 @@
+/* Reference: docs/reference/index.html .review-group (lines 551–558) — the shipping section is a
+   group box without a title or list. */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  width: 100%;
+  padding-top: var(--space-15);
+  border-top: 1px solid var(--color-gray-400);
+}
+
+/* Reference: .review-item (lines 576–581) */
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  width: 100%;
+}
+
+/* Reference: .review-item__main (lines 583–589) */
+.main {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+}
+
+/* Reference: .review-item__thumb (lines 590–598) */
+.thumb {
+  position: relative;
+  flex-shrink: 0;
+  width: 41px;
+  height: 41px;
+  overflow: hidden;
+  background: var(--color-white);
+  border-radius: var(--radius-5);
+}
+
+/* Reference: .review-item__thumb img (lines 600–604) with .review-item__thumb--icon img
+   (lines 620–626) on top. */
+.thumb img {
+  position: absolute;
+  top: 5.9px;
+  left: 6px;
+  width: 29px;
+  height: 29px;
+  border-radius: var(--radius-5);
+}
+
+/* Reference: .review-item__name (lines 627–635) */
+.name {
+  flex: 1 1 0;
+  min-width: 0;
+  color: var(--color-obsidian);
+  font-size: var(--fs-14);
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: var(--ls-item);
+}

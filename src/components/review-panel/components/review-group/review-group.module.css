@@ -1,0 +1,31 @@
+/* Reference: docs/reference/index.html .review-group (lines 551–558) */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  width: 100%;
+  padding-top: var(--space-15);
+  border-top: 1px solid var(--color-gray-400);
+}
+
+/* Reference: .review-group__title (lines 559–567) */
+.title {
+  color: var(--color-gray-500);
+  font-size: var(--fs-12);
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: var(--ls-group);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Reference: .review-group__list (lines 568–573). One spacing rule for every group: no
+   .review-group__list--loose (D-28). */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  width: 100%;
+  padding: 0;
+  list-style: none;
+}
