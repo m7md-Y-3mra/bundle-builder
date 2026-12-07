@@ -167,11 +167,11 @@ actions never move the card's active chip.
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T025 Desktop fidelity pass (SC-001, quickstart §6): `npm run dev`, 1440px, compare the review column with `docs/reference/index.html` side by side; fix any value that differs from the reference CSS (lines 496–832). Allowed differences only: D-01/D-02 numbers and D-28 (Cameras 8px / centered). Check the Hub's 41×40 box, the plan row's black bold title and purple accent, the summary pill and totals baseline, and the review stepper at 10 (raise a line to the cap by hand). **Commit** any fixes: `fix(review): fidelity pass`
-- [ ] T026 [P] Run the data-driven grep of quickstart §7; only the badge alt may match. Fix any product name, id or price found in `src/components` (non-test)
+- [X] T025 Desktop fidelity pass (SC-001, quickstart §6): `npm run dev`, 1440px, compare the review column with `docs/reference/index.html` side by side; fix any value that differs from the reference CSS (lines 496–832). Allowed differences only: D-01/D-02 numbers and D-28 (Cameras 8px / centered). Check the Hub's 41×40 box, the plan row's black bold title and purple accent, the summary pill and totals baseline, and the review stepper at 10 (raise a line to the cap by hand). **Commit** any fixes: `fix(review): fidelity pass`
+- [X] T026 [P] Run the data-driven grep of quickstart §7; only the badge alt may match. Fix any product name, id or price found in `src/components` (non-test)
 - [ ] T027 [P] Run quickstart §4 and §5 by hand (sync and keyboard) in the browser, including a screen-reader spot check of a quantity announcement
-- [ ] T028 Run the full gates `npm run lint && npm run typecheck && npm test && npm run build && npm run format:check` (SC-007)
-- [ ] T029 Tick the three Phase 003 "Done when" boxes in `docs/phases.md`; in the PR description list the requirement changes (AGENTS.md): `shared/catalog-schema.test.ts` (required `thumbLayout`, D-28), `review-panel.test.tsx` (panel needs providers), `price.test.tsx` / product card (`layout="stacked"` → `variant="card"`). **Commit**: `docs: tick phase 003 checklist`
+- [X] T028 Run the full gates `npm run lint && npm run typecheck && npm test && npm run build && npm run format:check` (SC-007)
+- [X] T029 Tick the three Phase 003 "Done when" boxes in `docs/phases.md`; in the PR description list the requirement changes (AGENTS.md): `shared/catalog-schema.test.ts` (required `thumbLayout`, D-28), `review-panel.test.tsx` (panel needs providers), `price.test.tsx` / product card (`layout="stacked"` → `variant="card"`). **Commit**: `docs: tick phase 003 checklist`
 
 ---
 

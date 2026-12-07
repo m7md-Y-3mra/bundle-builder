@@ -64,9 +64,9 @@ chevrons + counts (D-04), selected border (D-05).
 
 **Done when:**
 
-- [ ] Desktop review matches frame `68-9663` (except documented D-01/D-02 numbers).
-- [ ] UI test R19: change qty on a card → review line updates, and the reverse.
-- [ ] UI test R12: two variants of one product → two lines with "(Color)".
+- [x] Desktop review matches frame `68-9663` (except documented D-01/D-02 numbers).
+- [x] UI test R19: change qty on a card → review line updates, and the reverse.
+- [x] UI test R12: two variants of one product → two lines with "(Color)".
 
 ## 004 · Persistence & Checkout (`005-persistence`)
 
