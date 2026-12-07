@@ -19,6 +19,19 @@ R26. Decisions: D-02, D-08, D-16 (plus D-01, D-21, D-25 from earlier phases).
 > and states come from `docs/reference/index.html` (Constitution I), not from this spec. Decisions are
 > referred to by ID instead of re-decided.
 
+## Clarifications
+
+### Session 2026-12-07
+
+- Q: Does the Plan line get a stepper (design shows none, R16 says every line has one)? → A: No. R16 applies
+  to product lines; the plan and Fast Shipping rows are not product lines in the design (icon instead of
+  thumbnail, no stepper). The plan is changed from its card in step 2; at 0 the Plan group is hidden. A
+  review stepper would have a "+" that is never usable (shown only at 1, cap 1) (D-27).
+- Q: Per-line thumbnail crops and Cameras group spacing? → A: Thumbnail crop is a required named preset in
+  product data, `thumbLayout`: `fill` | `cover` | `inset-12` | `inset-8` (`inset-8` includes the Hub's
+  41×40 box), same reasoning as D-23. Group spacing is one general rule: 8px gap, lines centered vertically;
+  the Cameras 12px gap / top alignment is an accepted difference (D-28).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - First load shows the design's review panel (Priority: P1)
@@ -41,15 +54,19 @@ Figma, and every other story happens in it.
 2. **Given** the seed, **Then** Cameras lists "Wyze Cam v4" (1, $35.98 struck, $27.98) and "Wyze Cam Pan v3"
    (2, $79.96 struck, $69.96 — D-01); Sensors lists "Wyze Sense Motion Sensor" (2, $59.98, nothing struck)
    and "Wyze Sense Hub (Required)" (1, $29.92 struck, "FREE", both stepper buttons disabled); Accessories
-   lists "Wyze MicroSD Card (256GB)" (2, $41.96); Plan shows "Cam Unlimited" with "Unlimited" in the accent
-   color and "$12.99/mo" struck, "$9.99/mo" (R16, D-08).
+   lists "Wyze MicroSD Card (256GB)" (2, $41.96); Plan shows the plan icon and "Cam Unlimited" with
+   "Unlimited" in the accent color, "$12.99/mo" struck, "$9.99/mo", and no stepper (R16, D-08, D-27).
 3. **Given** the seed, **Then** the Shipping row shows the delivery icon, "Fast Shipping", "$5.99" struck
    and "FREE".
 4. **Given** the seed, **Then** the summary shows "as low as $16.66/mo" (D-02), "$260.79" struck through,
    "$209.87" (D-01, D-16), "Congrats! You’re saving $50.92 on your security bundle!", the badge, the
    Checkout button and the "Save my system for later" link (R17).
 5. **Given** the page at 1440px, **When** compared with frame `68-9663`, **Then** layout, spacing,
-   typography, colors, radii and states match, except the numbers documented in D-01 and D-02 (R26).
+   typography, colors, radii and states match, except the numbers documented in D-01 and D-02 and the
+   Cameras group spacing accepted in D-28 (R26).
+6. **Given** the seed, **Then** each line's thumbnail uses its product's crop preset: Cam v4 and MicroSD
+   fill the box, Pan v3 covers it, Motion Sensor is inset 12%, the Hub sits in a 40px-tall box inset 8.33%
+   (D-28).
 
 ---
 
@@ -143,7 +160,7 @@ UI tests.
   plan on its card): the whole group, title included, is hidden (R15).
 - **Sensors group** never empties with the current catalog: the Hub is locked at 1 (D-03).
 - **Plan at 0**: the Plan group is hidden; the plan can be added again only from its card in step 2
-  (FR-006).
+  (FR-006, D-27).
 - **Product without compare-at** (Motion Sensor, MicroSD Card): the line shows only its price, nothing
   struck (R16).
 - **Price 0**: reads "FREE" (Hub, shipping); monthly prices end in "/mo" (plan).
@@ -180,20 +197,22 @@ UI tests.
 
 **Review line**
 
-- **FR-005**: Each line MUST show its thumbnail (variant image, else product image, with its alt text), its
+- **FR-005**: Each product line MUST show its thumbnail (variant image, else product image, with its alt text), its
   name (product title, plus " (Color)" only when the product has 2+ lines, D-08), its own quantity stepper
   and its price (R16).
-- **FR-006**: The plan line MUST follow the design's plan row: plan icon, the title with its `titleAccent`
-  part in the accent color, and its monthly price. [NEEDS CLARIFICATION: the design's plan row has no
-  stepper, but R16 says every line has one — does the plan line get a stepper?]
+- **FR-006**: The plan MUST be shown as the design's plan row, not as a product line: plan icon, the title
+  with its `titleAccent` part in the accent color, and its monthly price (compare-at struck through), with
+  **no stepper**. The plan is changed only from its card in step 2; at 0 the Plan group is hidden (FR-002).
+  R16's stepper applies to product lines only (D-27).
 - **FR-007**: A line's price MUST be the line total: unit price × quantity, with unit compare-at × quantity
   struck through above it **only when the product has a compare-at price** (D-16). A price of 0 MUST read
   "FREE"; monthly prices MUST end in "/mo".
-- **FR-008**: Thumbnail crop and the spacing of lines in a group MUST reproduce the reference for every
-  seed line. [NEEDS CLARIFICATION: the reference crops each thumbnail differently (Cam v4 stretched to
-  fill, Pan v3 cover, Motion Sensor inset 12%, Hub 40px tall inset 8.33%, MicroSD fill) and gives Cameras
-  12px gaps with top-aligned lines while the other groups use 8px and centered lines — are these data,
-  general rules, or accepted differences?]
+- **FR-008**: A line's thumbnail crop MUST follow its product's `thumbLayout` preset (`fill`, `cover`,
+  `inset-12`, `inset-8`), each reproducing the reference's exact box and crop (`inset-8` = the Hub's 41×40
+  box). Every product MUST have one; products with no review line in the design use `fill` (D-28).
+- **FR-008a**: Lines in every group MUST use one general rule: 8px between lines, lines centered
+  vertically. The Cameras group's 12px gap and top alignment in the reference are accepted differences
+  (D-28).
 
 **Review stepper (synced)**
 
@@ -219,8 +238,8 @@ UI tests.
 **Shipping row**
 
 - **FR-016**: A shipping row MUST follow the last group, built from the catalog's shipping settings: icon,
-  title "Fast Shipping", compare-at "$5.99" struck through and price "FREE". It has no stepper and is always
-  shown.
+  title "Fast Shipping", compare-at "$5.99" struck through and price "FREE". It is not a product line: no
+  stepper, always shown (D-27).
 
 **Summary**
 
@@ -246,8 +265,9 @@ UI tests.
 ### Key Entities
 
 - **Review group**: title (Cameras, Sensors, Accessories, Plan) and its lines; hidden when empty.
-- **Review line**: one product variant with quantity > 0: thumbnail, name (D-08), quantity, line price,
-  line compare-at (when the product has one), locked flag, billing (one-time or monthly).
+- **Review line**: one product variant with quantity > 0: thumbnail (with its crop preset, D-28), name
+  (D-08), quantity, line price, line compare-at (when the product has one), locked flag.
+- **Plan row**: the plan's icon, title with accent, monthly price and compare-at; no stepper (D-27).
 - **Shipping row**: title, icon, price, compare-at, from catalog settings.
 - **Summary**: total, pre-discount total, savings, monthly financing; badge, Checkout, Save link.
 
@@ -257,8 +277,8 @@ UI tests.
 
 - **SC-001**: Desktop review matches frame `68-9663` side by side (groups, lines, thumbnails, steppers,
   plan row, shipping, summary). *(phases.md "Done when" #1.)* Checked by hand at 1440px against
-  `docs/reference/index.html`; the only differences are the D-01/D-02 numbers and any accepted difference
-  recorded in a decision.
+  `docs/reference/index.html`; the only differences are the D-01/D-02 numbers and the Cameras group
+  spacing accepted in D-28.
 - **SC-002**: UI test R19: change qty on a card → review line updates, and the reverse. *(phases.md "Done
   when" #2.)* At least: "R19: card + updates the review line and totals", "R19: review + updates the card",
   "R18: total recalculates when a quantity changes".
@@ -290,5 +310,8 @@ UI tests.
   every line.
 - **Out of scope**: Save behavior and restore on load, Checkout confirmation (Phase 004); tablet/phone
   layouts of the panel (Phase 005); API (Phase 006).
+- **Catalog shape change** (D-28): products gain a required `thumbLayout`. Phase 001 schema tests and
+  fixtures that build products change because the data shape changed (requirement change, to be stated in
+  the PR per AGENTS.md).
 - **Dependencies**: Phase 001 (review lines, totals, providers) and Phase 002 (shared stepper and price,
   review column with its heading) are merged. No new dependency is needed.

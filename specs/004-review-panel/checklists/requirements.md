@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,8 +31,8 @@
 
 ## Notes
 
-- 2 open clarifications: FR-006 (plan line stepper) and FR-008 (per-line thumbnail crops and Cameras group
-  spacing). Resolve before `/speckit-plan`.
+- 2 clarifications resolved 2026-12-07: FR-006 → D-27 (no stepper on the Plan row), FR-008/FR-008a → D-28
+  (`thumbLayout` presets, one group spacing rule). All items pass.
 - Accessibility attributes (`disabled`, polite announcements) are named because the constitution
   (Principle V) makes them requirements, not implementation choices; same level as the Phase 001/002 specs.
 - SC-006/SC-007 name repo commands and the catalog, as in earlier phases (project quality gates).
