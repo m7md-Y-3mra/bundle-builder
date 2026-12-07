@@ -92,8 +92,9 @@ code on `005-persistence` (branched from `main` after Phase 003): `src/domain/pe
   - **Repeat announcements**: the text inside each status region is wrapped in `<span key={flash.id}>`. A
     repeat click mounts a new span, so the region gets a new node and screen readers announce it again even
     when the text is the same (FR-005).
-  - Regions use `role="status"` only (implicit `aria-live="polite"`), with no `aria-live` attribute: the
-    totals stay outside any live region (Phase 003 FR-021 and its test, which looks for `[aria-live]`).
+  - Regions use `role="status"`, which ARIA defines with an implicit `aria-live="polite"` (Constitution V;
+    D-29 asks for `role="status"`), so no explicit `aria-live` attribute is needed. The totals stay outside
+    every live region (Phase 003 FR-021); its test keeps passing unchanged.
 - **Rationale**: Many screen readers skip a live region that is inserted together with its text, or that
   goes from `display: none` to visible; an always-present, empty region is the reliable pattern. The wrapper
   and the hidden region keep the 1440px layout identical to the reference while nothing is shown.

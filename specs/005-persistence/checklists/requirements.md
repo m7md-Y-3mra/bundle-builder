@@ -31,9 +31,8 @@
 
 ## Notes
 
-- 2 open clarifications: Checkout confirmation form and text (US4 #1, FR-015), save-failure feedback
-  (edge case "Saving fails", FR-008). Each answer adds UI not in the reference → needs a decision
-  (D-29/D-30) per Constitution I.
+- 5 clarifications resolved 2026-12-07: Checkout message form and text → D-29, save-failure feedback → D-30,
+  "Saved ✓" keeps its 2 s on bundle changes, silent restore. All items pass.
 - "Local storage" is named because R21 names it; accessibility terms (polite announcement, focus) are named
   because Constitution V makes them requirements, as in earlier phase specs.
 - SC-008 names repo commands, as in earlier phases (project quality gates).

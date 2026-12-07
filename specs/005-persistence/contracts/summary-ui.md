@@ -25,7 +25,9 @@ Component: `src/components/review-panel/components/summary/` (private child of `
 - While shown, the message holds `<span key={id}>Checkout isn’t available in this demo.</span>` and gets
   `margin-top: var(--space-4)` (`.message:not(:empty)`); style per research R-06.
 - While a save result shows, the hidden region holds `<span key={id}>Saved ✓</span>` (or "Couldn’t save").
-- No `aria-live` attribute anywhere in the summary: `role="status"` only (Phase 003 FR-021 test).
+- Live regions use `role="status"`, which carries an implicit `aria-live="polite"` under ARIA (Constitution V,
+  D-29); no explicit `aria-live` attribute is added. The totals stay outside every live region (Phase 003
+  FR-021).
 - With both regions empty, the layout at 1440px is identical to `docs/reference/index.html` (checked by
   hand, quickstart §6).
 

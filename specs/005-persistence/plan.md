@@ -41,8 +41,8 @@ before every test (R-07); fake timers only in synchronous `Summary` renders (R-0
 **Performance Goals**: N/A (one synchronous read of a < 1 KB JSON at start; one write per click)
 
 **Constraints**: save only on click (D-09); no layout change at 1440px while no message shows
-(Constitution I); exact copy with U+2019 apostrophes; no `aria-live` attribute in the summary (Phase 003
-FR-021 test); zero lint warnings (`react-hooks` compiler rules)
+(Constitution I); exact copy with U+2019 apostrophes; live regions are `role="status"` (implicit
+`aria-live="polite"`) and never wrap the totals (Phase 003 FR-021); zero lint warnings (`react-hooks` compiler rules)
 
 **Scale/Scope**: 1 provider line, 1 summary component (hook, markup, types, constants, CSS) changed,
 `setup-tests.ts` + 3 test files changed; no domain, catalog or schema change
@@ -61,7 +61,7 @@ Complexity Tracking.
 | II | Data-Driven UI | No product data touched; UI copy and durations are constants in `summary.constants.ts` | ✅ |
 | III | One Source of Truth for Quantities | Save serialises the one `BundleState`; restore builds the one initial state; save/checkout status is UI state, not bundle state, and is never derived from or stored in it | ✅ |
 | IV | Pure, Tested Domain | No domain change; `persistence.ts` stays the only storage access. UI tests named after R20, R21, R22 (+ FR ids) | ✅ |
-| V | Accessible by Default | Native buttons; results announced via `role="status"` regions present from the first render; repeat announcements via keyed span; focus never moves | ✅ |
+| V | Accessible by Default | Native buttons; results announced via `role="status"` regions (implicit `aria-live="polite"` under ARIA) present from the first render; repeat announcements via keyed span; focus never moves | ✅ |
 | VI | Simplicity | React built-ins only (`useState`, `useEffect`); no new file or component beyond what exists; no new dependency | ✅ |
 | VII | Structure and Naming | Changes stay in `summary/` (`.tsx` markup only, logic in `use-summary.ts`, copy in `.constants.ts`) and `state/bundle-provider.tsx`; no new folder; `docs/structure.md` unchanged | ✅ |
 
