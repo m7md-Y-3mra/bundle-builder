@@ -7,6 +7,8 @@ import {
   BADGE_ALT,
   BADGE_SRC,
   CHECKOUT_LABEL,
+  CHECKOUT_MESSAGE,
+  CHECKOUT_MESSAGE_MS,
   financingText,
   SAVE_FAILED_LABEL,
   SAVE_FEEDBACK_MS,
@@ -54,8 +56,15 @@ export function useSummary(): SummaryView {
   const hasSavings = totals.savingsCents > 0;
   const [saveFlash, showSave] = useFlash<"saved" | "failed">(SAVE_FEEDBACK_MS);
 
+  const [checkoutFlash, showCheckout] = useFlash<true>(CHECKOUT_MESSAGE_MS);
+
   const onSave = () => {
     showSave(saveBundle(state) ? "saved" : "failed");
+  };
+
+  /** Shows the D-29 message only: no dispatch, no save, no navigation. */
+  const onCheckout = () => {
+    showCheckout(true);
   };
 
   const saveLabel =
@@ -73,7 +82,11 @@ export function useSummary(): SummaryView {
     checkoutLabel: CHECKOUT_LABEL,
     saveLabel,
     onSave,
+    onCheckout,
     ...(saveFlash && { saveStatus: { text: saveLabel, key: saveFlash.id } }),
+    ...(checkoutFlash && {
+      checkoutMessage: { text: CHECKOUT_MESSAGE, key: checkoutFlash.id },
+    }),
     ...(hasSavings && {
       preDiscountText: formatPrice(totals.preDiscountCents),
       savingsText: savingsText(formatPrice(totals.savingsCents)),

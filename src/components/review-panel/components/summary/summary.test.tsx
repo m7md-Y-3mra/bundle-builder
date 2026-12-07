@@ -73,6 +73,13 @@ function saveStatus(): HTMLElement | null {
   );
 }
 
+/** The visible status region under the Checkout button (D-29). */
+function checkoutMessage(): HTMLElement | null {
+  return getSummaryRoot().querySelector<HTMLElement>(
+    'p[role="status"]:not(.visually-hidden)',
+  );
+}
+
 function storedJson(): unknown {
   const raw = localStorage.getItem(STORAGE_KEY);
   if (raw === null) throw new Error("Nothing saved");
@@ -250,6 +257,7 @@ describe("Save my system for later", () => {
     expect(vi.getTimerCount()).toBe(0);
 
     await user.click(screen.getByRole("button", { name: SAVE }));
+    await user.click(screen.getByRole("button", { name: "Checkout" }));
     unmount();
 
     expect(vi.getTimerCount()).toBe(0);
@@ -265,5 +273,68 @@ describe("Save my system for later", () => {
 
     expect(saveStatus()).toHaveTextContent("Saved ✓");
     expect(saveStatus()).not.toHaveAttribute("aria-live");
+  });
+});
+
+describe("Checkout", () => {
+  const CHECKOUT = "Checkout";
+  const MESSAGE = "Checkout isn’t available in this demo.";
+
+  it("R20: Checkout shows a confirmation and changes nothing", async () => {
+    const user = fakeTimerUser();
+    renderSummary();
+    const href = window.location.href;
+    const total = screen.getByText("$209.87").textContent;
+    expect(checkoutMessage()).toBeInTheDocument();
+    expect(checkoutMessage()).toBeEmptyDOMElement();
+
+    await user.click(screen.getByRole("button", { name: CHECKOUT }));
+
+    expect(checkoutMessage()).toHaveTextContent(MESSAGE);
+    expect(window.location.href).toBe(href);
+    expect(screen.getByText("$209.87").textContent).toBe(total);
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Save my system for later" }),
+    ).toBeInTheDocument();
+  });
+
+  it("FR-015: the message hides after 4 seconds", async () => {
+    const user = fakeTimerUser();
+    renderSummary();
+
+    await user.click(screen.getByRole("button", { name: CHECKOUT }));
+    advance(3999);
+    expect(checkoutMessage()).toHaveTextContent(MESSAGE);
+
+    advance(1);
+    expect(checkoutMessage()).toBeInTheDocument();
+    expect(checkoutMessage()).toBeEmptyDOMElement();
+  });
+
+  it("FR-017: a second Checkout restarts the 4 seconds", async () => {
+    const user = fakeTimerUser();
+    renderSummary();
+
+    await user.click(screen.getByRole("button", { name: CHECKOUT }));
+    advance(3000);
+    await user.click(screen.getByRole("button", { name: CHECKOUT }));
+    advance(3000);
+    expect(checkoutMessage()).toHaveTextContent(MESSAGE);
+    expect(screen.getAllByText(MESSAGE)).toHaveLength(1);
+
+    advance(1000);
+    expect(checkoutMessage()).toBeEmptyDOMElement();
+  });
+
+  it("FR-016: focus stays on Checkout", async () => {
+    const user = fakeTimerUser();
+    renderSummary();
+    screen.getByRole("button", { name: CHECKOUT }).focus();
+
+    await user.keyboard("{Enter}");
+
+    expect(checkoutMessage()).toHaveTextContent(MESSAGE);
+    expect(screen.getByRole("button", { name: CHECKOUT })).toHaveFocus();
   });
 });

@@ -29,9 +29,22 @@ export function Summary() {
           {view.savingsText !== undefined && (
             <p className={styles.savings}>{view.savingsText}</p>
           )}
-          <button type="button" className={styles.primary}>
-            {view.checkoutLabel}
-          </button>
+          <div>
+            <button
+              type="button"
+              className={styles.primary}
+              onClick={view.onCheckout}
+            >
+              {view.checkoutLabel}
+            </button>
+            <p className={styles.message} role="status">
+              {view.checkoutMessage && (
+                <span key={view.checkoutMessage.key}>
+                  {view.checkoutMessage.text}
+                </span>
+              )}
+            </p>
+          </div>
         </div>
       </div>
       <button type="button" className={styles.save} onClick={view.onSave}>

@@ -14,4 +14,7 @@ export type SummaryView = {
   /** Hidden status text while a save result shows; `key` remounts it on a repeat save. */
   saveStatus?: { text: string; key: number };
   onSave: () => void;
+  /** Visible status text under Checkout while shown; `key` remounts it on a repeat click (D-29). */
+  checkoutMessage?: { text: string; key: number };
+  onCheckout: () => void;
 };

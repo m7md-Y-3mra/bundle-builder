@@ -104,6 +104,21 @@
   text-align: center;
 }
 
+/* D-29: .summary__savings text style in the label color */
+.message {
+  width: 100%;
+  color: var(--color-label);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.056px; /* .summary__savings letter-spacing; no token */
+  text-align: center;
+}
+
+.message:not(:empty) {
+  margin-top: var(--space-4);
+}
+
 /* Reference: .button-primary (lines 793–809); hover (line 810) uses the
    --color-purple-hover token for the reference's #4329b8. */
 .primary {
