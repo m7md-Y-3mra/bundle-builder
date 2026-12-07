@@ -184,7 +184,7 @@ changes.
 
 **Independent Test**: Tab to each button, press Enter / Space; check focus and status text (quickstart §7).
 
-- [ ] T016 [US5] In `src/components/review-panel/components/summary/summary.test.tsx`, add (fake-timer pattern):
+- [X] T016 [US5] In `src/components/review-panel/components/summary/summary.test.tsx`, add (fake-timer pattern):
   - `it("FR-007: Space on Save saves, announces and keeps focus")` — focus Save, `user.keyboard(" ")` → stored data exists, `saveStatus()` text `Saved ✓`, the button has focus.
   - `it("FR-005: a repeat Save mounts a new announcement")` — click Save, keep a reference to `saveStatus()?.firstElementChild`; click again → `saveStatus()?.firstElementChild` is a different node with the same text (keyed span, FR-005, research R-05).
   - `it("FR-008: a failed save keeps focus on the link")` — `setItem` spy throws (as in T005); focus Save, `user.keyboard("{Enter}")` → the button named `Couldn’t save` has focus.

@@ -276,6 +276,52 @@ describe("Save my system for later", () => {
   });
 });
 
+describe("Keyboard and announcements", () => {
+  const SAVE = "Save my system for later";
+
+  it("FR-007: Space on Save saves, announces and keeps focus", async () => {
+    const user = fakeTimerUser();
+    renderSummary();
+    screen.getByRole("button", { name: SAVE }).focus();
+
+    await user.keyboard(" ");
+
+    const stored = storedJson() as Record<string, unknown>;
+    expect(stored.quantities).toEqual(catalog.seed.quantities);
+    expect(saveStatus()).toHaveTextContent("Saved ✓");
+    expect(screen.getByRole("button", { name: "Saved ✓" })).toHaveFocus();
+  });
+
+  it("FR-005: a repeat Save mounts a new announcement", async () => {
+    const user = fakeTimerUser();
+    renderSummary();
+
+    await user.click(screen.getByRole("button", { name: SAVE }));
+    const first = saveStatus()?.firstElementChild;
+    expect(first).toHaveTextContent("Saved ✓");
+
+    await user.click(screen.getByRole("button", { name: "Saved ✓" }));
+
+    const second = saveStatus()?.firstElementChild;
+    expect(second).toBeInstanceOf(HTMLElement);
+    expect(second).not.toBe(first);
+    expect(second).toHaveTextContent("Saved ✓");
+  });
+
+  it("FR-008: a failed save keeps focus on the link", async () => {
+    const user = fakeTimerUser();
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+    renderSummary();
+    screen.getByRole("button", { name: SAVE }).focus();
+
+    await user.keyboard("{Enter}");
+
+    expect(screen.getByRole("button", { name: "Couldn’t save" })).toHaveFocus();
+  });
+});
+
 describe("Checkout", () => {
   const CHECKOUT = "Checkout";
   const MESSAGE = "Checkout isn’t available in this demo.";
