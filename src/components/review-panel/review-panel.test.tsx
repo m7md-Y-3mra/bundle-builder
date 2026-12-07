@@ -1,11 +1,70 @@
 import { act, cleanup, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 import catalogJson from "../../../data/catalog.json";
-import { catalogSchema } from "../../../shared/catalog-schema";
+import { catalogSchema, type Catalog } from "../../../shared/catalog-schema";
 import { BundleProvider, CatalogProvider } from "../../state";
+import { Builder } from "../builder";
+import cardStyles from "../builder/components/product-card/product-card.module.css";
 import { REVIEW_HEADING_ID, ReviewPanel } from "./index";
 
 const catalog = catalogSchema.parse(catalogJson);
+
+/** Builder and review panel together, as on the page; returns the review column. */
+function renderPage(pageCatalog: Catalog = catalog) {
+  render(
+    <CatalogProvider catalog={pageCatalog}>
+      <BundleProvider>
+        <Builder />
+        <ReviewPanel />
+      </BundleProvider>
+    </CatalogProvider>,
+  );
+  return screen.getByRole("complementary", { name: "Your security system" });
+}
+
+function getStepHeader(stepIndex: number) {
+  const step = catalog.steps[stepIndex];
+  if (!step) throw new Error(`No step at ${stepIndex}`);
+  return screen.getByRole("button", { name: step.title });
+}
+
+/** The card in a step whose h3 is the given product title. */
+function getCard(stepIndex: number, title: string) {
+  const step = catalog.steps[stepIndex];
+  if (!step) throw new Error(`No step at ${stepIndex}`);
+  const card = within(screen.getByRole("region", { name: step.title }))
+    .getAllByRole("article")
+    .find(
+      (article) =>
+        within(article).queryByRole("heading", { level: 3, name: title }) !==
+        null,
+    );
+  if (!card) throw new Error(`No card "${title}" in step ${stepIndex}`);
+  return card;
+}
+
+/** The card stepper's value (the only live region in the card). */
+function cardQuantity(card: HTMLElement) {
+  return card.querySelector('[aria-live="polite"]')?.textContent;
+}
+
+/** The review line whose name is exactly `name`, or undefined. */
+function findLine(aside: HTMLElement, name: string) {
+  return within(aside)
+    .queryAllByRole("listitem")
+    .find((item) => item.querySelector("p")?.textContent === name);
+}
+
+function getLine(aside: HTMLElement, name: string) {
+  const line = findLine(aside, name);
+  if (!line) throw new Error(`No review line "${name}"`);
+  return line;
+}
+
+function lineQuantity(line: HTMLElement) {
+  return line.querySelector("[aria-live]")?.textContent;
+}
 
 function renderPanel() {
   render(
@@ -175,5 +234,141 @@ describe("ReviewPanel", () => {
       shipping.compareDocumentPosition(checkout) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+  });
+});
+
+describe("ReviewPanel sync with the builder", () => {
+  it("R19: card + updates the review line and totals", async () => {
+    const user = userEvent.setup();
+    const aside = renderPage();
+
+    await user.click(
+      within(getCard(0, "Wyze Cam v4")).getByRole("button", {
+        name: "Increase Wyze Cam v4 White quantity",
+      }),
+    );
+
+    const line = getLine(aside, "Wyze Cam v4");
+    expect(lineQuantity(line)).toBe("2");
+    expect(within(line).getByText("$55.96")).toBeInTheDocument();
+    expect(line.querySelector("s")).toHaveTextContent("$71.96");
+    expect(within(aside).getByText("$237.85")).toBeInTheDocument();
+  });
+
+  it("R19: review + updates the card", async () => {
+    const user = userEvent.setup();
+    const aside = renderPage();
+
+    await user.click(
+      within(aside).getByRole("button", {
+        name: "Increase Wyze Cam v4 White quantity",
+      }),
+    );
+
+    const card = getCard(0, "Wyze Cam v4");
+    expect(cardQuantity(card)).toBe("2");
+    expect(within(card).getByRole("button", { name: "White" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+  });
+
+  it("R19: review − to 0 removes the line and the card's selected border", async () => {
+    const user = userEvent.setup();
+    const aside = renderPage();
+
+    await user.click(getStepHeader(3));
+    const decrease = () =>
+      user.click(
+        within(aside).getByRole("button", {
+          name: "Decrease Wyze MicroSD Card (256GB) quantity",
+        }),
+      );
+    await decrease();
+    await decrease();
+
+    expect(findLine(aside, "Wyze MicroSD Card (256GB)")).toBeUndefined();
+    const card = getCard(3, "Wyze MicroSD Card (256GB)");
+    expect(cardQuantity(card)).toBe("0");
+    expect(card).not.toHaveClass(cardStyles.selected);
+  });
+
+  it("R18: total recalculates when a quantity changes", async () => {
+    const user = userEvent.setup();
+    const aside = renderPage();
+
+    await user.click(
+      within(aside).getByRole("button", {
+        name: "Increase Wyze Sense Motion Sensor quantity",
+      }),
+    );
+
+    expect(within(aside).getByText("$239.86")).toBeInTheDocument();
+    expect(within(aside).getByText("as low as $19.16/mo")).toBeInTheDocument();
+  });
+
+  it("R15: an empty group is hidden", async () => {
+    const user = userEvent.setup();
+    const aside = renderPage();
+
+    const decrease = within(aside).getByRole("button", {
+      name: "Decrease Wyze MicroSD Card (256GB) quantity",
+    });
+    await user.click(decrease);
+    await user.click(decrease);
+
+    expect(
+      within(aside).queryByRole("region", { name: "Accessories" }),
+    ).toBeNull();
+  });
+
+  it("D-27: plan card − in step 2 hides the Plan section and the total is $199.88", async () => {
+    const user = userEvent.setup();
+    const aside = renderPage();
+
+    await user.click(getStepHeader(1));
+    await user.click(
+      within(getCard(1, "Cam Unlimited")).getByRole("button", {
+        name: "Decrease Cam Unlimited quantity",
+      }),
+    );
+
+    expect(within(aside).queryByRole("region", { name: "Plan" })).toBeNull();
+    expect(within(aside).getByText("$199.88")).toBeInTheDocument();
+  });
+
+  it("D-03: the hub line's buttons are disabled", () => {
+    const aside = renderPage();
+
+    const hub = getLine(aside, "Wyze Sense Hub (Required)");
+    expect(
+      within(hub).getByRole("button", {
+        name: "Increase Wyze Sense Hub (Required) quantity",
+      }),
+    ).toBeDisabled();
+    expect(
+      within(hub).getByRole("button", {
+        name: "Decrease Wyze Sense Hub (Required) quantity",
+      }),
+    ).toBeDisabled();
+  });
+
+  it("D-21: review + is disabled at the cap", () => {
+    const capped: Catalog = structuredClone(catalog);
+    capped.settings.maxQuantityPerLine = 2;
+    const aside = renderPage(capped);
+
+    const microSd = getLine(aside, "Wyze MicroSD Card (256GB)");
+    expect(lineQuantity(microSd)).toBe("2");
+    expect(
+      within(microSd).getByRole("button", {
+        name: "Increase Wyze MicroSD Card (256GB) quantity",
+      }),
+    ).toBeDisabled();
+    expect(
+      within(microSd).getByRole("button", {
+        name: "Decrease Wyze MicroSD Card (256GB) quantity",
+      }),
+    ).toBeEnabled();
   });
 });

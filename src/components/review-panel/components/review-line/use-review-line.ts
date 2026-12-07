@@ -1,6 +1,10 @@
 import type { Product } from "../../../../../shared/catalog-schema";
 import { canDecrease, canIncrease } from "../../../../domain/selectors";
-import { useBundleState, useCatalog } from "../../../../state";
+import {
+  useBundleDispatch,
+  useBundleState,
+  useCatalog,
+} from "../../../../state";
 import { THUMB_LAYOUT_CLASS } from "./review-line.constants";
 import type { ReviewLineProps, ReviewLineView } from "./review-line.types";
 
@@ -22,6 +26,7 @@ function stepperLabels(
 export function useReviewLine({ line }: ReviewLineProps): ReviewLineView {
   const catalog = useCatalog();
   const state = useBundleState();
+  const dispatch = useBundleDispatch();
 
   const product = catalog.products.find(
     (candidate) => candidate.id === line.productId,
@@ -40,11 +45,22 @@ export function useReviewLine({ line }: ReviewLineProps): ReviewLineView {
     compareAtPrice:
       product.compareAtPrice !== undefined ? line.compareAtCents : undefined,
     billing: line.billing,
+    // Edits this line's own variant; never selectVariant, so the card's chip stays put (R-05).
     increase: () => {
-      // No-op until US2 wires the changeQuantity dispatch.
+      dispatch({
+        type: "changeQuantity",
+        productId: line.productId,
+        variantId: line.variantId,
+        delta: 1,
+      });
     },
     decrease: () => {
-      // No-op until US2 wires the changeQuantity dispatch and the focus move (R-06).
+      dispatch({
+        type: "changeQuantity",
+        productId: line.productId,
+        variantId: line.variantId,
+        delta: -1,
+      });
     },
   };
 }
