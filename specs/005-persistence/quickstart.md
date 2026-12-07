@@ -27,7 +27,7 @@ npx vitest run src/app/app.test.tsx src/state/bundle-provider.test.tsx \
 | ------ | --------------------------------------------------------------------------------------------------------------------------- |
 | SC-001 | "R22: saved quantities and active variants are restored after re-mount", "R22: an active variant with 0 units is restored" |
 | SC-002 | "R21: changes without Save are not restored", "R21: changes after a Save are not restored; the saved system is"           |
-| SC-003 | "FR-004: Saved ✓ shows for 2 seconds …", "FR-006: a second Save restarts …", "FR-008: a failed save shows Couldn’t save …" |
+| SC-003 | "FR-004: Saved ✓ shows for 2 seconds, then the label returns", "FR-006: a second Save restarts the 2 seconds", "FR-008: a failed save shows Couldn’t save for 2 seconds and keeps the old saved data" |
 | SC-004 | "R22: invalid saved data loads the seed", "R22: unknown ids load the seed", "R22: over-cap loads at the cap", "R22: an all-zero saved bundle loads as zeros", "R22: a product added after saving loads as 0", "R22: unreadable storage loads the seed" |
 | SC-005 | "FR-009: the first render is the saved system (no seed flash)" (provider, synchronous)                                    |
 | SC-006 | "R20: Checkout shows a confirmation and changes nothing", "FR-017: a second Checkout restarts the 4 seconds"               |
