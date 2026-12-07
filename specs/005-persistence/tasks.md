@@ -58,7 +58,7 @@ message shows (Constitution I, research R-05); the only new UI is D-29 (Checkout
 
 **Purpose**: confirm the branch starts green (no new tooling is needed in this phase).
 
-- [ ] T001 On branch `005-persistence`, run `npm run lint && npm run typecheck && npm test && npm run build` and confirm all pass before any change (baseline; no commit)
+- [X] T001 On branch `005-persistence`, run `npm run lint && npm run typecheck && npm test && npm run build` and confirm all pass before any change (baseline; no commit)
 
 ---
 
@@ -68,7 +68,7 @@ message shows (Constitution I, research R-05); the only new UI is D-29 (Checkout
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete.
 
-- [ ] T002 In `src/setup-tests.ts`, import `beforeEach` from `vitest` and register a global `beforeEach(() => { window.localStorage.clear(); })`, inside a `typeof window !== "undefined"` guard like the existing stubs (some files run with `@vitest-environment node`) (research R-07). Run `npm test` green. **Commit**: `test: clear localStorage before each test`
+- [X] T002 In `src/setup-tests.ts`, import `beforeEach` from `vitest` and register a global `beforeEach(() => { window.localStorage.clear(); })`, inside a `typeof window !== "undefined"` guard like the existing stubs (some files run with `@vitest-environment node`) (research R-07). Run `npm test` green. **Commit**: `test: clear localStorage before each test`
 
 **Checkpoint**: every test starts with empty storage.
 
