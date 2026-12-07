@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import catalogJson from "../../data/catalog.json";
 import { catalogSchema } from "../../shared/catalog-schema";
 import { fetchCatalog } from "../api";
+import { STORAGE_KEY } from "../domain/persistence";
 import { App } from "./index";
 
 vi.mock("../api", () => ({ fetchCatalog: vi.fn() }));
@@ -156,6 +157,23 @@ describe("persistence", () => {
     );
   }
 
+  /** Seed: Cam v4 starts with White active. */
+  async function increaseCamV4(user: User) {
+    await user.click(
+      within(getCard(0, "Wyze Cam v4")).getByRole("button", {
+        name: "Increase Wyze Cam v4 White quantity",
+      }),
+    );
+  }
+
+  async function choosePanV3Black(user: User) {
+    await user.click(
+      within(getCard(0, "Wyze Cam Pan v3")).getByRole("button", {
+        name: "Black",
+      }),
+    );
+  }
+
   beforeEach(() => {
     vi.mocked(fetchCatalog).mockResolvedValue(catalog);
   });
@@ -293,5 +311,76 @@ describe("persistence", () => {
       expect(status.textContent).toBe("");
     }
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("R21: changes without Save are not restored", async () => {
+    const user = userEvent.setup();
+    const { unmount } = await renderApp();
+
+    await increaseCamV4(user);
+    expect(cardQuantity(getCard(0, "Wyze Cam v4"))).toBe("2");
+    await choosePanV3Black(user);
+    expectChipPressed(getCard(0, "Wyze Cam Pan v3"), "Black");
+
+    unmount();
+    await renderApp();
+
+    const camV4 = getCard(0, "Wyze Cam v4");
+    expectChipPressed(camV4, "White");
+    expect(cardQuantity(camV4)).toBe("1");
+    const panV3 = getCard(0, "Wyze Cam Pan v3");
+    expectChipPressed(panV3, "White");
+    expect(cardQuantity(panV3)).toBe("2");
+    expect(total()).toBe("$209.87");
+  });
+
+  it("R21: changes after a Save are not restored; the saved system is", async () => {
+    const user = userEvent.setup();
+    const { unmount } = await renderApp();
+
+    await increaseCamV4(user);
+    await clickSave(user);
+    await increaseCamV4(user);
+    expect(cardQuantity(getCard(0, "Wyze Cam v4"))).toBe("3");
+
+    unmount();
+    await renderApp();
+
+    expect(cardQuantity(getCard(0, "Wyze Cam v4"))).toBe("2");
+  });
+
+  it("FR-003: a newer Save replaces the older one", async () => {
+    const user = userEvent.setup();
+    const { unmount } = await renderApp();
+
+    await increaseCamV4(user);
+    await clickSave(user);
+    await increaseCamV4(user);
+    // The first Save shows "Saved ✓" for 2 s and the button stays clickable;
+    // match either label so the click works whether or not the flash ended.
+    await user.click(
+      within(getAside()).getByRole("button", {
+        name: /^(Save my system for later|Saved ✓)$/,
+      }),
+    );
+
+    unmount();
+    await renderApp();
+
+    expect(cardQuantity(getCard(0, "Wyze Cam v4"))).toBe("3");
+  });
+
+  it("FR-002: only the Save link saves", async () => {
+    const user = userEvent.setup();
+    await renderApp();
+
+    await increaseCamV4(user);
+    await choosePanV3Black(user);
+    await user.click(screen.getByRole("button", { name: "Choose your plan" }));
+    await user.click(
+      within(getAside()).getByRole("button", { name: "Checkout" }),
+    );
+
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
   });
 });

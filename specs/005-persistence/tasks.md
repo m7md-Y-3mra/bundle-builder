@@ -125,7 +125,7 @@ every card, review line and total (quickstart §3).
 
 **Independent Test**: change without saving, re-mount; save, change, re-mount (quickstart §4).
 
-- [ ] T010 [US2] In `src/app/app.test.tsx` `describe("persistence")`, add (helpers from T009):
+- [X] T010 [US2] In `src/app/app.test.tsx` `describe("persistence")`, add (helpers from T009):
   - `it("R21: changes without Save are not restored")` — Cam v4 "+", Pan v3 "Black"; no Save; `unmount()`; re-mount → Cam v4 "White" pressed, quantity "1"; Pan v3 "White" pressed, quantity "2"; `total()` is `$209.87` (D-01).
   - `it("R21: changes after a Save are not restored; the saved system is")` — Cam v4 "+" (2); Save; Cam v4 "+" (3); re-mount → Cam v4 quantity "2".
   - `it("FR-003: a newer Save replaces the older one")` — Cam v4 "+"; Save; Cam v4 "+"; Save; re-mount → quantity "3".
