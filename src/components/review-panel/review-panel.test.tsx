@@ -1,4 +1,11 @@
-import { act, cleanup, render, screen, within } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 import catalogJson from "../../../data/catalog.json";
@@ -475,5 +482,149 @@ describe("ReviewPanel with two variants of one product", () => {
       "aria-pressed",
       "false",
     );
+  });
+});
+
+describe("ReviewPanel keyboard and focus", () => {
+  /** A review stepper (or summary) button by accessible name, scoped to the aside. */
+  function reviewButton(aside: HTMLElement, name: string) {
+    return within(aside).getByRole("button", { name });
+  }
+
+  /** Focuses a review "−" button and presses Enter on it. */
+  async function pressDecrease(
+    user: ReturnType<typeof userEvent.setup>,
+    aside: HTMLElement,
+    name: string,
+  ) {
+    const button = reviewButton(aside, name);
+    act(() => {
+      button.focus();
+    });
+    await user.keyboard("{Enter}");
+  }
+
+  it("FR-011: review stepper names", () => {
+    const aside = renderPage();
+
+    for (const name of [
+      "Increase Wyze Cam v4 White quantity",
+      "Decrease Wyze Sense Motion Sensor quantity",
+      "Increase Wyze Sense Hub (Required) quantity",
+    ]) {
+      expect(reviewButton(aside, name)).toBeInTheDocument();
+    }
+  });
+
+  it("FR-014: removing a line moves focus to the next line's −", async () => {
+    const user = userEvent.setup();
+    const aside = renderPage();
+
+    await pressDecrease(user, aside, "Decrease Wyze Cam v4 White quantity");
+
+    expect(findLine(aside, "Wyze Cam v4")).toBeUndefined();
+    expect(
+      reviewButton(aside, "Decrease Wyze Cam Pan v3 White quantity"),
+    ).toHaveFocus();
+  });
+
+  it("FR-014: … else the previous line's −", async () => {
+    const user = userEvent.setup();
+    const aside = renderPage();
+
+    const microSd = "Decrease Wyze MicroSD Card (256GB) quantity";
+    await user.click(reviewButton(aside, microSd));
+    expect(lineQuantity(getLine(aside, "Wyze MicroSD Card (256GB)"))).toBe("1");
+
+    await pressDecrease(user, aside, microSd);
+
+    expect(findLine(aside, "Wyze MicroSD Card (256GB)")).toBeUndefined();
+    // The Hub's "−" sits between them but is disabled, so it is skipped.
+    expect(
+      reviewButton(aside, "Decrease Wyze Sense Motion Sensor quantity"),
+    ).toHaveFocus();
+  });
+
+  it("FR-014: … else the panel heading", async () => {
+    const user = userEvent.setup();
+    const aside = renderPage();
+
+    const lower = async (name: string, times: number) => {
+      for (let step = 0; step < times; step += 1) {
+        await user.click(reviewButton(aside, name));
+      }
+    };
+    await lower("Decrease Wyze Cam v4 White quantity", 1);
+    await lower("Decrease Wyze Cam Pan v3 White quantity", 2);
+    await lower("Decrease Wyze Sense Motion Sensor quantity", 2);
+    const microSd = "Decrease Wyze MicroSD Card (256GB) quantity";
+    await lower(microSd, 1);
+
+    await pressDecrease(user, aside, microSd);
+
+    expect(findLine(aside, "Wyze MicroSD Card (256GB)")).toBeUndefined();
+    expect(
+      within(aside).getByRole("heading", {
+        level: 2,
+        name: "Your security system",
+      }),
+    ).toHaveFocus();
+  });
+
+  it("FR-014: a mouse click without focus does not move focus", () => {
+    const aside = renderPage();
+
+    const before = document.activeElement;
+    const decrease = reviewButton(aside, "Decrease Wyze Cam v4 White quantity");
+    expect(decrease).not.toHaveFocus();
+
+    fireEvent.click(decrease);
+
+    expect(findLine(aside, "Wyze Cam v4")).toBeUndefined();
+    expect(document.activeElement).toBe(before);
+  });
+
+  it("SC-003: Tab walks the review panel", async () => {
+    const user = userEvent.setup();
+    const aside = renderPage();
+
+    const heading = within(aside).getByRole("heading", {
+      level: 2,
+      name: "Your security system",
+    });
+    act(() => {
+      heading.focus();
+    });
+
+    // Hub buttons are disabled and the plan and shipping rows have none.
+    for (const name of [
+      "Decrease Wyze Cam v4 White quantity",
+      "Increase Wyze Cam v4 White quantity",
+      "Decrease Wyze Cam Pan v3 White quantity",
+      "Increase Wyze Cam Pan v3 White quantity",
+      "Decrease Wyze Sense Motion Sensor quantity",
+      "Increase Wyze Sense Motion Sensor quantity",
+      "Decrease Wyze MicroSD Card (256GB) quantity",
+      "Increase Wyze MicroSD Card (256GB) quantity",
+      "Checkout",
+      "Save my system for later",
+    ]) {
+      await user.tab();
+      expect(reviewButton(aside, name)).toHaveFocus();
+    }
+  });
+
+  it("FR-021: totals have no live region", () => {
+    const aside = renderPage();
+
+    // The Save button is a direct child of the summary root.
+    const summary = reviewButton(
+      aside,
+      "Save my system for later",
+    ).parentElement;
+    if (!summary) throw new Error("No summary");
+    expect(within(summary).getByText("$209.87")).toBeInTheDocument();
+    expect(summary.querySelector("[aria-live]")).toBeNull();
+    expect(summary.closest("[aria-live]")).toBeNull();
   });
 });
