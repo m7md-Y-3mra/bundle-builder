@@ -142,7 +142,7 @@ every card, review line and total (quickstart §3).
 
 **Independent Test**: put prepared saved data in storage, mount `App`, read the page (quickstart §5).
 
-- [ ] T011 [US3] In `src/app/app.test.tsx` `describe("persistence")`, add a helper `storeSaved(value: unknown)` (`localStorage.setItem(STORAGE_KEY, typeof value === "string" ? value : JSON.stringify(value))`) and `payload(overrides)` (`{ version: 1, savedAt: "2026-12-07T10:00:00.000Z", quantities: { "wyze-sense-hub:default": 1 }, activeVariants: {}, ...overrides }`), `afterEach(() => { vi.restoreAllMocks(); })`, then add (store first, then `renderApp()`):
+- [X] T011 [US3] In `src/app/app.test.tsx` `describe("persistence")`, add a helper `storeSaved(value: unknown)` (`localStorage.setItem(STORAGE_KEY, typeof value === "string" ? value : JSON.stringify(value))`) and `payload(overrides)` (`{ version: 1, savedAt: "2026-12-07T10:00:00.000Z", quantities: { "wyze-sense-hub:default": 1 }, activeVariants: {}, ...overrides }`), `afterEach(() => { vi.restoreAllMocks(); })`, then add (store first, then `renderApp()`):
   - `it("R22: invalid saved data loads the seed")` — for `"{broken"` and `payload({ version: 2 })` (two renders with `cleanup()` between): Cam v4 quantity "1", Pan v3 "2", `total()` `$209.87`, no `alert`.
   - `it("R22: unknown ids load the seed")` — `payload({ quantities: { "no-such-product:default": 1 } })` → seed as above.
   - `it("R22: over-cap loads at the cap")` — `payload({ quantities: { "wyze-cam-v4:white": 12, "wyze-sense-hub:default": 1 }, activeVariants: { "wyze-cam-v4": "white" } })` → Cam v4 quantity "`String(catalog.settings.maxQuantityPerLine)`" ("10"), and its "+" is disabled.

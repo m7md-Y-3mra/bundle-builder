@@ -174,8 +174,37 @@ describe("persistence", () => {
     );
   }
 
+  function storeSaved(value: unknown) {
+    localStorage.setItem(
+      STORAGE_KEY,
+      typeof value === "string" ? value : JSON.stringify(value),
+    );
+  }
+
+  function payload(overrides: Record<string, unknown> = {}) {
+    return {
+      version: 1,
+      savedAt: "2026-12-07T10:00:00.000Z",
+      quantities: { "wyze-sense-hub:default": 1 },
+      activeVariants: {},
+      ...overrides,
+    };
+  }
+
+  /** The first-load seed: Cam v4 1, Pan v3 2, $209.87, no error. */
+  function expectSeed() {
+    expect(cardQuantity(getCard(0, "Wyze Cam v4"))).toBe("1");
+    expect(cardQuantity(getCard(0, "Wyze Cam Pan v3"))).toBe("2");
+    expect(total()).toBe("$209.87");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  }
+
   beforeEach(() => {
     vi.mocked(fetchCatalog).mockResolvedValue(catalog);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it("R22: saved quantities and active variants are restored after re-mount", async () => {
@@ -382,5 +411,99 @@ describe("persistence", () => {
     );
 
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
+
+  it("R22: invalid saved data loads the seed", async () => {
+    storeSaved("{broken");
+    await renderApp();
+    expectSeed();
+
+    cleanup();
+    storeSaved(payload({ version: 2 }));
+    await renderApp();
+    expectSeed();
+  });
+
+  it("R22: unknown ids load the seed", async () => {
+    storeSaved(payload({ quantities: { "no-such-product:default": 1 } }));
+    await renderApp();
+
+    expectSeed();
+  });
+
+  it("R22: over-cap loads at the cap", async () => {
+    storeSaved(
+      payload({
+        quantities: { "wyze-cam-v4:white": 12, "wyze-sense-hub:default": 1 },
+        activeVariants: { "wyze-cam-v4": "white" },
+      }),
+    );
+    await renderApp();
+
+    const camV4 = getCard(0, "Wyze Cam v4");
+    expect(cardQuantity(camV4)).toBe(
+      String(catalog.settings.maxQuantityPerLine),
+    );
+    expect(
+      within(camV4).getByRole("button", {
+        name: "Increase Wyze Cam v4 White quantity",
+      }),
+    ).toBeDisabled();
+  });
+
+  it("R22: an all-zero saved bundle loads as zeros", async () => {
+    storeSaved(payload());
+    await renderApp();
+
+    expect(cardQuantity(getCard(0, "Wyze Cam v4"))).toBe("0");
+    expect(cardQuantity(getCard(0, "Wyze Cam Pan v3"))).toBe("0");
+    const aside = getAside();
+    for (const name of ["Cameras", "Accessories", "Plan"]) {
+      expect(
+        within(aside).queryByRole("region", { name }),
+      ).not.toBeInTheDocument();
+    }
+    const sensors = within(aside).getByRole("region", { name: "Sensors" });
+    expect(lineQuantity(getLine(sensors, "Wyze Sense Hub (Required)"))).toBe(
+      "1",
+    );
+    expect(total()).not.toBe("$209.87");
+  });
+
+  it("R22: a product added after saving loads as 0", async () => {
+    storeSaved(
+      payload({
+        quantities: catalog.seed.quantities,
+        activeVariants: catalog.seed.activeVariants,
+      }),
+    );
+    const json = structuredClone(catalogJson);
+    const floodlight = json.products.find(
+      ({ id }) => id === "wyze-cam-floodlight-v2",
+    );
+    if (!floodlight) throw new Error("No Floodlight v2 in the catalog");
+    json.products.push({
+      ...structuredClone(floodlight),
+      id: "test-cam",
+      title: "Test Cam",
+    });
+    vi.mocked(fetchCatalog).mockResolvedValue(catalogSchema.parse(json));
+    await renderApp();
+
+    expect(cardQuantity(getCard(0, "Test Cam"))).toBe("0");
+    expect(cardQuantity(getCard(0, "Wyze Cam v4"))).toBe("1");
+    expect(cardQuantity(getCard(0, "Wyze Cam Pan v3"))).toBe("2");
+  });
+
+  it("R22: unreadable storage loads the seed", async () => {
+    const getItem = vi
+      .spyOn(Storage.prototype, "getItem")
+      .mockImplementation(() => {
+        throw new DOMException("blocked", "SecurityError");
+      });
+    await renderApp();
+
+    expect(getItem).toHaveBeenCalled();
+    expectSeed();
   });
 });
