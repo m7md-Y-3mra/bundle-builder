@@ -1,0 +1,146 @@
+/* Reference: docs/reference/index.html .summary (lines 709–714) */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  width: 100%;
+}
+
+/* Reference: .summary__card (lines 715–720) */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+}
+
+/* Reference: .summary__totals (lines 721–726) */
+.totals {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+/* Reference: .summary__badge (lines 727–732) */
+.badge {
+  flex-shrink: 0;
+  width: 78px;
+  height: 78px;
+  object-fit: cover;
+}
+
+/* Reference: .summary__pricing (lines 733–740) */
+.pricing {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--space-8);
+  align-self: stretch;
+}
+
+/* Reference: .summary__pill (lines 741–756) */
+.pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 18px;
+  padding: 0 var(--space-8);
+  overflow: hidden;
+  background: var(--color-purple);
+  border-radius: var(--radius-3);
+  color: var(--color-white);
+  font-size: var(--fs-12);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.6px; /* .summary__pill letter-spacing; no token */
+  white-space: nowrap;
+}
+
+/* Reference: .summary__prices (lines 757–762) */
+.prices {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-8);
+  white-space: nowrap;
+}
+
+/* Reference: .summary__old (lines 763–769) */
+.old {
+  color: var(--color-gray-600);
+  font-size: var(--fs-18);
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: 0.045px; /* .summary__old letter-spacing; no token */
+}
+
+/* Reference: .summary__new (lines 770–776) */
+.new {
+  color: var(--color-purple);
+  font-size: var(--fs-24);
+  font-weight: 700;
+  line-height: 32px;
+  letter-spacing: -0.03px; /* .summary__new letter-spacing; no token */
+}
+
+/* Reference: .summary__checkout (lines 777–783) */
+.checkout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  padding-top: var(--space-10);
+}
+
+/* Reference: .summary__savings (lines 784–792) */
+.savings {
+  width: 100%;
+  color: var(--color-green);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.056px; /* .summary__savings letter-spacing; no token */
+  text-align: center;
+}
+
+/* Reference: .button-primary (lines 793–809); hover (line 810) uses the
+   --color-purple-hover token for the reference's #4329b8. */
+.primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: var(--space-13) var(--space-16);
+  background: var(--color-purple);
+  border: 0;
+  border-radius: var(--radius-4);
+  color: var(--color-white);
+  font-family: var(--font-button);
+  font-size: var(--fs-17);
+  font-weight: 700;
+  line-height: 22px;
+  text-align: center;
+  transition: background-color 0.2s ease;
+}
+
+.primary:hover {
+  background: var(--color-purple-hover);
+}
+
+/* Reference: .summary__save (lines 811–825) */
+.save {
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--color-label);
+  font-size: var(--fs-14);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.016px; /* .summary__save letter-spacing; no token */
+  text-align: center;
+  text-decoration: underline;
+  text-decoration-skip-ink: none;
+}
