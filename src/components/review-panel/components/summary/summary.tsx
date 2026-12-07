@@ -34,9 +34,14 @@ export function Summary() {
           </button>
         </div>
       </div>
-      <button type="button" className={styles.save}>
+      <button type="button" className={styles.save} onClick={view.onSave}>
         {view.saveLabel}
       </button>
+      <p className="visually-hidden" role="status">
+        {view.saveStatus && (
+          <span key={view.saveStatus.key}>{view.saveStatus.text}</span>
+        )}
+      </p>
     </div>
   );
 }
