@@ -78,7 +78,9 @@ describe("App", () => {
   });
 });
 
-describe("persistence", () => {
+// Full-page re-mount tests take ~2 s alone and near 5 s under a loaded parallel
+// run; 15 s gives CI headroom without changing any assertion.
+describe("persistence", { timeout: 15_000 }, () => {
   type User = ReturnType<typeof userEvent.setup>;
 
   async function renderApp() {
