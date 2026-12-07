@@ -62,7 +62,7 @@ quantity".
 type PlanRowProps = { line: ReviewLine };
 ```
 
-`<li>` → `<p>` with `<img alt="" width=20 height=23.704>` (product image), the title before the accent
+`<li>` → `<p>` with `<img alt="">` (product image; 20×23.704 set in the CSS module, as `.plan__name img`), the title before the accent
 (trailing space as U+00A0) and `<span>{titleAccent}</span>` in the accent color; then
 `Price variant="review" billing="monthly"`. No stepper (D-27). Without `titleAccent`, the whole title is
 plain.

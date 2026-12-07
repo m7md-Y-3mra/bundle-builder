@@ -74,7 +74,9 @@ Complexity Tracking.
 
 **Requirement changes to state in the PR** (AGENTS.md): `shared/catalog-schema.test.ts` (new required
 `thumbLayout`), `review-panel.test.tsx` (panel now needs the providers), `price` / product-card tests
-(`layout="stacked"` → `variant="card"`).
+(`layout="stacked"` → `variant="card"`). Existing `builder.test.tsx` / `app.test.tsx` stepper queries are
+already scoped with `within(card)` (checked), so the new same-named review buttons (R-12) need no change
+there; new tests scope with `within(card)` / `within(aside)` (R-13).
 
 ## Project Structure
 
@@ -150,6 +152,7 @@ Each step is one small commit once the gates pass; tests first in each step.
 | Hub `inset-8` 41×40 box vs 41×41 shifts the row by 1px | Part of the preset, checked in the fidelity pass |
 | Price prop rename breaks the card | Same commit updates `ProductCard` and the price test |
 | 2-digit value (10) overflows the 72px review stepper | `min-width: 8px` (R-04); checked by hand at the cap |
+| Card and review buttons share names (R-12), and jsdom ignores `inert`, so `screen.getByRole` finds several | Every stepper query scoped with `within(card)` / `within(aside)`; existing queries already are (checked) |
 | Letter-spacing literals drift from the reference | Each literal carries a comment naming its reference rule |
 
 ## Complexity Tracking

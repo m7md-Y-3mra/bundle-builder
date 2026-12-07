@@ -40,6 +40,9 @@ Expected, at least these tests pass:
 - "D-28: each line's thumbnail uses its thumbLayout preset"
 - Schema: "rejects a product without thumbLayout", "thumbLayout equals data-model §1"
 
+Stepper buttons on a card and on its review line share a name on purpose (research R-12): tests query
+them through `within(card)` or `within(aside)`, never `screen`.
+
 ## 3. First-load numbers (SC-004)
 
 `npm run dev` → http://localhost:5173 with empty localStorage. The panel shows exactly the table in
@@ -81,4 +84,5 @@ grep -rnE "Wyze|Cam Unlimited|Fast Shipping|wyze-|cam-unlimited|[0-9]+\.[0-9]{2}
 ```
 
 Expected: only fixed UI copy from the design (badge alt "100% Wyze satisfaction guarantee badge") — no
-product names, ids or prices.
+product names, ids or prices. Image sizes (the plan icon's 20×23.704) live in CSS modules, as in the
+reference's `.plan__name img`, so they do not match here.

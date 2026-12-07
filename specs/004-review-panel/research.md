@@ -169,6 +169,10 @@ code on `main` after Phase 002 (`src/domain/selectors.ts`, `bundle-reducer.ts`, 
 - Stepper names (FR-011): `Increase {title} {variant label} quantity` / `Decrease …` for products with
   variants; without the variant part otherwise. Built in `use-review-line.ts` from the catalog variant
   label (the card's builder of names covers the "no active variant" case the review never has).
+- **Same names on card and review buttons (intended)**: a review button and the card button for the same
+  `productId:variantId` have the same name (e.g. "Increase Wyze Cam v4 White quantity", "Increase Wyze
+  Sense Motion Sensor quantity"). Both change the same entry, so the same name is correct; the landmark
+  (step region vs. the "Your security system" aside) gives the context. Not renamed.
 - `data-review-decrease` attribute on the review "−" button (R-06 hook). `aria-live="polite"` on the value
   (already in the shared stepper, FR-015). Totals have no live region (FR-021).
 - Thumbnails: `alt` = the image's own alt (variant image, else product image, D-08). Plan and shipping
@@ -181,6 +185,11 @@ code on `main` after Phase 002 (`src/domain/selectors.ts`, `bundle-reducer.ts`, 
   `BundleProvider` (requirement change: the panel reads state; stated in the PR).
 - Behavior tests for R12, R18, R19 and FR-014 render `Builder` + `ReviewPanel` inside the providers
   (same helper shape as `builder.test.tsx`), so card ↔ review sync is tested on the real tree.
+- **Query scoping**: card and review buttons share names (R-12), and jsdom ignores `inert`, so collapsed
+  steps' card buttons are still found by `getByRole`. Every stepper query goes through `within(card)` or
+  `within(aside)` (the review complementary landmark), never `screen`. Checked: the existing
+  `builder.test.tsx` and `app.test.tsx` stepper queries already use `within(card)`, so they need no
+  change.
 - Child tests: `review-line` (names, struck price, thumb class, disabled, labels), `summary` (seed numbers,
   savings ≤ 0 with a modified catalog), `quantity-stepper` (review look icons/disabled), `price` (review
   variant). CSS-module class names are real in tests (Phase 002 R-12).
