@@ -75,8 +75,8 @@ Checkout → simple confirmation (dialog or inline message, no navigation).
 
 **Done when:**
 
-- [ ] UI test R21/R22: change, save, re-mount the app → same quantities and active variants.
-- [ ] Changes without saving are not restored after re-mount.
+- [x] UI test R21/R22: change, save, re-mount the app → same quantities and active variants.
+- [x] Changes without saving are not restored after re-mount.
 
 ## 005 · Responsive & polish (`006-responsive-polish`)
 

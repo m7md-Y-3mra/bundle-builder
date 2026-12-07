@@ -196,10 +196,10 @@ changes.
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T017 [P] Run quickstart §1: `npm run lint && npm run typecheck && npm test && npm run build && npm run format:check`; fix anything that fails (no test loosened). Commit fixes only if any: `fix: …`
-- [ ] T018 Desktop fidelity pass (Constitution I, quickstart §6): `npm run dev`, 1440px, compare the summary with `docs/reference/index.html` side by side with no message showing — Checkout button and Save link at the same positions as on `main` (empty status regions take no space); then check the Checkout message (12px, weight 600, label color, centered, 4px under the button) and the "Saved ✓" / "Couldn’t save" text in the link's italic underlined look. **Commit** any fixes: `fix(review): persistence fidelity pass`
-- [ ] T019 Manual checks by hand: quickstart §3 (save → close tab → open), §4 (no autosave), §5 (broken data, blocked storage), §7 step 3 (screen reader, if one is available; note it in the PR if not). No commit unless a fix is needed.
-- [ ] T020 Tick both Phase 004 "Done when" boxes in `docs/phases.md`; in the PR description list the requirement changes (AGENTS.md, plan "Requirement changes"): `summary.test.tsx` FR-020 test removed (Phase 004 replaces Phase 003 FR-020), `app.test.tsx` status assertion → loading text. **Commit**: `docs: tick phase 004 checklist`
+- [X] T017 [P] Run quickstart §1: `npm run lint && npm run typecheck && npm test && npm run build && npm run format:check`; fix anything that fails (no test loosened). Commit fixes only if any: `fix: …`
+- [X] T018 Desktop fidelity pass (Constitution I, quickstart §6): `npm run dev`, 1440px, compare the summary with `docs/reference/index.html` side by side with no message showing — Checkout button and Save link at the same positions as on `main` (empty status regions take no space); then check the Checkout message (12px, weight 600, label color, centered, 4px under the button) and the "Saved ✓" / "Couldn’t save" text in the link's italic underlined look. **Commit** any fixes: `fix(review): persistence fidelity pass`
+- [X] T019 Manual checks by hand: quickstart §3 (save → close tab → open), §4 (no autosave), §5 (broken data, blocked storage), §7 step 3 (screen reader, if one is available; note it in the PR if not). No commit unless a fix is needed.
+- [X] T020 Tick both Phase 004 "Done when" boxes in `docs/phases.md`; in the PR description list the requirement changes (AGENTS.md, plan "Requirement changes"): `summary.test.tsx` FR-020 test removed (Phase 004 replaces Phase 003 FR-020), `app.test.tsx` status assertion → loading text. **Commit**: `docs: tick phase 004 checklist`
 
 ---
 
