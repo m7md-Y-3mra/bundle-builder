@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import catalogJson from "../../data/catalog.json";
 import { catalogSchema } from "../../shared/catalog-schema";
 import { createInitialState } from "../domain/bundle-reducer";
+import { STORAGE_KEY } from "../domain/persistence";
 import {
   BundleProvider,
   CatalogProvider,
@@ -30,6 +31,39 @@ describe("state providers", () => {
   });
 
   it("D-12: useBundleState starts from createInitialState(catalog)", () => {
+    const { result } = renderHook(() => useBundleState(), { wrapper });
+
+    expect(result.current).toEqual(createInitialState(catalog));
+  });
+
+  it("FR-009: the first render is the saved system (no seed flash)", () => {
+    const quantities = {
+      "wyze-cam-v4:white": 1,
+      "wyze-cam-v4:black": 2,
+      "wyze-sense-hub:default": 1,
+    };
+    const activeVariants = { "wyze-cam-v4": "black" };
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        savedAt: "2026-12-07T10:00:00.000Z",
+        quantities,
+        activeVariants,
+      }),
+    );
+
+    const { result } = renderHook(() => useBundleState(), { wrapper });
+
+    expect(result.current).toEqual(
+      createInitialState(catalog, { quantities, activeVariants }),
+    );
+    expect(result.current.quantities["wyze-cam-pan-v3:white"]).toBeUndefined();
+  });
+
+  it("D-09: invalid saved data starts from the seed", () => {
+    localStorage.setItem(STORAGE_KEY, "{broken");
+
     const { result } = renderHook(() => useBundleState(), { wrapper });
 
     expect(result.current).toEqual(createInitialState(catalog));
