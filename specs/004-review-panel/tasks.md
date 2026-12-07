@@ -52,7 +52,7 @@ non-test code (Principle II).
 
 **Purpose**: confirm the branch starts green (no new tooling is needed in this phase).
 
-- [ ] T001 On branch `004-review-panel`, run `npm run lint && npm run typecheck && npm test && npm run build` and confirm all pass before any change (baseline; no commit)
+- [X] T001 On branch `004-review-panel`, run `npm run lint && npm run typecheck && npm test && npm run build` and confirm all pass before any change (baseline; no commit)
 
 ---
 
@@ -64,9 +64,9 @@ non-test code (Principle II).
 
 ### Catalog D-28
 
-- [ ] T002 Add failing tests to `shared/catalog-schema.test.ts` per [contracts/catalog-changes.md "Tests"](./contracts/catalog-changes.md), next to the existing `imageLayout` tests (lines ~209–220 and ~328): "rejects a product without thumbLayout" (delete the field from a cloned product → issue at `["products", index, "thumbLayout"]`), 'rejects an unknown thumbLayout ("wide")', and "thumbLayout equals data-model §1" asserting `catalog.products.map(({ id, thumbLayout }) => [id, thumbLayout])` equals the 9 pairs in [data-model.md §1](./data-model.md) in catalog order (cam-v4 fill, pan-v3 cover, floodlight fill, doorbell fill, battery fill, cam-unlimited fill, motion-sensor inset-12, hub inset-8, microsd fill). If any hand-built product fixture in that file fails the schema, add `thumbLayout: "fill"` to it
-- [ ] T003 In `shared/catalog-schema.ts` `productSchema`, add required `thumbLayout: z.enum(["fill", "cover", "inset-12", "inset-8"])` right after `imageLayout`, with a `// D-28` comment. Types stay `z.infer`
-- [ ] T004 In `data/catalog.json`, add `"thumbLayout"` after `"imageLayout"` on all 9 products with the values of [contracts/catalog-changes.md "JSON"](./contracts/catalog-changes.md). Run T002 green; commit body notes the schema tests changed because the data shape changed (D-28). **Commit**: `feat(data): review thumbnail presets (D-28)`
+- [X] T002 Add failing tests to `shared/catalog-schema.test.ts` per [contracts/catalog-changes.md "Tests"](./contracts/catalog-changes.md), next to the existing `imageLayout` tests (lines ~209–220 and ~328): "rejects a product without thumbLayout" (delete the field from a cloned product → issue at `["products", index, "thumbLayout"]`), 'rejects an unknown thumbLayout ("wide")', and "thumbLayout equals data-model §1" asserting `catalog.products.map(({ id, thumbLayout }) => [id, thumbLayout])` equals the 9 pairs in [data-model.md §1](./data-model.md) in catalog order (cam-v4 fill, pan-v3 cover, floodlight fill, doorbell fill, battery fill, cam-unlimited fill, motion-sensor inset-12, hub inset-8, microsd fill). If any hand-built product fixture in that file fails the schema, add `thumbLayout: "fill"` to it
+- [X] T003 In `shared/catalog-schema.ts` `productSchema`, add required `thumbLayout: z.enum(["fill", "cover", "inset-12", "inset-8"])` right after `imageLayout`, with a `// D-28` comment. Types stay `z.infer`
+- [X] T004 In `data/catalog.json`, add `"thumbLayout"` after `"imageLayout"` on all 9 products with the values of [contracts/catalog-changes.md "JSON"](./contracts/catalog-changes.md). Run T002 green; commit body notes the schema tests changed because the data shape changed (D-28). **Commit**: `feat(data): review thumbnail presets (D-28)`
 
 ### Shared `Price` review variant (research R-03)
 

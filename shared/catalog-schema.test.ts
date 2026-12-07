@@ -220,6 +220,20 @@ describe("catalogSchema", () => {
       expectIssue(catalog, ["products", index, "imageLayout"], /./);
     });
 
+    it("rejects a product without thumbLayout", () => {
+      const catalog = rawCatalog();
+      const index = catalog.products.findIndex((p) => p.id === "wyze-cam-v4");
+      delete catalog.products[index].thumbLayout;
+      expectIssue(catalog, ["products", index, "thumbLayout"], /./);
+    });
+
+    it('rejects an unknown thumbLayout ("wide")', () => {
+      const catalog = rawCatalog();
+      const index = catalog.products.findIndex((p) => p.id === "wyze-cam-v4");
+      catalog.products[index].thumbLayout = "wide";
+      expectIssue(catalog, ["products", index, "thumbLayout"], /./);
+    });
+
     it.each([
       ["width", 0],
       ["height", -1],
@@ -338,6 +352,22 @@ describe("data/catalog.json content", () => {
       ["wyze-sense-motion-sensor", "square"],
       ["wyze-sense-hub", "square"],
       ["wyze-microsd-256gb", "square"],
+    ]);
+  });
+
+  it("thumbLayout equals data-model §1", () => {
+    expect(
+      catalog.products.map(({ id, thumbLayout }) => [id, thumbLayout]),
+    ).toEqual([
+      ["wyze-cam-v4", "fill"],
+      ["wyze-cam-pan-v3", "cover"],
+      ["wyze-cam-floodlight-v2", "fill"],
+      ["wyze-duo-cam-doorbell", "fill"],
+      ["wyze-battery-cam-pro", "fill"],
+      ["cam-unlimited", "fill"],
+      ["wyze-sense-motion-sensor", "inset-12"],
+      ["wyze-sense-hub", "inset-8"],
+      ["wyze-microsd-256gb", "fill"],
     ]);
   });
 

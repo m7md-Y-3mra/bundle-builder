@@ -50,6 +50,8 @@ export const productSchema = z
     learnMoreUrl: z.string().min(1).optional(),
     image: imageSchema,
     imageLayout: z.enum(["portrait", "portrait-tall", "square"]),
+    // D-28
+    thumbLayout: z.enum(["fill", "cover", "inset-12", "inset-8"]),
     price: cents,
     compareAtPrice: cents.optional(),
     badge: z.string().min(1).optional(),
