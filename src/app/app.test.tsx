@@ -57,11 +57,6 @@ describe("App", () => {
     render(<App />);
 
     const main = await screen.findByRole("main");
-    const title = within(main).getByRole("heading", {
-      level: 1,
-      name: "Build your security system",
-    });
-    expect(title).toHaveClass("visually-hidden");
     expect(
       within(main).getByRole("button", { name: "Choose your cameras" }),
     ).toBeInTheDocument();
@@ -75,6 +70,30 @@ describe("App", () => {
       screen.queryByText("Loading your security system…"),
     ).not.toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("D-33: one page heading from the catalog", async () => {
+    vi.mocked(fetchCatalog).mockResolvedValue(catalog);
+
+    render(<App />);
+
+    const main = await screen.findByRole("main");
+    const headings = within(main).getAllByRole("heading", { level: 1 });
+    expect(headings).toHaveLength(1);
+    expect(headings[0]).toHaveAccessibleName("Let’s get started!");
+
+    cleanup();
+    vi.mocked(fetchCatalog).mockResolvedValue({
+      ...catalog,
+      settings: { ...catalog.settings, pageTitle: "Hello" },
+    });
+
+    render(<App />);
+
+    const nextMain = await screen.findByRole("main");
+    const nextHeadings = within(nextMain).getAllByRole("heading", { level: 1 });
+    expect(nextHeadings).toHaveLength(1);
+    expect(nextHeadings[0]).toHaveAccessibleName("Hello");
   });
 });
 

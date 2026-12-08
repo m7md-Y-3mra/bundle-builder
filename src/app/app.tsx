@@ -21,7 +21,7 @@ export function App() {
     <CatalogProvider catalog={state.catalog}>
       <BundleProvider>
         <main className={styles.page}>
-          <h1 className="visually-hidden">Build your security system</h1>
+          <h1 className={styles.heading}>{state.catalog.settings.pageTitle}</h1>
           <Builder />
           <ReviewPanel />
         </main>
