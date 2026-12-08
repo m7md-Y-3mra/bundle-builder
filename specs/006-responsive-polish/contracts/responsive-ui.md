@@ -41,7 +41,7 @@ token from `src/styles/tokens.css`.
 | Body | 205px | 100% | `flex: 1 1 0; min-width: 0; max-width: 205px` |
 | Title / description | 16px / 12px | — | — |
 | Chips | 63px, wrap (never wraps at desktop widths) | wrap | wrap |
-| Footer | stepper + price, gap 10px, `flex-wrap: wrap` (wraps only when it does not fit) | — | — (the plan card wraps below ~338px: price under the stepper, right-aligned) |
+| Footer | stepper + price, gap 10px, `flex-wrap: wrap` (wraps only when it does not fit; the price is `flex: 1 1 auto` so it can wrap) | — | — (the plan card wraps below ~338px: price under the stepper, right-aligned) |
 
 ## Review panel
 
@@ -53,7 +53,7 @@ token from `src/styles/tokens.css`.
 | Title | `--fs-22`, nowrap | — | `--fs-22`, wraps |
 | Intro text | `--fs-14` | — (D-34) | `--fs-12` |
 | Line name | `--fs-14` | — | `--fs-12`, letter-spacing `--ls-item` |
-| Line price | row | — | column, right-aligned, gap 0, `--fs-12` |
+| Line price | column (compare-at above price), right-aligned, `--fs-14` | — | `--fs-12`, gap 0 |
 | Plan name | `--fs-16`, icon 20×23.7 | — | `--fs-14`, letter-spacing −0.028px, icon 14×17 |
 | Summary totals | one row | — | wrap, gap 8px |
 
