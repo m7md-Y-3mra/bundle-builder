@@ -395,6 +395,9 @@ Each decision links to the open question in `docs/brief.md` (§7).
   `"row"` as the only value, so Phase 005 adds `"stacked"` without changing the component's API.
 - **Why:** Keeps Phase 002 on its "Done when" (desktop fidelity). The tablet look can only be checked
   with the tablet breakpoint, which Phase 005 builds.
+- **Amended 2026-12-08 (Phase 005 planning):** the layout switches with CSS media queries only; the card has
+  one markup for row and stacked, and the `layout` prop is removed. A prop would need `matchMedia` in JS (a
+  second source of breakpoints and a risk of a wrong first frame); the stacked card shows the same elements.
 
 ---
 
@@ -484,6 +487,9 @@ Each decision links to the open question in `docs/brief.md` (§7).
   The tablet range (769–1195px) uses `page-2.html`'s ≤1024px rules throughout: review panel below the
   builder, review details and summary stacked, stacked cards in a 3-column grid, page padding 49px 20px.
   `page-2.html`'s wider rules (5-column grid, details and summary side by side) are not used.
+- **Scrollbar:** media queries count a classic scrollbar (~15px), the layout does not. The desktop builder
+  column is `minmax(0, 768px)`, so near 1196px it may lose up to one scrollbar width instead of overflowing;
+  at 1440px nothing changes.
 - **Why:** 1024px in the reference HTML is a conventional number, not a property of this design; the real
   switch point is the two-column layout's own minimum width. One tablet rule set for the whole range is
   simpler than a shrinking desktop, and five stacked cards at 1025–1195px would be too narrow for three chips.
@@ -550,3 +556,25 @@ Each decision links to the open question in `docs/brief.md` (§7).
 - **Why:** Easier taps with zero visual difference from the design (Constitution I).
 - **Rejected:** design sizes only (hard to tap on small phones); visibly larger steppers on phones (changes the
   design).
+
+## D-36 · Stacked card and phone details (extends D-24, D-26, D-34)
+
+- **Problem:** `page-2.html` sizes every stacked card differently (designer inconsistency, as D-24 found for
+  the row card), and a few phone details have no reference value.
+- **Decision (one rule for every card):**
+
+  | Item                      | `page-2.html`                                                                                                 | Rule                                                                 |
+  | ------------------------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+  | Card                      | padding 11px, gap 13px; selected 15px 11px / 19px                                                             | padding 11px, gap 13px for all (D-24: text never moves)              |
+  | Media box                 | Cam v4 full width × ~117px; Pan 143×176 frame; Floodlight full width × 152.1px; Doorbell 152.1²; Battery 101² | full card width × 152px                                              |
+  | Image (all photos square) | 132 / 143 / 166 / 152 / 101px                                                                                 | 152×152px, centered, `object-fit: contain`                           |
+  | Media radius              | Cam v4 / Pan 5px, others 0                                                                                    | from `imageLayout`: `portrait` 5px, others 0 (as D-23)               |
+  | Title / description       | 18 / 14px (4 cards), 16 / 12px (Floodlight)                                                                   | 16 / 12px — desktop sizes; D-34's "sizes only shrink" covers cards   |
+  | Body / footer             | 100% (Battery 205px); footer gap 10 or 46px                                                                   | 100%; gap 10px (D-24)                                                |
+  | Phone footer (no ref.)    | —                                                                                                             | wraps: the price goes under the stepper when it does not fit (320px) |
+  | Phone step icon           | `page-3.html`: 20, 24×25, 21.6, 18×20px                                                                       | image scaled by 20/26 in a 20px box: 20, 20×20.8, 21.2, 15×16.5px    |
+
+- **Why:** One data-free rule, like D-24. 152px is the value two of the five cards share; square photos fill
+  a square image box exactly. Without the footer wrap the price is clipped at 320px (FR-010).
+- **Rejected:** per-card values (styling with no product meaning in data); `page-2.html` text sizes (text
+  grows when the screen narrows).
