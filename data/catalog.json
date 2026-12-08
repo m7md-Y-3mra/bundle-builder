@@ -263,6 +263,7 @@
     "activeVariants": { "wyze-cam-v4": "white", "wyze-cam-pan-v3": "white" }
   },
   "settings": {
+    "pageTitle": "Let’s get started!",
     "financingMonths": 12,
     "maxQuantityPerLine": 10,
     "shipping": {

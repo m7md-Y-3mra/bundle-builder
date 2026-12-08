@@ -15,8 +15,9 @@ export function useStep({
     labelId,
     titleId: `${base}-title`,
     statusId,
-    // A collapsed status holds only the caret; pointing at it would add a trailing space.
-    describedBy: open ? `${labelId} ${statusId}` : labelId,
+    // D-04: the count is read on every step and at every width (on collapsed steps above the
+    // phone it is only hidden visually).
+    describedBy: `${labelId} ${statusId}`,
     regionId: `${base}-region`,
     caretSrc: open ? CARET_UP_SRC : CARET_DOWN_SRC,
     // Only the wrapper's own row animation ends a collapse; card and button transitions bubble.

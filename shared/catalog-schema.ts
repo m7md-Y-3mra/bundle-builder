@@ -68,6 +68,8 @@ export const productSchema = z
   );
 
 export const settingsSchema = z.object({
+  /** The page h1 (D-33). */
+  pageTitle: z.string().min(1),
   financingMonths: z.int().min(1),
   maxQuantityPerLine: z.int().min(1),
   shipping: z.object({

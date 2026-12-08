@@ -1,8 +1,60 @@
 .page {
   display: grid;
-  grid-template-columns: var(--builder-width) var(--review-width);
+  /* minmax: near 1196px a classic scrollbar is counted by media queries but not by the layout; the
+     builder may lose up to one scrollbar width instead of overflowing (D-31, research R-03). */
+  grid-template-columns: minmax(0, var(--builder-width)) var(--review-width);
   justify-content: center;
   align-items: start;
   column-gap: var(--space-29);
   padding: var(--space-49) 0;
+}
+
+/* D-33: the page h1, visually hidden on desktop and tablet (same rules as .visually-hidden in
+   src/styles/global.css). */
+.heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* D-31: tablet + phone */
+@media (width <= 1195px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--builder-review-gap);
+    padding: var(--space-49) var(--space-20);
+  }
+}
+
+/* D-31: phone (page padding 0; the row gap stays from the 1195px block); D-33 heading from
+   page-3.html .page__title */
+@media (width <= 768px) {
+  .page {
+    padding: 0;
+  }
+
+  .heading {
+    position: static;
+    width: var(--hero-width);
+    max-width: calc(100% - 42px);
+    height: auto;
+    margin: 0 auto calc(var(--space-20) - var(--builder-review-gap));
+    padding: var(--space-31) 0 0;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+    justify-self: center;
+    color: var(--color-ink);
+    font-size: var(--fs-hero);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.064px; /* page-3.html value, no token */
+    text-align: center;
+  }
 }

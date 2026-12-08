@@ -47,12 +47,10 @@ export function Step({
               </span>
             </span>
             <span id={view.statusId} className={styles.status}>
-              {open && (
-                <>
-                  <span>{selectedCount}</span>
-                  {" selected"}
-                </>
-              )}
+              <span className={styles.count}>
+                <span>{selectedCount}</span>
+                {" selected"}
+              </span>
               <img src={view.caretSrc} alt="" width={12} height={12} />
             </span>
           </button>

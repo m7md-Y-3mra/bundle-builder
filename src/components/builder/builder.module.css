@@ -1,7 +1,8 @@
 /* Ports .builder (docs/reference/index.html lines 126–131) and .product-grid* (lines 241–254).
    D-24: every row stretches (reference .product-grid__row--stretch), so cards in a row share a height.
    .single is the .product-card--single width (lines 273–277) on a wrapper owned by the builder
-   (research R-07); the card inside fills it. */
+   (research R-07); the card inside fills it. The lone card sits inside .grid as its last child
+   (research R-04), centered with align-self; the grid's 15px gap is the step body's former gap. */
 .root {
   display: flex;
   flex-direction: column;
@@ -26,6 +27,33 @@
 .single {
   display: flex;
   flex: 0 0 auto;
+  align-self: center;
   width: 360px;
   max-width: 100%;
+}
+
+/* D-31: tablet only; R-04: every card is a grid item */
+@media (768px < width <= 1195px) {
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-15);
+  }
+
+  .row,
+  .single {
+    display: contents;
+  }
+}
+
+/* D-31: phone; D-32 one card per row (index.html <=768px) */
+@media (width <= 768px) {
+  .row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .single {
+    width: 100%;
+  }
 }

@@ -1,0 +1,7 @@
+/* Keyboard focus ring: ports `button:focus-visible, a:focus-visible` from the Review section of
+   docs/reference/index.html. Kept out of global.css, which mirrors only the reference's Base block. */
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--color-purple);
+  outline-offset: 2px;
+}

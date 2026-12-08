@@ -395,6 +395,9 @@ Each decision links to the open question in `docs/brief.md` (§7).
   `"row"` as the only value, so Phase 005 adds `"stacked"` without changing the component's API.
 - **Why:** Keeps Phase 002 on its "Done when" (desktop fidelity). The tablet look can only be checked
   with the tablet breakpoint, which Phase 005 builds.
+- **Amended 2026-12-08 (Phase 005 planning):** the layout switches with CSS media queries only; the card has
+  one markup for row and stacked, and the `layout` prop is removed. A prop would need `matchMedia` in JS (a
+  second source of breakpoints and a risk of a wrong first frame); the stacked card shows the same elements.
 
 ---
 
@@ -469,3 +472,120 @@ Each decision links to the open question in `docs/brief.md` (§7).
   fallback to the seed, with no message.
 - **Why:** A shopper must not believe a failed save worked. Reusing the text swap adds no new element.
 - **Rejected:** no feedback (silent data loss); a separate error banner (new UI for a rare case).
+
+---
+
+# Responsive layout
+
+## D-31 · Tablet breakpoint at 1195px (amends AGENTS.md breakpoints)
+
+- **Problem:** The desktop layout is a fixed 768px builder + 29px gap + 399px review = 1196px. With the
+  reference's 1024px tablet breakpoint, every width from 1025px to 1195px scrolls sideways (the reference
+  `index.html` has the same bug), which fails Phase 005's "no horizontal scroll from 1440 down to 320px".
+- **Decision:** The tablet layout starts where the desktop layout stops fitting. Breakpoints:
+  **tablet = `max-width: 1195px`**, **phone = `max-width: 768px`**; desktop (≥ 1196px) is the default.
+  The tablet range (769–1195px) uses `page-2.html`'s ≤1024px rules throughout: review panel below the
+  builder, review details and summary stacked, stacked cards in a 3-column grid, page padding 49px 20px.
+  `page-2.html`'s wider rules (5-column grid, details and summary side by side) are not used.
+- **Scrollbar:** media queries count a classic scrollbar (~15px), the layout does not. The desktop builder
+  column is `minmax(0, 768px)`, so near 1196px it may lose up to one scrollbar width instead of overflowing;
+  at 1440px nothing changes.
+- **Why:** 1024px in the reference HTML is a conventional number, not a property of this design; the real
+  switch point is the two-column layout's own minimum width. One tablet rule set for the whole range is
+  simpler than a shrinking desktop, and five stacked cards at 1025–1195px would be too narrow for three chips.
+- **Effect:** AGENTS.md, `docs/structure.md`, `docs/phases.md`, the add-component skill and constitution
+  Principle I name 1195px instead of 1024px.
+- **Rejected:** keep 1024px and shrink the desktop builder column (cards one per row, a fourth look that no
+  frame shows); keep 1024px as is (sideways scroll on common laptop and tablet-landscape widths).
+
+## D-32 · Row cards on phones (extends D-26)
+
+- **Problem:** The references disagree at ≤768px: `page-2.html` keeps stacked cards (image on top) in one
+  column; `index.html` uses row cards (image left) in one column. The phone frame shows no open step.
+- **Decision:** At ≤768px cards use the **row** layout, one per row, with `index.html`'s ≤768px card rules:
+  the text column is at most 205px and may shrink below it on narrower screens; the image keeps its preset
+  size (D-23); chips wrap to a second line when they do not fit (e.g. Cam v4's three chips at 320px). Stacked
+  cards are used only in the tablet range (D-31).
+- **Why:** At 390px the text column is ~204px (design: 205px), so the card is close to its desktop size, and
+  the page is about half as long as with stacked cards.
+- **Rejected:** stacked cards on phones (`page-2.html` ≤768px): full-width images make every card tall.
+
+## D-33 · Page heading "Let’s get started!"
+
+- **Problem:** The phone frame shows a visible heading "Let’s get started!"; the desktop and tablet frames
+  show none. Phase 001 added a visually hidden h1 "Build your security system", which is in no frame.
+- **Decision:** One h1 at every width, text **"Let’s get started!"** from the catalog data. Visually hidden
+  above 768px; visible at ≤768px with the phone frame's `.page__title` look (`page-3.html`). It replaces
+  "Build your security system"; the app test that checks the heading changes because the requirement changed.
+- **Why:** Matches all three frames (Constitution I) with one heading for the page outline at every width.
+  Copy is data, not markup (Constitution II).
+- **Rejected:** a phone-only heading with a second hidden one (two h1s, two texts); no visible heading on
+  phones (differs from the phone frame).
+
+## D-34 · Which reference value wins at each width (extends D-31)
+
+- **Problem:** Besides the layout, the three reference files disagree on sizes and details at small widths.
+  Following the range's file blindly makes some headings grow when the screen shrinks.
+- **Decision:** The range's reference file wins (D-31, D-32), except:
+
+  | Item                           | Reference for the range                     | Rule                                                |
+  | ------------------------------ | ------------------------------------------- | --------------------------------------------------- |
+  | Step title / icon on tablet    | `page-2.html`: 28px / 30px                  | desktop 22px / 26px; phone 18px / 20px              |
+  | Review title / intro on tablet | `page-2.html`: 28px / 16px                  | desktop sizes                                       |
+  | "Review" label on tablet       | `page-2.html`: none                         | shown at every width (as desktop and phone)         |
+  | Review panel corners on phone  | `page-2.html` ≤768px: 10px radius           | square, as `page-3.html`                            |
+  | Page side padding on phone     | —                                           | none; cards sit 15px from the screen edge           |
+  | Open step background on phone  | 10px radius                                 | square (edge to edge, as the phone frame)           |
+  | Tablet row with fewer cards    | —                                           | cards keep the column width; row stays partly empty |
+  | Tablet columns at 769–1195px   | `page-2.html`: 5 above 1024px, 3 at ≤1024px | 3 across the whole range; chips wrap if needed      |
+
+- **Why:** Sizes only ever shrink as the screen narrows, and the panels look the same in every layout. Edge to
+  edge on phones gives the row card its ~205px text column at 390px (D-32).
+- **Rejected:** `page-2.html` sizes on tablet (the header jumps up at 1195px); stretched cards in short rows
+  (a single card ~700px wide).
+
+## D-35 · Touch hit areas
+
+- **Problem:** Steppers are 20×20px in every reference, well under the common 44px tap guideline; R27 asks for
+  "usable" down to a phone.
+- **Decision:** Only under `@media (pointer: coarse)`, at any width, the tappable area grows without changing
+  the look: stepper buttons to **44×44px** (12px per side; the card buttons are 40px apart, the review buttons
+  32px); chips grow in **height only**, **9px up and 2px down (37px)**, not in width (they are 6px apart). A
+  grown hit area never overlaps another control's: on cards with chips the chip row ends 14px above the card
+  stepper buttons, so 2px + 12px fit exactly; where chips wrap to two lines on touch, the row gap becomes 11px
+  (2 + 9), a visible change only in that case. The card's `overflow: hidden` clips 3px of the "−" button's left
+  growth. `::before` is placed from the padding box, so its inset adds each control's border width (2px on the
+  card "−" and muted "+", 0.5px on chips) to reach these distances past the visible edge. With a fine pointer (mouse) nothing changes.
+- **Amended 2026-12-08 (planning):** the first version gave chips 44px; with 44×44 card steppers that overlaps by
+  7px. Steppers keep the full size (pressed repeatedly); 37px chips are far above WCAG 2.5.8's 24px minimum.
+- **Why:** Easier taps with zero visual difference from the design (Constitution I).
+- **Rejected:** design sizes only (hard to tap on small phones); visibly larger steppers on phones (changes the
+  design).
+
+## D-36 · Stacked card and phone details (extends D-24, D-26, D-34)
+
+- **Problem:** `page-2.html` sizes every stacked card differently (designer inconsistency, as D-24 found for
+  the row card), and a few phone details have no reference value.
+- **Decision (one rule for every card):**
+
+  | Item                      | `page-2.html`                                                                                                 | Rule                                                                                                                                                                |
+  | ------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | Card                      | padding 11px, gap 13px; selected 15px 11px / 19px                                                             | padding 11px, gap 13px for all (D-24: text never moves)                                                                                                             |
+  | Media box                 | Cam v4 full width × ~117px; Pan 143×176 frame; Floodlight full width × 152.1px; Doorbell 152.1²; Battery 101² | full card width × 152px                                                                                                                                             |
+  | Image (all photos square) | 132 / 143 / 166 / 152 / 101px                                                                                 | 152×152px, centered, `object-fit: contain`                                                                                                                          |
+  | Media radius              | Cam v4 / Pan 5px, others 0                                                                                    | from `imageLayout`: `portrait` 5px, others 0 (as D-23)                                                                                                              |
+  | Title / description       | 18 / 14px (4 cards), 16 / 12px (Floodlight)                                                                   | 16 / 12px — desktop sizes; D-34's "sizes only shrink" covers cards                                                                                                  |
+  | Body                      | 100% (Battery 205px)                                                                                          | 100%                                                                                                                                                                |
+  | Footer gap                | 10px selected, 46px unselected                                                                                | 10px on every card at every width (already D-24); the price block is `flex: 1`, right-aligned                                                                       |
+  | Footer wrap               | — (no reference value)                                                                                        | `flex-wrap: wrap` at every width: wraps only when the content does not fit (in practice the plan card below ~338px); the price block stays `flex: 1`, right-aligned |
+  | Phone step icon           | `page-3.html`: 20, 24×25, 21.6, 18×20px                                                                       | image scaled by 20/26 in a 20px box: 20, 20×20.8, 21.2, 15×16.5px                                                                                                   |
+
+- **Why:** One data-free rule, like D-24. 152px is the value two of the five cards share; square photos fill
+  a square image box exactly. With the 10px footer gap the price sits where the 46px gap put it on desktop
+  (80 + 10 + 115px vs 80 + 46 + 79px in a 205px footer), and product prices (~50px) fit the 154px text
+  column at 320px (80 + 10 + 50px): one footer rule, no phone-only footer layout. The plan card's
+  "$12.99/mo" (~80px) needs 170px, so below a ~338px viewport its price wraps under the stepper instead of being
+  clipped (FR-010).
+- **Rejected:** per-card values (styling with no product meaning in data); `page-2.html` text sizes (text
+  grows when the screen narrows); breaking the price after "/" (the price splits); accepting the clipped
+  "/mo" below 338px (breaks FR-010).

@@ -1,4 +1,5 @@
-/* Ported from docs/reference/index.html .product-card* (lines 256–376), row layout only (D-26).
+/* Ported from docs/reference/index.html .product-card* (lines 256–376). One markup for every width:
+   row and stacked layouts are switched by media queries (D-26 amended, D-36).
    D-23: one image box preset per imageLayout (.portrait / .portraitTall / .square).
    D-24: image–text gap 13px on every card (no 19px on selected cards), body 205px fixed (no
    --fluid), footer gap 10px (no --wide), chips are a sibling of .info. The single-width wrapper
@@ -126,9 +127,59 @@
   text-decoration-skip-ink: none;
 }
 
+/* D-36: wraps only when stepper + price do not fit (the plan card below ~338px). */
 .footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: stretch;
   gap: var(--space-10);
   width: 100%;
+}
+
+/* D-31: tablet only; D-36 stacked card */
+@media (768px < width <= 1195px) {
+  /* page-2.html .product-card; content centered in a stretched cell */
+  .root {
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+  }
+
+  .portrait,
+  .portraitTall,
+  .square {
+    width: 100%;
+    height: 152px;
+  }
+
+  .media .image {
+    top: 0;
+    left: 50%;
+    width: 152px;
+    height: 152px;
+    translate: -50% 0;
+    object-fit: contain;
+  }
+
+  .body {
+    width: 100%;
+  }
+}
+
+/* D-31: phone; D-32 row card (index.html <=768px .product-card__body): the text column may shrink
+   below 205px */
+@media (width <= 768px) {
+  /* index.html <=768px .product-card: in a column .row a zero flex basis would apply to the
+     height and collapse the card. */
+  .root {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  .body {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    max-width: 205px;
+  }
 }

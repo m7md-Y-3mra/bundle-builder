@@ -73,7 +73,7 @@ Full requirements: `docs/brief.md` (R1–R27, D1–D4). Every decision: `docs/de
 - CSS Modules only, one file per component. Use tokens from `src/styles/tokens.css`; never hard-code a
   color or font size.
 - Conditional classes with `clsx`.
-- Breakpoints: `max-width: 1024px` (tablet), `max-width: 768px` (phone). Desktop is the default.
+- Breakpoints: `max-width: 1195px` (tablet), `max-width: 768px` (phone). Desktop (≥ 1196px) is the default (D-31).
 
 ### Accessibility
 

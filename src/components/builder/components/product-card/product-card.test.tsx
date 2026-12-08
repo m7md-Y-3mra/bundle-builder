@@ -45,7 +45,7 @@ function renderCard(productId: string, cardCatalog: Catalog = catalog) {
   render(
     <CatalogProvider catalog={cardCatalog}>
       <BundleProvider>
-        <ProductCard productId={productId} layout="row" />
+        <ProductCard productId={productId} />
         <BundleProbe />
       </BundleProvider>
     </CatalogProvider>,

@@ -262,6 +262,26 @@ describe("catalogSchema", () => {
       expect(catalogSchema.safeParse(catalog).success).toBe(true);
     });
   });
+
+  describe("D-33: settings.pageTitle", () => {
+    /** The catalog as plain JSON, so the field can be removed or emptied. */
+    const rawCatalog = () =>
+      structuredClone(catalogJson) as unknown as {
+        settings: Record<string, unknown>;
+      };
+
+    it("D-33: rejects a catalog without settings.pageTitle", () => {
+      const catalog = rawCatalog();
+      delete catalog.settings.pageTitle;
+      expectIssue(catalog, ["settings", "pageTitle"], /./);
+    });
+
+    it("D-33: rejects an empty settings.pageTitle", () => {
+      const catalog = rawCatalog();
+      catalog.settings.pageTitle = "";
+      expectIssue(catalog, ["settings", "pageTitle"], /./);
+    });
+  });
 });
 
 describe("data/catalog.json content", () => {
@@ -390,6 +410,10 @@ describe("data/catalog.json content", () => {
       ["wyze-cam-v4:black", 23, 22],
       ["wyze-cam-floodlight-v2:white", 24, 25],
     ]);
+  });
+
+  it("D-33: settings.pageTitle is Let’s get started!", () => {
+    expect(catalog.settings.pageTitle).toBe("Let’s get started!");
   });
 
   it("seed equals data-model §2", () => {

@@ -11,7 +11,7 @@ Target: everything merged by **2026-12-10**, submit on **2026-12-11**.
 | 002   | `003-builder`           | Accordion, step header, product card, chips, stepper, Next   | R1–R14, R26               | D-03–D-07, D-23–D-26                               | Mon 7  |
 | 003   | `004-review-panel`      | Review groups and lines, synced steppers, summary            | R15–R20, R26              | D-02, D-08, D-16, D-27, D-28                       | Tue 8  |
 | 004   | `005-persistence`       | Save link, restore on load, Checkout placeholder             | R20–R22                   | D-09                                               | Tue 8  |
-| 005   | `006-responsive-polish` | Tablet + phone layouts, fidelity pass, README                | R26, R27, D1–D4           | D-04                                               | Wed 9  |
+| 005   | `006-responsive-polish` | Tablet + phone layouts, fidelity pass, README                | R26, R27, D1–D4           | D-04, D-31–D-36                                    | Wed 9  |
 | 006   | `007-api-deploy`        | Hono API, Vercel deploy (bonus)                              | R25                       | D-13, D-15                                         | Thu 10 |
 
 ---
@@ -80,15 +80,16 @@ Checkout → simple confirmation (dialog or inline message, no navigation).
 
 ## 005 · Responsive & polish (`006-responsive-polish`)
 
-**Build:** ≤1024px review below builder, cards in a grid with the stacked card layout (`page-2.html`, D-26). ≤768px single column, phone
-sizes (`page-3.html`), collapsed-step counts (D-04). README: live link, run steps, decisions summary,
-tradeoffs, not done.
+**Build:** ≤1195px review below builder, cards in a grid with the stacked card layout (`page-2.html`, D-26, D-31). ≤768px single
+column, row cards (D-32), phone sizes (`page-3.html`), collapsed-step counts (D-04), page heading (D-33), touch hit areas (D-35).
+README: run steps, decisions summary, tradeoffs, not done, how it was built (live link added in 006).
+`docs/fidelity-checklist.md`.
 
 **Done when:**
 
-- [ ] No horizontal scroll from 1440 down to 320px.
-- [ ] Manual fidelity checklist at 1440 ticked (spacing, type, colors, radii, all states).
-- [ ] README complete; a clean clone runs with the README steps only.
+- [x] No horizontal scroll from 1440 down to 320px.
+- [x] Manual fidelity checklist at 1440 ticked (spacing, type, colors, radii, all states).
+- [x] README complete; a clean clone runs with the README steps only.
 
 ## 006 · API & deploy — bonus (`007-api-deploy`)
 

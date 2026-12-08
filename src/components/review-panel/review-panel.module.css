@@ -1,6 +1,6 @@
 /* Ported from docs/reference/index.html .review, .review__label, .review__body, .review__intro,
-   .review__title, .review__text, .review__groups (lines 496–549). Tablet/phone rules come in
-   Phase 005. */
+   .review__title, .review__text, .review__groups (lines 496–549). Tablet/phone rules live in the
+   media blocks below (D-31). */
 .root {
   display: flex;
   flex-direction: column;
@@ -60,4 +60,30 @@
   flex-direction: column;
   gap: var(--space-10);
   width: 100%;
+}
+
+/* D-31: tablet + phone */
+@media (width <= 1195px) {
+  .root {
+    width: 100%;
+  }
+
+  .body {
+    width: 100%;
+  }
+}
+
+/* D-31: phone (D-34; page-2.html <=768px): square panel, the title wraps, 12px intro */
+@media (width <= 768px) {
+  .root {
+    border-radius: 0;
+  }
+
+  .title {
+    white-space: normal;
+  }
+
+  .text {
+    font-size: var(--fs-12);
+  }
 }

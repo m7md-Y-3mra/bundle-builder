@@ -1,8 +1,10 @@
 /* Ported from docs/reference/index.html .swatches, .swatch, .swatch--selected, .swatch__img
    (lines 377–414). D-24: every chip is 63px wide, default padding, square thumbnails.
    D-23: no overflow: hidden — a 28px thumbnail extends 1px past the 26px chip, as in the reference. */
+/* D-32: chips wrap when they do not fit (never at desktop widths: 201px of chips in 205px). */
 .root {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   gap: var(--space-6);
 }
@@ -38,4 +40,26 @@
 .thumb {
   flex-shrink: 0;
   object-fit: cover;
+}
+
+/* D-35: 37px chip hit area (9px up, 2px down), 11px wrapped-row gap */
+@media (pointer: coarse) {
+  .chip {
+    position: relative;
+  }
+
+  /* ::before is placed from the padding box, so each side adds the 0.5px border to reach 9px above
+     and 2px below the visible edge. */
+  .chip::before {
+    content: "";
+    position: absolute;
+    top: -9.5px;
+    bottom: -2.5px;
+    left: -0.5px;
+    right: -0.5px;
+  }
+
+  .root {
+    row-gap: 11px;
+  }
 }

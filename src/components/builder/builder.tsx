@@ -22,26 +22,22 @@ export function Builder() {
             onNext={() => onNext(step.id)}
             onCollapseEnd={() => onCollapseEnd(step.id)}
           >
-            {/* Pairs go in the grid; the lone card is a sibling, centered by the step body
-              (reference lines 885–1026). */}
-            {pairs.length > 0 && (
+            {/* One grid per step: pair rows, then the lone card as the last child (research R-04;
+              reference lines 885–1026). */}
+            {(pairs.length > 0 || single !== undefined) && (
               <div className={styles.grid}>
                 {pairs.map((pair) => (
                   <div key={pair.join()} className={styles.row}>
                     {pair.map((productId) => (
-                      <ProductCard
-                        key={productId}
-                        productId={productId}
-                        layout="row"
-                      />
+                      <ProductCard key={productId} productId={productId} />
                     ))}
                   </div>
                 ))}
-              </div>
-            )}
-            {single !== undefined && (
-              <div className={styles.single}>
-                <ProductCard productId={single} layout="row" />
+                {single !== undefined && (
+                  <div className={styles.single}>
+                    <ProductCard productId={single} />
+                  </div>
+                )}
               </div>
             )}
           </Step>

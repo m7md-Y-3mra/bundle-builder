@@ -159,3 +159,11 @@
   text-decoration: underline;
   text-decoration-skip-ink: none;
 }
+
+/* D-31: phone (D-34; page-2.html <=768px .summary__totals) */
+@media (width <= 768px) {
+  .totals {
+    flex-wrap: wrap;
+    gap: var(--space-8);
+  }
+}
