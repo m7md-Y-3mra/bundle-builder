@@ -258,8 +258,9 @@ UI tests check that no control is removed or renamed by the layout.
 - **Chips wrapped to two lines on a touch screen** (e.g. Cam v4 at 320px): the chips' taller hit areas must not
   overlap the other chip line or the stepper below; the row gap or the growth is limited so no tap lands on two
   controls (D-35).
-- **Mouse on a small screen / touch on a large screen**: hit areas follow the pointer type, not the width; a
-  touch laptop at 1440px gets the larger hit areas, a narrow desktop window with a mouse does not (D-35).
+- **Mouse on a small screen / touch on a large screen**: hit areas follow the primary pointer type, not the
+  width: a tablet at 1440px (touch is its primary pointer) gets the larger hit areas; a narrow desktop window
+  with a mouse, or a touchscreen laptop whose primary pointer is the trackpad, does not (D-35).
 - **Tablet grid row with cards of different heights** (some have chips or a badge, some do not): cards in one
   row share the row's height, as in `page-2.html`.
 - **Window resized while a step is opening or closing**: the animation finishes in the new layout; nothing
@@ -312,7 +313,9 @@ UI tests check that no control is removed or renamed by the layout.
   width rules, so the first frame already shows the right card layout.
 
 - **FR-005**: The desktop two-column layout MUST apply only where it fits (1196px and above, D-31); no
-  shrunken or partly-wrapped desktop layout exists.
+  partly-wrapped desktop layout exists. Near 1196px the builder column MAY lose up to one classic scrollbar
+  width (media queries count the scrollbar, the layout does not), so the page never scrolls sideways; at
+  1440px nothing changes.
 
 **Phone (≤768px)**
 
@@ -399,8 +402,8 @@ UI tests check that no control is removed or renamed by the layout.
 
 ### Measurable Outcomes
 
-- **SC-001**: In a real browser, at each of 1440, 1196, 1195, 1100, 1024, 900, 769, 768, 390, 360 and 320px
-  wide, the page has no sideways scroll, nothing is cut off, and chips, long names and summary totals
+- **SC-001**: In a real browser, at each of 1440, 1196 (also with a classic scrollbar), 1195, 1100, 1024,
+  900, 769, 768, 390, 360 and 320px wide, the page has no sideways scroll, nothing is cut off, and chips, long names and summary totals
   wrap where needed. *(phases.md "Done when" #1; manual, D-14.)*
 - **SC-002**: The 1440px fidelity checklist has every item ticked or marked as an accepted decision; zero
   open mismatches. *(phases.md "Done when" #2.)*
