@@ -1,6 +1,8 @@
 .page {
   display: grid;
-  grid-template-columns: var(--builder-width) var(--review-width);
+  /* minmax: near 1196px a classic scrollbar is counted by media queries but not by the layout; the
+     builder may lose up to one scrollbar width instead of overflowing (D-31, research R-03). */
+  grid-template-columns: minmax(0, var(--builder-width)) var(--review-width);
   justify-content: center;
   align-items: start;
   column-gap: var(--space-29);
