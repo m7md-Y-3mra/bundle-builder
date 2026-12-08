@@ -567,20 +567,24 @@ Each decision links to the open question in `docs/brief.md` (§7).
   the row card), and a few phone details have no reference value.
 - **Decision (one rule for every card):**
 
-  | Item                      | `page-2.html`                                                                                                 | Rule                                                                                          |
-  | ------------------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-  | Card                      | padding 11px, gap 13px; selected 15px 11px / 19px                                                             | padding 11px, gap 13px for all (D-24: text never moves)                                       |
-  | Media box                 | Cam v4 full width × ~117px; Pan 143×176 frame; Floodlight full width × 152.1px; Doorbell 152.1²; Battery 101² | full card width × 152px                                                                       |
-  | Image (all photos square) | 132 / 143 / 166 / 152 / 101px                                                                                 | 152×152px, centered, `object-fit: contain`                                                    |
-  | Media radius              | Cam v4 / Pan 5px, others 0                                                                                    | from `imageLayout`: `portrait` 5px, others 0 (as D-23)                                        |
-  | Title / description       | 18 / 14px (4 cards), 16 / 12px (Floodlight)                                                                   | 16 / 12px — desktop sizes; D-34's "sizes only shrink" covers cards                            |
-  | Body                      | 100% (Battery 205px)                                                                                          | 100%                                                                                          |
-  | Footer gap                | 10px selected, 46px unselected                                                                                | 10px on every card at every width (already D-24); the price block is `flex: 1`, right-aligned |
-  | Phone step icon           | `page-3.html`: 20, 24×25, 21.6, 18×20px                                                                       | image scaled by 20/26 in a 20px box: 20, 20×20.8, 21.2, 15×16.5px                             |
+  | Item                      | `page-2.html`                                                                                                 | Rule                                                                                                                                                                |
+  | ------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | Card                      | padding 11px, gap 13px; selected 15px 11px / 19px                                                             | padding 11px, gap 13px for all (D-24: text never moves)                                                                                                             |
+  | Media box                 | Cam v4 full width × ~117px; Pan 143×176 frame; Floodlight full width × 152.1px; Doorbell 152.1²; Battery 101² | full card width × 152px                                                                                                                                             |
+  | Image (all photos square) | 132 / 143 / 166 / 152 / 101px                                                                                 | 152×152px, centered, `object-fit: contain`                                                                                                                          |
+  | Media radius              | Cam v4 / Pan 5px, others 0                                                                                    | from `imageLayout`: `portrait` 5px, others 0 (as D-23)                                                                                                              |
+  | Title / description       | 18 / 14px (4 cards), 16 / 12px (Floodlight)                                                                   | 16 / 12px — desktop sizes; D-34's "sizes only shrink" covers cards                                                                                                  |
+  | Body                      | 100% (Battery 205px)                                                                                          | 100%                                                                                                                                                                |
+  | Footer gap                | 10px selected, 46px unselected                                                                                | 10px on every card at every width (already D-24); the price block is `flex: 1`, right-aligned                                                                       |
+  | Footer wrap               | — (no reference value)                                                                                        | `flex-wrap: wrap` at every width: wraps only when the content does not fit (in practice the plan card below ~338px); the price block stays `flex: 1`, right-aligned |
+  | Phone step icon           | `page-3.html`: 20, 24×25, 21.6, 18×20px                                                                       | image scaled by 20/26 in a 20px box: 20, 20×20.8, 21.2, 15×16.5px                                                                                                   |
 
 - **Why:** One data-free rule, like D-24. 152px is the value two of the five cards share; square photos fill
   a square image box exactly. With the 10px footer gap the price sits where the 46px gap put it on desktop
   (80 + 10 + 115px vs 80 + 46 + 79px in a 205px footer), and product prices (~50px) fit the 154px text
-  column at 320px (80 + 10 + 50px): one footer rule, no phone-only footer layout.
+  column at 320px (80 + 10 + 50px): one footer rule, no phone-only footer layout. The plan card's
+  "$12.99/mo" (~80px) needs 170px, so below a ~338px viewport its price wraps under the stepper instead of being
+  clipped (FR-010).
 - **Rejected:** per-card values (styling with no product meaning in data); `page-2.html` text sizes (text
-  grows when the screen narrows).
+  grows when the screen narrows); breaking the price after "/" (the price splits); accepting the clipped
+  "/mo" below 338px (breaks FR-010).

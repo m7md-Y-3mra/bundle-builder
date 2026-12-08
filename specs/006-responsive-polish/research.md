@@ -85,8 +85,10 @@ stepper 80 + 10 + price ≤ 81px = 171px fit. At 1195px a column is ~365px.
 - **Fact**: at 390px the body is 205px (360px card − 22px padding − 101px image − 13px gap = 224px, capped).
   At 320px it is ~154px: product cards need 80 + 10 + ≤51 = 141px and fit (down to ~306px). Cam v4's chips wrap
   to two lines (2 + 1).
-- **Open**: the plan card (step 2, Cam Unlimited) needs 80 + 10 + 80 = 170px; below a ~338px viewport its
-  "/mo" would be clipped by the card's `overflow: hidden` (FR-010). Needs the user's choice.
+- **Decision** (user, 2026-12-08; D-36): the plan card (step 2, Cam Unlimited) needs 80 + 10 + 80 = 170px, so
+  below a ~338px viewport its "/mo" would be clipped by the card's `overflow: hidden` (FR-010). The footer gets
+  `flex-wrap: wrap` at every width; it wraps only when the content does not fit. On its own line the price
+  block stays `flex: 1` and right-aligned. Nothing changes where the footer fits (every other card and width).
 
 ## R-07 · Collapsed-step count (D-04) and phone step icons
 
@@ -156,4 +158,5 @@ D-36. Every token needed exists in `tokens.css` (`--fs-hero`, `--hero-width`, `-
   `>=22.12.0`. Clean-clone check: clone into a new temp folder, follow the README literally (the
   `final-check` skill does this at the end).
 - **`docs/fidelity-checklist.md`**: 1440px section (FR-016 items, accepted decisions marked), short 1195 /
-  1024 / 390px section (FR-018), and the SC-001 width table.
+  1024 / 390px section (FR-018), the SC-001 width table, and the line "Plan card at 320px: price below the
+  stepper, right-aligned, nothing cut off".

@@ -26,6 +26,7 @@ open and with step 3 open.
 ## §3 Layouts
 
 - 1195px and 900px: review below, 3-column stacked cards; step 2 shows one card in the first column (D-34).
+- 320px, step 2 open: the plan card's price is under the stepper, right-aligned, nothing cut off (D-36).
 - 768px and 390px: heading "Let’s get started!" visible; row cards one per row; collapsed steps show
   "N selected" + down caret; review panel and open step with square corners.
 - 1196px: desktop two columns; heading hidden.

@@ -41,7 +41,7 @@ token from `src/styles/tokens.css`.
 | Body | 205px | 100% | `flex: 1 1 0; min-width: 0; max-width: 205px` |
 | Title / description | 16px / 12px | — | — |
 | Chips | 63px, wrap (never wraps at desktop widths) | wrap | wrap |
-| Footer | stepper + price, gap 10px | — | — (plan card below ~338px: open, see research R-06) |
+| Footer | stepper + price, gap 10px, `flex-wrap: wrap` (wraps only when it does not fit) | — | — (the plan card wraps below ~338px: price under the stepper, right-aligned) |
 
 ## Review panel
 

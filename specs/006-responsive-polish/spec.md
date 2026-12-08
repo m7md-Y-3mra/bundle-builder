@@ -250,7 +250,8 @@ UI tests check that no control is removed or renamed by the layout.
 - **Collapsed step with no products on a phone**: shows "0 selected" and a down-chevron, the same format as
   the open step's count (D-04).
 - **320px, the narrowest width**: three chips per card wrap to two lines; long titles ("Wyze Sense Hub
-  (Required)", "Wyze MicroSD Card (256GB)") wrap; the review title wraps; nothing is cut off.
+  (Required)", "Wyze MicroSD Card (256GB)") wrap; the review title wraps; the plan card's price ("$12.99/mo")
+  goes under its stepper, right-aligned (below a ~338px screen, D-36); nothing is cut off.
 - **Exactly 1195px / 768px**: the smaller layout applies at the breakpoint itself (1195px = tablet,
   768px = phone); 1196px and 769px use the larger one (D-31).
 - **Tablet grid with fewer products than columns** (step 2 has 1 product, step 3 has 2, step 4 has 1): cards
