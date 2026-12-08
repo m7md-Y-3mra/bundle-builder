@@ -72,3 +72,10 @@
   line-height: 16px;
   letter-spacing: var(--ls-item);
 }
+
+/* D-31: phone (D-34; page-2.html <=768px .review-item__name) */
+@media (width <= 768px) {
+  .name {
+    font-size: var(--fs-12);
+  }
+}

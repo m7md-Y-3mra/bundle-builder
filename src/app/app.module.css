@@ -32,8 +32,13 @@
   }
 }
 
-/* D-31: phone; D-33 heading from page-3.html .page__title */
+/* D-31: phone (page padding 0; the row gap stays from the 1195px block); D-33 heading from
+   page-3.html .page__title */
 @media (width <= 768px) {
+  .page {
+    padding: 0;
+  }
+
   .heading {
     position: static;
     width: var(--hero-width);

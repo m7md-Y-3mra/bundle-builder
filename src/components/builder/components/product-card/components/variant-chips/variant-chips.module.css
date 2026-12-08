@@ -1,8 +1,10 @@
 /* Ported from docs/reference/index.html .swatches, .swatch, .swatch--selected, .swatch__img
    (lines 377–414). D-24: every chip is 63px wide, default padding, square thumbnails.
    D-23: no overflow: hidden — a 28px thumbnail extends 1px past the 26px chip, as in the reference. */
+/* D-32: chips wrap when they do not fit (never at desktop widths: 201px of chips in 205px). */
 .root {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   gap: var(--space-6);
 }

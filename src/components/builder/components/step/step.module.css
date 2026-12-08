@@ -188,3 +188,29 @@
     border: 0;
   }
 }
+
+/* D-31: phone (D-34): label 10px always, 20px icon box (image scaled, research R-07; D-36),
+   18px title, square open step */
+@media (width <= 768px) {
+  .label,
+  .open .label {
+    font-size: var(--fs-10);
+  }
+
+  .icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .icon img {
+    scale: calc(20 / 26);
+  }
+
+  .title {
+    font-size: var(--fs-18);
+  }
+
+  .open {
+    border-radius: 0;
+  }
+}

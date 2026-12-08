@@ -72,3 +72,18 @@
     width: 100%;
   }
 }
+
+/* D-31: phone (D-34; page-2.html <=768px): square panel, the title wraps, 12px intro */
+@media (width <= 768px) {
+  .root {
+    border-radius: 0;
+  }
+
+  .title {
+    white-space: normal;
+  }
+
+  .text {
+    font-size: var(--fs-12);
+  }
+}

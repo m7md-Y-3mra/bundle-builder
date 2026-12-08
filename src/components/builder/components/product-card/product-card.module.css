@@ -127,9 +127,29 @@
   text-decoration-skip-ink: none;
 }
 
+/* D-36: wraps only when stepper + price do not fit (the plan card below ~338px). */
 .footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: stretch;
   gap: var(--space-10);
   width: 100%;
+}
+
+/* D-31: phone; D-32 row card (index.html <=768px .product-card__body): the text column may shrink
+   below 205px */
+@media (width <= 768px) {
+  /* index.html <=768px .product-card: in a column .row a zero flex basis would apply to the
+     height and collapse the card. */
+  .root {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  .body {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    max-width: 205px;
+  }
 }
