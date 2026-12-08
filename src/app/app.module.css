@@ -8,3 +8,12 @@
   column-gap: var(--space-29);
   padding: var(--space-49) 0;
 }
+
+/* D-31: tablet + phone */
+@media (width <= 1195px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--builder-review-gap);
+    padding: var(--space-49) var(--space-20);
+  }
+}
