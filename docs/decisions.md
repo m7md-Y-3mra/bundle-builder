@@ -515,3 +515,38 @@ Each decision links to the open question in `docs/brief.md` (§7).
   Copy is data, not markup (Constitution II).
 - **Rejected:** a phone-only heading with a second hidden one (two h1s, two texts); no visible heading on
   phones (differs from the phone frame).
+
+## D-34 · Which reference value wins at each width (extends D-31)
+
+- **Problem:** Besides the layout, the three reference files disagree on sizes and details at small widths.
+  Following the range's file blindly makes some headings grow when the screen shrinks.
+- **Decision:** The range's reference file wins (D-31, D-32), except:
+
+  | Item                           | Reference for the range                     | Rule                                                |
+  | ------------------------------ | ------------------------------------------- | --------------------------------------------------- |
+  | Step title / icon on tablet    | `page-2.html`: 28px / 30px                  | desktop 22px / 26px; phone 18px / 20px              |
+  | Review title / intro on tablet | `page-2.html`: 28px / 16px                  | desktop sizes                                       |
+  | "Review" label on tablet       | `page-2.html`: none                         | shown at every width (as desktop and phone)         |
+  | Review panel corners on phone  | `page-2.html` ≤768px: 10px radius           | square, as `page-3.html`                            |
+  | Page side padding on phone     | —                                           | none; cards sit 15px from the screen edge           |
+  | Open step background on phone  | 10px radius                                 | square (edge to edge, as the phone frame)           |
+  | Tablet row with fewer cards    | —                                           | cards keep the column width; row stays partly empty |
+  | Tablet columns at 769–1195px   | `page-2.html`: 5 above 1024px, 3 at ≤1024px | 3 across the whole range; chips wrap if needed      |
+
+- **Why:** Sizes only ever shrink as the screen narrows, and the panels look the same in every layout. Edge to
+  edge on phones gives the row card its ~205px text column at 390px (D-32).
+- **Rejected:** `page-2.html` sizes on tablet (the header jumps up at 1195px); stretched cards in short rows
+  (a single card ~700px wide).
+
+## D-35 · Touch hit areas
+
+- **Problem:** Steppers are 20×20px in every reference, well under the common 44px tap guideline; R27 asks for
+  "usable" down to a phone.
+- **Decision:** Only under `@media (pointer: coarse)`, at any width, the tappable area grows without changing
+  the look: stepper buttons to **44×44px** (12px per side; neighbors are ~30px apart, so no overlap); chips
+  grow in **height only**, to 44px, not in width (they are 6px apart). A grown hit area never overlaps another
+  control's: where chips wrap to two lines, the growth or the row gap is limited so no tap lands on two
+  controls. With a fine pointer (mouse) nothing changes.
+- **Why:** Easier taps with zero visual difference from the design (Constitution I).
+- **Rejected:** design sizes only (hard to tap on small phones); visibly larger steppers on phones (changes the
+  design).
