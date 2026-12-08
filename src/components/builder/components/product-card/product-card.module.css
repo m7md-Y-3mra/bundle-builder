@@ -1,4 +1,5 @@
-/* Ported from docs/reference/index.html .product-card* (lines 256–376), row layout only (D-26).
+/* Ported from docs/reference/index.html .product-card* (lines 256–376). One markup for every width:
+   row and stacked layouts are switched by media queries (D-26 amended, D-36).
    D-23: one image box preset per imageLayout (.portrait / .portraitTall / .square).
    D-24: image–text gap 13px on every card (no 19px on selected cards), body 205px fixed (no
    --fluid), footer gap 10px (no --wide), chips are a sibling of .info. The single-width wrapper

@@ -4,8 +4,6 @@ import type { VariantChip } from "./components/variant-chips";
 
 export type ProductCardProps = {
   productId: string;
-  /** "stacked" is added in Phase 005 (D-26). */
-  layout: "row";
 };
 
 /** CSS module class of each `imageLayout` preset (D-23). */

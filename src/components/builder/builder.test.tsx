@@ -396,14 +396,15 @@ describe("Builder", () => {
     expect(within(getStepRegion(0)).getAllByRole("article")).toHaveLength(5);
   });
 
-  it("step 1 rows: 2 + 2 + 1 with the last card in the single-width wrapper", () => {
+  it("R-04: step 1 has one grid holding rows 2 + 2 and the single-width wrapper last", () => {
     renderBuilder();
 
     const region = getStepRegion(0);
-    const grid = region.querySelector(`.${styles.grid}`);
-    expect(grid).not.toBe(null);
+    const grids = region.querySelectorAll(`.${styles.grid}`);
+    expect(grids).toHaveLength(1);
+    const grid = grids[0] as HTMLElement;
 
-    const rows = Array.from(grid?.querySelectorAll(`.${styles.row}`) ?? []).map(
+    const rows = Array.from(grid.querySelectorAll(`.${styles.row}`)).map(
       (row) => within(row as HTMLElement).getAllByRole("article").length,
     );
     expect(rows).toEqual([2, 2]);
@@ -411,7 +412,8 @@ describe("Builder", () => {
     const singles = region.querySelectorAll(`.${styles.single}`);
     expect(singles).toHaveLength(1);
     const single = singles[0] as HTMLElement;
-    expect(grid?.contains(single)).toBe(false);
+    expect(grid.contains(single)).toBe(true);
+    expect(grid.lastElementChild).toBe(single);
     expect(within(single).getAllByRole("article")).toHaveLength(1);
     const lastProduct = catalog.products
       .filter((product) => product.stepId === catalog.steps[0]?.id)
@@ -502,9 +504,11 @@ describe("Builder", () => {
     await user.click(getHeader(3));
     const region = getStepRegion(3);
 
-    expect(region.querySelector(`.${styles.grid}`)).toBe(null);
+    const grid = region.querySelector(`.${styles.grid}`);
+    expect(grid).not.toBe(null);
     const singles = region.querySelectorAll(`.${styles.single}`);
     expect(singles).toHaveLength(1);
+    expect(grid?.contains(singles[0] as HTMLElement)).toBe(true);
     const articles = within(singles[0] as HTMLElement).getAllByRole("article");
     expect(articles).toHaveLength(1);
     expect(articles[0]).toBe(getCard(3, "Wyze MicroSD Card (256GB)"));
