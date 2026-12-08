@@ -87,9 +87,9 @@ README: run steps, decisions summary, tradeoffs, not done, how it was built (liv
 
 **Done when:**
 
-- [ ] No horizontal scroll from 1440 down to 320px.
+- [x] No horizontal scroll from 1440 down to 320px.
 - [ ] Manual fidelity checklist at 1440 ticked (spacing, type, colors, radii, all states).
-- [ ] README complete; a clean clone runs with the README steps only.
+- [x] README complete; a clean clone runs with the README steps only.
 
 ## 006 · API & deploy — bonus (`007-api-deploy`)
 

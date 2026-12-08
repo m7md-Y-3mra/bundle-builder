@@ -49,7 +49,7 @@ task that makes it pass. No domain function changes.
 
 **Purpose**: a desktop baseline to compare against (SC-007).
 
-- [ ] T001 Record the 1440px baseline (quickstart §0): `npm run dev`, 1440×900, cleared `localStorage`, step 1
+- [x] T001 Record the 1440px baseline (quickstart §0): `npm run dev`, 1440×900, cleared `localStorage`, step 1
   open; note DevTools boxes (x, y, width, height) of `main`, each step `section`, each step-1 card
   (`article`), the Battery Cam Pro card, the review `aside` and the summary; take a full-page screenshot.
   Keep both outside the repo (e.g. the session scratchpad). No commit.
@@ -61,29 +61,29 @@ task that makes it pass. No domain function changes.
 **Purpose**: one card markup at every width and one grid container per step (research R-01, R-04), and the
 shared one-column page (FR-003). US1 and US2 both need these.
 
-- [ ] T002 Update tests for the grid structure in `src/components/builder/builder.test.tsx`: replace
+- [x] T002 Update tests for the grid structure in `src/components/builder/builder.test.tsx`: replace
   "step 1 rows: 2 + 2 + 1 with the last card in the single-width wrapper" with
   `it("R-04: step 1 has one grid holding rows 2 + 2 and the single-width wrapper last", …)` (rows `[2, 2]`,
   exactly one `.single`, `grid.contains(single)` is **true**, `single` is the grid's last child, its heading is
   the step's last product); change "step 4: the MicroSD card sits alone in the single-width wrapper" so the
   grid exists and holds the one `.single` (`region.querySelector(.grid)?.contains(single)` true). Run: both fail.
-- [ ] T003 In `src/components/builder/builder.tsx` render one `<div className={styles.grid}>` per step that
+- [x] T003 In `src/components/builder/builder.tsx` render one `<div className={styles.grid}>` per step that
   contains the pair rows **and** the `.single` wrapper as its last child (render the grid whenever the step has
   any product); drop `layout="row"` from both `ProductCard` uses. In `builder.module.css` add
   `align-self: center` to `.single` and update the header comment (R-04). T002 passes.
-- [ ] T004 [P] Remove the `layout` prop: delete it from `ProductCardProps` in
+- [x] T004 [P] Remove the `layout` prop: delete it from `ProductCardProps` in
   `src/components/builder/components/product-card/product-card.types.ts` (and its comment), and drop
   `layout="row"` from `src/components/builder/components/product-card/product-card.test.tsx`. Update the
   header comment of `product-card.module.css` ("row layout only (D-26)" → row + stacked by media query, D-26
   amended, D-36).
-- [ ] T005 Compare 1440px with the T001 baseline (step 1 open, then step 4 open): every box identical,
+- [x] T005 Compare 1440px with the T001 baseline (step 1 open, then step 4 open): every box identical,
   including the Battery Cam Pro card (centered, 360px) and the MicroSD card in step 4.
   **Commit**: `refactor(builder): one grid per step, no layout prop (R-01, R-04)`.
-- [ ] T006 Desktop scrollbar guard (research R-03): in `src/app/app.module.css` change
+- [x] T006 Desktop scrollbar guard (research R-03): in `src/app/app.module.css` change
   `grid-template-columns` to `minmax(0, var(--builder-width)) var(--review-width)`. Check 1440px against the
   baseline (unchanged) and 1196px with a classic scrollbar (no sideways scroll).
   **Commit**: `fix(app): no overflow at 1196px with a classic scrollbar (D-31)`.
-- [ ] T007 Shared small-screen page (`@media (width <= 1195px)`), values from the contract "Page" and "Review
+- [x] T007 Shared small-screen page (`@media (width <= 1195px)`), values from the contract "Page" and "Review
   panel" tables: `src/app/app.module.css` `.page` → `grid-template-columns: minmax(0, 1fr)`,
   `row-gap: var(--builder-review-gap)`, `padding: var(--space-49) var(--space-20)`;
   `src/components/review-panel/review-panel.module.css` `.root` and `.body` → `width: 100%`. Check at 1100px
@@ -103,18 +103,18 @@ steps; nothing cut off at 320px.
 
 ### Heading (D-33)
 
-- [ ] T008 [P] [US1] Schema tests in `shared/catalog-schema.test.ts`: `it("D-33: rejects a catalog without
+- [x] T008 [P] [US1] Schema tests in `shared/catalog-schema.test.ts`: `it("D-33: rejects a catalog without
   settings.pageTitle", …)`, `it("D-33: rejects an empty settings.pageTitle", …)` (clone the parsed catalog,
   delete / empty the field, `safeParse` fails), and in the `data/catalog.json content` block
   `it("D-33: settings.pageTitle is Let’s get started!", …)` (U+2019). Run: they fail.
-- [ ] T009 [US1] Add `pageTitle: z.string().min(1)` to `settingsSchema` in `shared/catalog-schema.ts` and
+- [x] T009 [US1] Add `pageTitle: z.string().min(1)` to `settingsSchema` in `shared/catalog-schema.ts` and
   `"pageTitle": "Let’s get started!"` (U+2019) to `settings` in `data/catalog.json`. T008 passes; the
   `settings: { ...catalog.settings, … }` fixtures in domain tests keep working.
-- [ ] T010 [US1] App test in `src/app/app.test.tsx`: replace the "Build your security system" /
+- [x] T010 [US1] App test in `src/app/app.test.tsx`: replace the "Build your security system" /
   `visually-hidden` assertions with `it("D-33: one page heading from the catalog", …)`: exactly one level-1
   heading in `main`, named "Let’s get started!"; a second render with a catalog whose `pageTitle` is
   "Hello" shows "Hello". Requirement change (D-33) — note it for the PR. Run: it fails.
-- [ ] T011 [US1] In `src/app/app.tsx` render `<h1 className={styles.heading}>{state.catalog.settings.pageTitle}</h1>`
+- [x] T011 [US1] In `src/app/app.tsx` render `<h1 className={styles.heading}>{state.catalog.settings.pageTitle}</h1>`
   in place of the hidden "Build your security system" heading. In `src/app/app.module.css` add `.heading`
   with the `.visually-hidden` rules of `src/styles/global.css` (desktop and tablet), and under
   `@media (width <= 768px)` make it visible with `page-3.html` `.page__title`: `position: static; width:
@@ -126,46 +126,46 @@ steps; nothing cut off at 320px.
 
 ### Counts on collapsed steps (D-04)
 
-- [ ] T012 [P] [US1] Step tests in `src/components/builder/components/step/step.test.tsx`: replace "collapsed
+- [x] T012 [P] [US1] Step tests in `src/components/builder/components/step/step.test.tsx`: replace "collapsed
   step shows the down caret and no selected text" with `it("D-04: a collapsed step renders its count and is
   described by it", …)` (down caret, text `1 selected` with U+00A0 in the header, description
   `Step 2 of 4 1 selected` with U+00A0). In `src/components/builder/builder.test.tsx` change "FR-010: …" so
   the collapsed header's description is `Step 2 of 4 1 selected`. Requirement change (D-04 on every
   width; desktop screen-reader users now also hear the count) — note it for the PR. Run: they fail.
-- [ ] T013 [US1] In `src/components/builder/components/step/step.tsx` always render the count: wrap the
+- [x] T013 [US1] In `src/components/builder/components/step/step.tsx` always render the count: wrap the
   existing `<span>{selectedCount}</span>{" selected"}` in `<span className={styles.count}>…</span>`
   (text unchanged), drop the `open &&` condition. In `use-step.ts` set `describedBy` to
   `${labelId} ${statusId}` always and update its comment. T012 passes.
-- [ ] T014 [US1] In `step.module.css` hide the count on collapsed steps above the phone:
+- [x] T014 [US1] In `step.module.css` hide the count on collapsed steps above the phone:
   `@media (width > 768px) { .root:not(.open) .count { /* .visually-hidden rules */ } }`. Check 1440px
   (collapsed headers unchanged vs baseline) and 390px (collapsed steps show "N selected" + down caret).
   **Commit**: `feat(step): counts on collapsed steps on phones (D-04)`.
 
 ### Phone layout (D-32, D-34, D-36)
 
-- [ ] T015 [P] [US1] Phone page and step in `src/app/app.module.css` and
+- [x] T015 [P] [US1] Phone page and step in `src/app/app.module.css` and
   `src/components/builder/components/step/step.module.css`, `@media (width <= 768px)`: `.page` padding 0
   (row gap stays `--builder-review-gap`); step `.label` and `.open .label` `--fs-10`; `.icon` 20×20 with
   `.icon img { scale: calc(20 / 26); }` (R-07); `.title` `--fs-18`; `.open` `border-radius: 0`.
-- [ ] T016 [P] [US1] Card footer and price (D-36, all widths): in
+- [x] T016 [P] [US1] Card footer and price (D-36, all widths): in
   `src/components/builder/components/product-card/product-card.module.css` add `flex-wrap: wrap` to
   `.footer`; in `src/components/price/price.module.css` change `.card` to `flex: 1 1 auto` (with `flex-basis: 0`
   the footer can never wrap; the price still takes all the remaining space, so desktop is unchanged — check
   with T001's baseline). Phone row card, `@media (width <= 768px)` in `product-card.module.css`:
   `.body { flex: 1 1 0; width: auto; min-width: 0; max-width: 205px; }`.
-- [ ] T017 [P] [US1] Phone builder grid in `src/components/builder/builder.module.css`,
+- [x] T017 [P] [US1] Phone builder grid in `src/components/builder/builder.module.css`,
   `@media (width <= 768px)`: `.row { flex-direction: column; align-items: stretch; }`,
   `.single { width: 100%; }` (`index.html` ≤768px).
-- [ ] T018 [P] [US1] Chips wrap at every width: `flex-wrap: wrap` on `.root` in
+- [x] T018 [P] [US1] Chips wrap at every width: `flex-wrap: wrap` on `.root` in
   `src/components/builder/components/product-card/components/variant-chips/variant-chips.module.css`
   (desktop: 201px of chips fit the 205px column, so nothing wraps — check with the baseline).
-- [ ] T019 [P] [US1] Phone review panel, `@media (width <= 768px)`:
+- [x] T019 [P] [US1] Phone review panel, `@media (width <= 768px)`:
   `src/components/review-panel/review-panel.module.css` `.root` radius 0, `.title` `white-space: normal`,
   `.text` `--fs-12`; `review-line/review-line.module.css` `.name` `--fs-12`;
   `src/components/price/price.module.css` `.review` `--fs-12`, gap 0;
   `plan-row/plan-row.module.css` `.name` `--fs-14`, letter-spacing −0.028px (comment: `page-2.html` ≤768px),
   `.icon` 14×17; `summary/summary.module.css` `.totals { flex-wrap: wrap; gap: var(--space-8); }`.
-- [ ] T020 [US1] Check by hand (quickstart §3, §5): at 390px heading visible, row cards one per row with a
+- [x] T020 [US1] Check by hand (quickstart §3, §5): at 390px heading visible, row cards one per row with a
   ~205px text column, collapsed counts, square open step and review panel, sizes as the contract; at 320px
   Cam v4 chips on two lines, the plan card's price under its stepper and right-aligned, nothing cut off,
   `scrollWidth <= innerWidth`; 1440px matches the baseline.
@@ -181,15 +181,15 @@ steps; nothing cut off at 320px.
 
 **Independent Test**: quickstart §3 (1195 / 900px line) at 1195, 1024, 900, 769px.
 
-- [ ] T021 [P] [US2] Tablet grid in `src/components/builder/builder.module.css`,
+- [x] T021 [P] [US2] Tablet grid in `src/components/builder/builder.module.css`,
   `@media (768px < width <= 1195px)`: `.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-15); }`, `.row, .single { display: contents; }`.
-- [ ] T022 [P] [US2] Stacked card in `src/components/builder/components/product-card/product-card.module.css`,
+- [x] T022 [P] [US2] Stacked card in `src/components/builder/components/product-card/product-card.module.css`,
   `@media (768px < width <= 1195px)` (D-36): `.root { flex-direction: column; align-items: stretch; }`;
   `.portrait, .portraitTall, .square { width: 100%; height: 152px; }` (radius stays per preset);
   `.media .image { top: 0; left: 50%; width: 152px; height: 152px; translate: -50% 0; object-fit: contain; }`;
   `.body { width: 100%; }`.
-- [ ] T023 [US2] Check by hand at 1195, 1024, 900, 769px: 3 columns, steps 2 and 4 one card in the first
+- [x] T023 [US2] Check by hand at 1195, 1024, 900, 769px: 3 columns, steps 2 and 4 one card in the first
   column, step 3 two cards, rows share height, chips fit or wrap, footers fit, review below at full width,
   step header and review sizes as desktop, collapsed steps show only the caret; 1440px matches the baseline.
   **Commit**: `feat(builder): tablet layout (D-31, D-36)`.
@@ -204,10 +204,10 @@ steps; nothing cut off at 320px.
 
 **Independent Test**: quickstart §2 and §4.
 
-- [ ] T024 [US3] Quickstart §2 at every SC-001 width (1196 also with a classic scrollbar), step 1 open and
+- [x] T024 [US3] Quickstart §2 at every SC-001 width (1196 also with a classic scrollbar), step 1 open and
   step 3 open: `document.documentElement.scrollWidth <= window.innerWidth`, nothing clipped. Fix any overflow
   in the module that causes it (record a decision only if the fix differs from a reference).
-- [ ] T025 [US3] Quickstart §4: change quantities, open step 3, click Save, resize 1300 → 700 → 1300px within
+- [x] T025 [US3] Quickstart §4: change quantities, open step 3, click Save, resize 1300 → 700 → 1300px within
   2 s: quantities, active colors, open step, focus and "Saved ✓" stay; reload at 1440, 1000 and 390px — the
   first frame already has the right layout. Commit only if T024/T025 needed fixes:
   `fix(...): <what> (SC-001)`.
@@ -220,7 +220,7 @@ steps; nothing cut off at 320px.
 
 **Independent Test**: every line of `docs/fidelity-checklist.md` ticked or marked as accepted.
 
-- [ ] T026 [US4] Create `docs/fidelity-checklist.md`: (1) 1440px vs `docs/reference/index.html`, one checkbox
+- [x] T026 [US4] Create `docs/fidelity-checklist.md`: (1) 1440px vs `docs/reference/index.html`, one checkbox
   per FR-016 item — page layout and column widths; step headers open and closed; row cards selected and
   unselected, badge, image presets (D-23), text column (D-24); chips active and inactive, thumbnails; card
   steppers muted / active / disabled "−" (D-25) and locked Hub; review groups, lines, thumbnails (D-28), plan
@@ -242,7 +242,7 @@ steps; nothing cut off at 320px.
 
 **Independent Test**: quickstart §7, clean clone.
 
-- [ ] T028 [US5] Write `README.md`, in this order: title + one-line summary; Requirements (Node 24 via
+- [x] T028 [US5] Write `README.md`, in this order: title + one-line summary; Requirements (Node 24 via
   `.nvmrc`, `>=22.12.0`, npm); Run (`npm install`, `npm run dev` → http://localhost:5173, `npm test`,
   `npm run lint`, `npm run typecheck`, `npm run build`, `npm run format:check`); Project layout (pointer to
   `docs/structure.md`); Decisions (one line each for the main ones — D-01, D-02, D-05, D-06, D-08, D-09, D-12,
@@ -251,7 +251,7 @@ steps; nothing cut off at 320px.
   API yet — Phase 006 bonus; no screenshot / end-to-end browser tests, D-14; TT Norms Pro falls back to Gilroy
   Bold; the accepted differences); How it was built (spec-driven with SpecKit; links to `docs/brief.md`,
   `docs/decisions.md`, `docs/phases.md`). No live-demo section or placeholder.
-- [ ] T029 [US5] Clean-clone check: clone the repo into a new empty folder (scratchpad), follow `README.md`
+- [x] T029 [US5] Clean-clone check: clone the repo into a new empty folder (scratchpad), follow `README.md`
   literally, confirm install, dev server, tests and build pass; fix the README if a step is missing.
   **Commit**: `docs: README`.
 
@@ -263,14 +263,14 @@ steps; nothing cut off at 320px.
 
 **Independent Test**: quickstart §6; Tab through at 768 and 390px.
 
-- [ ] T030 [P] [US6] Touch hit areas in `src/components/quantity-stepper/quantity-stepper.module.css`,
+- [x] T030 [P] [US6] Touch hit areas in `src/components/quantity-stepper/quantity-stepper.module.css`,
   `@media (pointer: coarse)`: `.review .btn { position: relative; }`, and
   `.card .btn::before, .review .btn::before { content: ""; position: absolute; inset: -12px; }` (44×44).
-- [ ] T031 [P] [US6] Chip hit areas in `.../variant-chips/variant-chips.module.css`,
+- [x] T031 [P] [US6] Chip hit areas in `.../variant-chips/variant-chips.module.css`,
   `@media (pointer: coarse)`: `.chip { position: relative; }`,
   `.chip::before { content: ""; position: absolute; top: -9px; bottom: -2px; left: 0; right: 0; }` (37px),
   `.root { row-gap: 11px; }` (D-35).
-- [ ] T032 [US6] Check by hand (quickstart §6): with touch emulation a tap 10px outside a card "+" and a review
+- [x] T032 [US6] Check by hand (quickstart §6): with touch emulation a tap 10px outside a card "+" and a review
   "+" activates it; a tap 1px under a chip activates the chip, a tap in the remaining gap above the stepper
   activates the stepper — never both; Cam v4 at 320px wrapped chips have an 11px row gap only on touch; with
   a mouse nothing changes; at 768 and 390px Tab order is headers → open step cards → Next → review → summary.
@@ -280,10 +280,10 @@ steps; nothing cut off at 320px.
 
 ## Phase 9: Polish & cross-cutting
 
-- [ ] T033 Run `npm run format && npm run lint && npm run typecheck && npm test && npm run format:check &&
+- [x] T033 Run `npm run format && npm run lint && npm run typecheck && npm test && npm run format:check &&
   npm run build`; all pass (SC-008).
-- [ ] T034 Final 1440px comparison with the T001 baseline (SC-007) and quickstart §1 – §7 end to end.
-- [ ] T035 Tick Phase 005 "Done when" in `docs/phases.md`; list the requirement changes for the PR (T010
+- [x] T034 Final 1440px comparison with the T001 baseline (SC-007) and quickstart §1 – §7 end to end.
+- [x] T035 Tick Phase 005 "Done when" in `docs/phases.md`; list the requirement changes for the PR (T010
   heading, T012 collapsed count, T002 grid structure as a design change R-04, T004 `layout` prop removal).
   **Commit**: `docs: tick phase 005 checklist`.
 
