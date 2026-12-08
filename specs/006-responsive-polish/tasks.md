@@ -229,7 +229,7 @@ steps; nothing cut off at 320px.
   "Accepted differences" list linking D-01, D-02, D-24, D-25, D-28 and D-34, D-36; (3) 1195 / 1024 / 390px vs
   `page-2.html` / `page-3.html` (FR-018), including "Plan card at 320px: price below the stepper,
   right-aligned, nothing cut off"; (4) the SC-001 width table with a column per check.
-- [ ] T027 [US4] Do the check side by side (reference open in a second window at the same size), tick each
+- [x] T027 [US4] Do the check side by side (reference open in a second window at the same size), tick each
   line; fix each mismatch in its module (or add a decision if it cannot match), comparing 1440px with the
   T001 baseline after each fix. **Commit**: `docs: fidelity checklist` (+ separate `fix(<scope>): …` commits
   for fixes).
