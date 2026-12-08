@@ -41,3 +41,25 @@
   flex-shrink: 0;
   object-fit: cover;
 }
+
+/* D-35: 37px chip hit area (9px up, 2px down), 11px wrapped-row gap */
+@media (pointer: coarse) {
+  .chip {
+    position: relative;
+  }
+
+  /* ::before is placed from the padding box, so each side adds the 0.5px border to reach 9px above
+     and 2px below the visible edge. */
+  .chip::before {
+    content: "";
+    position: absolute;
+    top: -9.5px;
+    bottom: -2.5px;
+    left: -0.5px;
+    right: -0.5px;
+  }
+
+  .root {
+    row-gap: 11px;
+  }
+}

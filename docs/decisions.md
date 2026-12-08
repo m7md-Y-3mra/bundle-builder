@@ -553,8 +553,9 @@ Each decision links to the open question in `docs/brief.md` (§7).
   32px); chips grow in **height only**, **9px up and 2px down (37px)**, not in width (they are 6px apart). A
   grown hit area never overlaps another control's: on cards with chips the chip row ends 14px above the card
   stepper buttons, so 2px + 12px fit exactly; where chips wrap to two lines on touch, the row gap becomes 11px
-  (2 + 9), a visible change only in that case. The card's `overflow: hidden` clips 1px of the "−" button's left
-  growth. With a fine pointer (mouse) nothing changes.
+  (2 + 9), a visible change only in that case. The card's `overflow: hidden` clips 3px of the "−" button's left
+  growth. `::before` is placed from the padding box, so its inset adds each control's border width (2px on the
+  card "−" and muted "+", 0.5px on chips) to reach these distances past the visible edge. With a fine pointer (mouse) nothing changes.
 - **Amended 2026-12-08 (planning):** the first version gave chips 44px; with 44×44 card steppers that overlaps by
   7px. Steppers keep the full size (pressed repeatedly); 37px chips are far above WCAG 2.5.8's 24px minimum.
 - **Why:** Easier taps with zero visual difference from the design (Constitution I).

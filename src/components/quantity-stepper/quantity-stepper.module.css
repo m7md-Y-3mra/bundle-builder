@@ -108,3 +108,29 @@
   font-weight: 600;
   line-height: 16px;
 }
+
+/* D-35: 44×44 touch targets, invisible */
+@media (pointer: coarse) {
+  .review .btn {
+    position: relative;
+  }
+
+  .card .btn::before,
+  .review .btn::before {
+    content: "";
+    position: absolute;
+  }
+
+  /* ::before is placed from the padding box, so the inset adds the border width to reach 12px past
+     the visible edge: card "−" and muted "+" have a 2px border; the enabled "+" and the enabled
+     review buttons have none. */
+  .card .btn::before,
+  .card .plus.muted::before {
+    inset: -14px;
+  }
+
+  .card .plus::before,
+  .review .btn::before {
+    inset: -12px;
+  }
+}
