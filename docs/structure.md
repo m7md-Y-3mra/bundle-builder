@@ -25,7 +25,7 @@ bundle-builder/
 │   ├── domain/                # PURE TypeScript. No React, no DOM, no fetch
 │   ├── state/                 # CatalogProvider, BundleProvider, contexts, useCatalog / useBundleState / useBundleDispatch (D-22)
 │   ├── components/            # UI components (layout below)
-│   └── styles/                # tokens.css, fonts.css, global.css
+│   └── styles/                # tokens.css, fonts.css, global.css, focus.css
 ├── docs/                      # brief, decisions, phases, this file, reference HTML
 └── .specify/                  # SpecKit
 ```
@@ -89,4 +89,5 @@ src/components/
 - `src/styles/tokens.css` — all design tokens as CSS variables. Copy values from the `:root`
   of `docs/reference/*.html`. Never hard-code a color or font size in a module.
 - `src/styles/fonts.css` — `@font-face` for Gilroy (400, 400 italic, 500, 600, 700).
+- `src/styles/focus.css` — the keyboard focus ring (`button:focus-visible, a:focus-visible`) from the reference.
 - Breakpoints: tablet `max-width: 1195px`, phone `max-width: 768px` (D-31).
