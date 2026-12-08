@@ -564,7 +564,9 @@ describe("Builder", () => {
 
     const collapsed = screen.getByRole("button", { name: "Choose your plan" });
     expect(collapsed).toHaveAttribute("aria-expanded", "false");
-    expect(collapsed).toHaveAccessibleDescription("Step 2 of 4");
+    expect(collapsed).toHaveAccessibleDescription(
+      "Step 2 of 4 1\u00a0selected",
+    );
 
     expect(
       screen.getByRole("region", { name: "Choose your cameras" }),

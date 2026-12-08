@@ -74,7 +74,7 @@ describe("Step", () => {
     expect(header).toHaveAccessibleDescription(/^Step 1 of 4\s2\sselected$/);
   });
 
-  it("collapsed step shows the down caret and no selected text", () => {
+  it("D-04: a collapsed step renders its count and is described by it", () => {
     const { container, header } = renderStep(1, false);
 
     expect(screen.getByText("Step 2 of 4")).toBeInTheDocument();
@@ -86,9 +86,9 @@ describe("Step", () => {
     expect(header.querySelector('img[src="/assets/icon-caret-up.svg"]')).toBe(
       null,
     );
-    expect(screen.queryByText(/selected/)).toBe(null);
-    // The empty status id still resolves; only the label is read.
-    expect(header).toHaveAccessibleDescription(/^Step 2 of 4\s*$/);
+    // renderStep passes selectedCount 2; the space is U+00A0.
+    expect(header.textContent).toContain("2\u00a0selected");
+    expect(header).toHaveAccessibleDescription("Step 2 of 4 2\u00a0selected");
   });
 
   it("the header controls a region named by the step title, inert while collapsed", () => {
