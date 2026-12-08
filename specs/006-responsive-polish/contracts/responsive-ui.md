@@ -41,7 +41,7 @@ token from `src/styles/tokens.css`.
 | Body | 205px | 100% | `flex: 1 1 0; min-width: 0; max-width: 205px` |
 | Title / description | 16px / 12px | — | — |
 | Chips | 63px, wrap (never wraps at desktop widths) | wrap | wrap |
-| Footer | stepper + price, gap 10px | — | wraps: price under the stepper when it does not fit |
+| Footer | stepper + price, gap 10px | — | — (plan card below ~338px: open, see research R-06) |
 
 ## Review panel
 
@@ -59,15 +59,14 @@ token from `src/styles/tokens.css`.
 
 ## Touch hit areas (D-35, `pointer: coarse` only)
 
-Grown with an absolutely positioned `::before`; no visible change. Values pending the user's choice
-(research R-10):
+Grown with an absolutely positioned `::before`; no visible change (research R-10):
 
 | Control | Grows (top / bottom / sides) | Hit size |
 |---|---|---|
-| Card stepper button | 7 / 12 / 12px | 44 × 39px |
+| Card stepper button | 12 / 12 / 12px | 44 × 44px |
 | Review stepper button | 12 / 12 / 12px | 44 × 44px |
-| Chip | 9 / 7 / 0px | 42px high, width unchanged |
-| Chip row gap when wrapped | 16px | — |
+| Chip | 9 / 2 / 0px | 37px high, width unchanged |
+| Chip row gap when wrapped | 11px | — |
 
 No two grown areas overlap; with `pointer: fine` nothing changes.
 

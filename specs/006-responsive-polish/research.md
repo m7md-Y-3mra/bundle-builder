@@ -72,17 +72,21 @@ as **D-36**:
 | Footer gap | 10px selected, 46px unselected | 10px (D-24; the price is `flex: 1`, right-aligned) |
 | Chips | 65px (Grey 63px) | 63px (D-24), wrap when they do not fit |
 
-Checked fit: at 769px a column is ~223px, card content ~201px: three 63px chips + 2×6px = 201px fit; stepper
-80px + 10px + price (~100px) = 190px fit. At 1195px a column is ~365px.
+Checked fit (price text measured with Gilroy Regular 16px + 0.6px letter-spacing; the card price is a column,
+compare-at above price, so its width is the widest line): product prices ~48–51px, "FREE" ~37px, the plan's
+"$12.99/mo" ~80px. At 769px a column is ~223px, card content ~201px: three 63px chips + 2×6px = 201px fit;
+stepper 80 + 10 + price ≤ 81px = 171px fit. At 1195px a column is ~365px.
 
 ## R-06 · Phone row card and footer
 
 - **Decision**: `index.html` ≤768px rules: card `width: 100%; flex: 0 0 auto`; body `flex: 1 1 0; width: auto;
-  min-width: 0; max-width: 205px`; chips wrap. Plus one rule the reference lacks: the footer wraps
-  (`flex-wrap: wrap`), so the price goes under the stepper when the column is too narrow (part of D-36).
+  min-width: 0; max-width: 205px`; chips wrap. Footer: the 10px gap of every card (D-24, D-36), no phone-only
+  footer rule.
 - **Fact**: at 390px the body is 205px (360px card − 22px padding − 101px image − 13px gap = 224px, capped).
-  At 320px it is ~154px: stepper + gap + price ≈ 190px would be clipped by the card's `overflow: hidden`
-  without the wrap (FR-010). Cam v4's chips wrap to two lines (2 + 1).
+  At 320px it is ~154px: product cards need 80 + 10 + ≤51 = 141px and fit (down to ~306px). Cam v4's chips wrap
+  to two lines (2 + 1).
+- **Open**: the plan card (step 2, Cam Unlimited) needs 80 + 10 + 80 = 170px; below a ~338px viewport its
+  "/mo" would be clipped by the card's `overflow: hidden` (FR-010). Needs the user's choice.
 
 ## R-07 · Collapsed-step count (D-04) and phone step icons
 
@@ -123,16 +127,14 @@ D-36. Every token needed exists in `tokens.css` (`--fs-hero`, `--hero-width`, `-
   stepper padding = **14px**. Chips growing 9px down + stepper buttons 12px up = 21px → **7px overlap**, on
   Cam v4, Pan v3, Floodlight and Battery at every width. D-35's 44×44 steppers and 44px chips cannot both
   hold there.
-- **Proposed split** (needs the user's OK, D-35 amendment):
+- **Decision** (user, 2026-12-08; D-35 amended): steppers keep the full size, chips give way.
 
   | Control | Grows | Hit size |
   |---|---|---|
-  | Chip | 9px up (10px gap to the text above; the link is not grown), 7px down | 26 → 42px high |
-  | Card stepper button | 7px up, 12px down, 12px each side | 44 × 39px |
-  | Review stepper button | 12px every side (lines are 41px tall, 8px apart; buttons 32px apart) | 44 × 44px |
-  | Wrapped chips | row gap 16px under `pointer: coarse` (7 + 9) | visible only when chips wrap on touch |
-
-  Alternative: steppers keep 44×44 and chips grow 9 up / 2 down (37px high).
+  | Card stepper button | 12px every side (buttons 40px apart) | 44 × 44px |
+  | Review stepper button | 12px every side (lines 41px tall, 8px apart; buttons 32px apart) | 44 × 44px |
+  | Chip | 9px up (10px gap to the text above; the link is not grown), 2px down (2 + 12 = 14px gap) | 26 → 37px high |
+  | Wrapped chips | row gap 11px under `pointer: coarse` (2 + 9) | visible only when chips wrap on touch |
 - **Clipping**: the card root (`overflow: hidden`, 11px padding) clips 1px of the "−" button's 12px left
   growth; the step `.region` and the review `.body` clip nothing (4px gutter + 11px, 20px padding).
 - **Pointer type**: `pointer: coarse` follows the **primary** pointer: phones and tablets get it; a

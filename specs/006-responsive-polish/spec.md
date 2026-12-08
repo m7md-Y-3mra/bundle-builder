@@ -56,7 +56,8 @@ changed.
 - Q: Stepper and chip tap size on touch screens? → A: Only on coarse pointers (touch), the tappable area grows
   without changing the look: stepper buttons to 44×44px (12px per side, safe because neighbors are ~30px
   apart); chips grow in height only, to 44px, not in width (they are 6px apart). A grown hit area never
-  overlaps a neighbor's (D-35).
+  overlaps a neighbor's (D-35). *Amended in planning*: chips grow 9px up / 2px down (37px), steppers keep
+  44×44px — the chip row ends 14px above the card stepper, so 44px chips would overlap (D-35).
 - Q: Tablet grid when a step has fewer cards than columns? → A: Cards keep the column width; the rest of the row
   stays empty (D-34).
 - Q: Tablet grid columns at the narrow end (~769–850px)? → A: 3 columns across the whole tablet range; chips
@@ -239,7 +240,7 @@ UI tests check that no control is removed or renamed by the layout.
 3. **Given** the stacked card, **Then** it has the same accessible names as the row card (image alt text,
    stepper labels such as "Increase Wyze Cam v4 White quantity", chip pressed state).
 4. **Given** a touch screen, **When** the shopper taps up to 12px outside a 20px stepper button, or up to 9px
-   above or below a chip, **Then** that button or chip is activated, the controls look exactly as in the
+   above or 2px below a chip, **Then** that button or chip is activated, the controls look exactly as in the
    design, and a tap never activates a neighbor (D-35).
 
 ---
@@ -349,7 +350,7 @@ UI tests check that no control is removed or renamed by the layout.
 - **FR-014**: The tab order MUST follow the visual order at every width; no control is hidden, removed or
   renamed by a layout; accessible names and states stay as on desktop (Constitution V).
 - **FR-014a**: On touch screens (coarse pointer), at any width, the tappable area of each stepper button MUST
-  grow to 44×44px and of each chip to 44px high (width unchanged), without changing how they look. A grown hit
+  grow to 44×44px and of each chip to 37px high (9px up, 2px down; width unchanged), without changing how they look. A grown hit
   area MUST NOT overlap another control's hit area; with a fine pointer (mouse) hit areas stay the design size
   (D-35).
 - **FR-015**: All small-screen styles MUST use existing design tokens or tokens added from the reference
@@ -419,8 +420,8 @@ UI tests check that no control is removed or renamed by the layout.
   keeps the variant stepper rules", "D-04: collapsed steps show counts on phones", "D-33: one page heading
   from the catalog").
 - **SC-007**: At 1440px nothing changes from before this phase (checked with the fidelity checklist).
-- **SC-009**: On a real touch device (or touch emulation), a tap up to 12px outside a stepper button or 9px
-  above or below a chip activates it, and no tap activates two controls; with a mouse, hit areas are the design
+- **SC-009**: On a real touch device (or touch emulation), a tap up to 12px outside a stepper button, or 9px
+  above or 2px below a chip, activates it, and no tap activates two controls; with a mouse, hit areas are the design
   size (manual, D-35).
 - **SC-008**: `npm run lint && npm run typecheck && npm test && npm run build` and `npm run format:check` pass.
 

@@ -20,8 +20,8 @@ and write the README:
   R-07). Phone icons scaled 20/26.
 - **Heading**: `settings.pageTitle` "Let’s get started!" → one `h1`, hidden above 768px, visible on phones
   (D-33, R-08).
-- **Touch**: `pointer: coarse` grows stepper and chip hit areas with `::before`, no overlap (D-35, R-10 —
-  split pending the user's choice).
+- **Touch**: `pointer: coarse` grows stepper hit areas to 44×44px and chips to 37px high with `::before`,
+  no overlap (D-35, R-10).
 - **Docs**: `docs/fidelity-checklist.md`, `README.md` (R-12).
 
 Research: [research.md](./research.md) (R-01 … R-12). Values: [contracts/responsive-ui.md](./contracts/responsive-ui.md).
@@ -70,13 +70,14 @@ Complexity Tracking.
 
 **Post-design re-check (after Phase 1)**: unchanged; all gates ✅.
 
-**Decided during planning — user to confirm before `/speckit-tasks`**:
+**Decided during planning, confirmed by the user (2026-12-08)**:
 
 1. **D-36 stacked card rule** (R-05): one media box (full width × 152px, square image 152px centered), desktop
-   text sizes 16/12px, padding 11 / gap 13 for all, footer wraps on narrow phones, phone icons scaled 20/26.
-2. **D-35 split** (R-10): chip ↔ card stepper gap is 14px, so 44px chips and 44×44 card steppers overlap by
-   7px. Proposed: chips 42px high (9 up / 7 down), card stepper buttons 44×39 (7 up), review steppers 44×44,
-   wrapped-chip row gap 16px on touch. Alternative: steppers 44×44, chips 37px.
+   text sizes 16/12px, padding 11 / gap 13 for all, 10px footer gap on every card (no phone-only footer
+   layout), phone icons scaled 20/26.
+2. **D-35 split** (R-10): steppers 44×44px; chips 37px high (9 up / 2 down); wrapped-chip row gap 11px on touch.
+
+**Open**: the plan card's "$12.99/mo" (~80px) does not fit the text column below a ~338px viewport (R-06).
 
 **Text fixes made with this plan**: FR-005 and D-31 allow the builder to lose up to one scrollbar width near
 1196px (R-03); SC-001 adds "1196px with a classic scrollbar"; the "touch laptop" edge case corrected
@@ -119,7 +120,7 @@ src/components/builder/
     ├── step/step.tsx, use-step.ts, step.module.css (+ test)   # CHANGED — count always; phone sizes
     └── product-card/
         ├── product-card.types.ts, product-card.tsx (+ test)   # CHANGED — no layout prop
-        ├── product-card.module.css                            # CHANGED — stacked (tablet), phone row, footer wrap
+        ├── product-card.module.css                            # CHANGED — stacked (tablet), phone row
         └── components/variant-chips/variant-chips.module.css  # CHANGED — wrap; coarse hit area
 src/components/quantity-stepper/quantity-stepper.module.css    # CHANGED — coarse hit areas; review btn relative
 src/components/review-panel/
@@ -145,10 +146,10 @@ Each step is one small commit once the gates pass; tests first where markup chan
 5. **Desktop guard**: `minmax(0, …)` builder column → `fix(app): no overflow at 1196px with a scrollbar`.
 6. **Tablet**: page one column, review full width, 3-column grid, stacked card → `feat(builder): tablet layout
    (D-31, D-36)`.
-7. **Phone**: page edge to edge, heading visible, step sizes, row cards, footer wrap, review sizes, totals wrap
+7. **Phone**: page edge to edge, heading visible, step sizes, row cards, review sizes, totals wrap
    → `feat: phone layout (D-32, D-34)`.
 8. **Collapsed counts**: tests, step markup and CSS → `feat(step): counts on collapsed steps on phones (D-04)`.
-9. **Touch hit areas** (after the user's D-35 choice) → `feat: larger touch targets (D-35)`.
+9. **Touch hit areas** → `feat: larger touch targets (D-35)`.
 10. **Fidelity pass**: `docs/fidelity-checklist.md`, fixes found → `docs: fidelity checklist` (+ `fix(...)`).
 11. **README** → `docs: README`; clean-clone check (quickstart §7).
 12. **Validate**: quickstart §1–§7, tick `docs/phases.md` Phase 005 → `docs: tick phase 005 checklist`.
@@ -161,7 +162,7 @@ Each step is one small commit once the gates pass; tests first where markup chan
 | Moving the lone card into `.grid` shifts it | `align-self: center` and the same 15px gap; checked against the baseline |
 | Classic scrollbar overflow at 1196–1211px | `minmax(0, 768px)` builder column (R-03); checked with a classic scrollbar |
 | 768.5px under zoom matches no query | Range syntax `(768px < width <= 1195px)` (R-02) |
-| Phone footer clipped at 320px | Footer wraps (R-06) |
+| Plan card price clipped below ~338px | Open question (R-06); checked at 320 / 360px |
 | Hit areas overlap or get clipped | Per-control insets from R-10; card clips 1px only; checked with touch emulation |
 | Tests can't see CSS | Markup/name tests only; layout checks are manual and listed in quickstart |
 
