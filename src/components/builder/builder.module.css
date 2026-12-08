@@ -32,6 +32,20 @@
   max-width: 100%;
 }
 
+/* D-31: tablet only; R-04: every card is a grid item */
+@media (768px < width <= 1195px) {
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-15);
+  }
+
+  .row,
+  .single {
+    display: contents;
+  }
+}
+
 /* D-31: phone; D-32 one card per row (index.html <=768px) */
 @media (width <= 768px) {
   .row {
