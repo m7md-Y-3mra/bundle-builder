@@ -469,3 +469,49 @@ Each decision links to the open question in `docs/brief.md` (§7).
   fallback to the seed, with no message.
 - **Why:** A shopper must not believe a failed save worked. Reusing the text swap adds no new element.
 - **Rejected:** no feedback (silent data loss); a separate error banner (new UI for a rare case).
+
+---
+
+# Responsive layout
+
+## D-31 · Tablet breakpoint at 1195px (amends AGENTS.md breakpoints)
+
+- **Problem:** The desktop layout is a fixed 768px builder + 29px gap + 399px review = 1196px. With the
+  reference's 1024px tablet breakpoint, every width from 1025px to 1195px scrolls sideways (the reference
+  `index.html` has the same bug), which fails Phase 005's "no horizontal scroll from 1440 down to 320px".
+- **Decision:** The tablet layout starts where the desktop layout stops fitting. Breakpoints:
+  **tablet = `max-width: 1195px`**, **phone = `max-width: 768px`**; desktop (≥ 1196px) is the default.
+  The tablet range (769–1195px) uses `page-2.html`'s ≤1024px rules throughout: review panel below the
+  builder, review details and summary stacked, stacked cards in a 3-column grid, page padding 49px 20px.
+  `page-2.html`'s wider rules (5-column grid, details and summary side by side) are not used.
+- **Why:** 1024px in the reference HTML is a conventional number, not a property of this design; the real
+  switch point is the two-column layout's own minimum width. One tablet rule set for the whole range is
+  simpler than a shrinking desktop, and five stacked cards at 1025–1195px would be too narrow for three chips.
+- **Effect:** AGENTS.md, `docs/structure.md`, `docs/phases.md`, the add-component skill and constitution
+  Principle I name 1195px instead of 1024px.
+- **Rejected:** keep 1024px and shrink the desktop builder column (cards one per row, a fourth look that no
+  frame shows); keep 1024px as is (sideways scroll on common laptop and tablet-landscape widths).
+
+## D-32 · Row cards on phones (extends D-26)
+
+- **Problem:** The references disagree at ≤768px: `page-2.html` keeps stacked cards (image on top) in one
+  column; `index.html` uses row cards (image left) in one column. The phone frame shows no open step.
+- **Decision:** At ≤768px cards use the **row** layout, one per row, with `index.html`'s ≤768px card rules:
+  the text column is at most 205px and may shrink below it on narrower screens; the image keeps its preset
+  size (D-23); chips wrap to a second line when they do not fit (e.g. Cam v4's three chips at 320px). Stacked
+  cards are used only in the tablet range (D-31).
+- **Why:** At 390px the text column is ~204px (design: 205px), so the card is close to its desktop size, and
+  the page is about half as long as with stacked cards.
+- **Rejected:** stacked cards on phones (`page-2.html` ≤768px): full-width images make every card tall.
+
+## D-33 · Page heading "Let’s get started!"
+
+- **Problem:** The phone frame shows a visible heading "Let’s get started!"; the desktop and tablet frames
+  show none. Phase 001 added a visually hidden h1 "Build your security system", which is in no frame.
+- **Decision:** One h1 at every width, text **"Let’s get started!"** from the catalog data. Visually hidden
+  above 768px; visible at ≤768px with the phone frame's `.page__title` look (`page-3.html`). It replaces
+  "Build your security system"; the app test that checks the heading changes because the requirement changed.
+- **Why:** Matches all three frames (Constitution I) with one heading for the page outline at every width.
+  Copy is data, not markup (Constitution II).
+- **Rejected:** a phone-only heading with a second hidden one (two h1s, two texts); no visible heading on
+  phones (differs from the phone frame).

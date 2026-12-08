@@ -14,7 +14,7 @@ description: Use when creating a new React component or a private child componen
 - Open `docs/reference/index.html` (desktop) and find the matching BEM block, e.g. `.review-item`.
 - Copy its CSS rules into the module, renaming `.block__element` → `.element` and
   `.block--modifier` → `.modifier`. Replace raw values with tokens from `src/styles/tokens.css`.
-- Check `page-2.html` (≤1024px) and `page-3.html` (≤768px) for responsive differences.
+- Check `page-2.html` (tablet, ≤1195px; its ≤1024px rules apply to the whole range, D-31) and `page-3.html` (≤768px) for responsive differences.
 
 ## 3. Create the files
 

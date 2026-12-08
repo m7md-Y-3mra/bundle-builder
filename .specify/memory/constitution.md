@@ -1,6 +1,12 @@
 <!--
-Sync Impact Report
-==================
+Sync Impact Report (1.0.1, 2026-12-08)
+======================================
+Version change: 1.0.0 → 1.0.1 (PATCH: a value in Principle I, no rule added or removed)
+Modified: Principle I — tablet breakpoint ≤1024px → ≤1195px (D-31).
+Templates: no change needed. AGENTS.md, docs/structure.md, docs/phases.md, add-component skill updated.
+
+Sync Impact Report (1.0.0)
+==========================
 Version change: (template, unversioned) → 1.0.0 (initial ratification)
 
 Principles (all new):
@@ -42,7 +48,7 @@ At 1440px the UI MUST match the Figma desktop frame (68-9663): layout, spacing, 
 radii and every state (selected/unselected card, active/inactive chip, disabled stepper). Exact values
 MUST be taken from docs/reference/index.html, not estimated. No redesign, restyling or added visual
 elements. Known differences are allowed only through a decision in docs/decisions.md (e.g. D-01).
-Tablet (≤1024px) and phone (≤768px) MUST stay usable and coherent, using docs/reference/page-2.html
+Tablet (≤1195px, D-31) and phone (≤768px) MUST stay usable and coherent, using docs/reference/page-2.html
 and page-3.html as references.
 
 ### II. Data-Driven UI
@@ -122,4 +128,4 @@ or a task conflicts with it, the constitution wins until it is amended.
   MINOR = a principle or section added or materially expanded; PATCH = wording and clarifications.
 - **Compliance**: every plan runs the Constitution Check; every PR review verifies gates I–VII.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-05 | **Last Amended**: 2026-12-05
+**Version**: 1.0.1 | **Ratified**: 2026-12-05 | **Last Amended**: 2026-12-08

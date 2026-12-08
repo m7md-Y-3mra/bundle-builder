@@ -89,4 +89,4 @@ src/components/
 - `src/styles/tokens.css` — all design tokens as CSS variables. Copy values from the `:root`
   of `docs/reference/*.html`. Never hard-code a color or font size in a module.
 - `src/styles/fonts.css` — `@font-face` for Gilroy (400, 400 italic, 500, 600, 700).
-- Breakpoints: tablet `max-width: 1024px`, phone `max-width: 768px`.
+- Breakpoints: tablet `max-width: 1195px`, phone `max-width: 768px` (D-31).
