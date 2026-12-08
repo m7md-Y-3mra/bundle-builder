@@ -11,7 +11,8 @@ polish (`006-responsive-polish`): ≤1024px review below builder, cards in a gri
 (`page-2.html`, D-26); ≤768px single column, phone sizes (`page-3.html`), collapsed-step counts (D-04). README:
 live link, run steps, decisions summary, tradeoffs, not done. Requirements: R26, R27, D1–D4. Decisions: D-04
 (plus D-06, D-07, D-14, D-24, D-25, D-26, D-28 from earlier phases); this phase adds D-31 (tablet breakpoint at
-1195px), D-32 (row cards on phones) and D-33 (page heading).
+1195px), D-32 (row cards on phones), D-33 (page heading), D-34 (which reference value wins at each width) and
+D-35 (touch hit areas).
 
 > **Scope note.** Phases 001–004 built the whole bundle builder for the 1440px desktop frame. This phase makes
 > the same page work from 1440px down to a 320px phone, does a last hand check of the desktop against the
@@ -41,6 +42,32 @@ changed.
   "Let’s get started!" from the catalog data: visually hidden above 768px (the desktop and tablet frames show
   no heading), visible at 768px and below (phone frame). It replaces the hidden "Build your security system"
   heading, which was not in the design (D-33).
+
+### Session 2026-12-08 (second round)
+
+- Q: Step header sizes on tablet — `page-2.html`'s 28px title / 30px icon, or desktop's 22px / 26px? → A: Desktop
+  sizes on tablet; sizes only shrink as the screen narrows (D-34).
+- Q: Review title and intro text on tablet? → A: Same rule as the step header: desktop sizes (D-34).
+- Q: "Review" label above the review panel on tablet (`page-2.html` has none)? → A: Shown at every width (D-34).
+- Q: Review panel corners on phones? → A: Square at ≤768px, as in `page-3.html` (D-34).
+- Q: Open step and page side padding on phones? → A: Edge to edge, as in the phone frame: no page side padding,
+  cards sit 15px from the screen edge (the step's own padding), the open step's blue background has no radius
+  (D-34).
+- Q: Stepper and chip tap size on touch screens? → A: Only on coarse pointers (touch), the tappable area grows
+  without changing the look: stepper buttons to 44×44px (12px per side, safe because neighbors are ~30px
+  apart); chips grow in height only, to 44px, not in width (they are 6px apart). A grown hit area never
+  overlaps a neighbor's (D-35).
+- Q: Tablet grid when a step has fewer cards than columns? → A: Cards keep the column width; the rest of the row
+  stays empty (D-34).
+- Q: Tablet grid columns at the narrow end (~769–850px)? → A: 3 columns across the whole tablet range; chips
+  wrap when needed (D-31, D-34).
+- Q: README live demo section before Phase 006? → A: No placeholder. Phase 006 adds a "Live demo" section at the
+  top when it deploys; if it never does, the README has no live demo and "Not done" says so.
+- Q: README extras? → A: The required sections plus a short "How it was built" note: the project was
+  spec-driven with SpecKit, with links to `docs/brief.md`, `docs/decisions.md` and `docs/phases.md`.
+- Q: Where does the fidelity checklist live? → A: `docs/fidelity-checklist.md`, linked from the README next to
+  the accepted-differences decisions (D-24 etc.): fidelity is the brief's first criterion, so reviewers should
+  see the check was done; `specs/` is internal SpecKit output.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -184,11 +211,11 @@ starts and the tests pass.
 
 1. **Given** a clean clone and a supported Node version, **When** the reviewer follows only the README's
    steps, **Then** dependencies install, the app opens in the browser and the tests pass.
-2. **Given** the README, **Then** it has: a live demo link section, requirements (Node version), run steps
-   (install, start, test, build), a short summary of the main decisions with links to `docs/decisions.md`,
-   tradeoffs, and a "not done" list.
-3. **Given** the live demo does not exist yet (it is built in Phase 006), **Then** the live link section says
-   so plainly and Phase 006 fills it in; it never shows a broken link.
+2. **Given** the README, **Then** it has: requirements (Node version), run steps (install, start, test,
+   build), a short summary of the main decisions with links to `docs/decisions.md`, a link to the fidelity
+   checklist, tradeoffs, a "not done" list and a short "How it was built" note.
+3. **Given** the app is not deployed yet, **Then** the README has no live demo section and no placeholder;
+   "Not done" says there is no live demo. Phase 006 adds the "Live demo" section at the top when it deploys.
 
 ---
 
@@ -211,6 +238,9 @@ UI tests check that no control is removed or renamed by the layout.
    expanded, and its visible "N selected" count is part of what is read for that header.
 3. **Given** the stacked card, **Then** it has the same accessible names as the row card (image alt text,
    stepper labels such as "Increase Wyze Cam v4 White quantity", chip pressed state).
+4. **Given** a touch screen, **When** the shopper taps up to 12px outside a 20px stepper button, or up to 9px
+   above or below a chip, **Then** that button or chip is activated, the controls look exactly as in the
+   design, and a tap never activates a neighbor (D-35).
 
 ---
 
@@ -223,7 +253,13 @@ UI tests check that no control is removed or renamed by the layout.
 - **Exactly 1195px / 768px**: the smaller layout applies at the breakpoint itself (1195px = tablet,
   768px = phone); 1196px and 769px use the larger one (D-31).
 - **Tablet grid with fewer products than columns** (step 2 has 1 product, step 3 has 2, step 4 has 1): cards
-  keep the column width of the 3-column grid and are not stretched to fill the row.
+  keep the column width of the 3-column grid and are not stretched to fill the row; the rest of the row stays
+  empty (D-34).
+- **Chips wrapped to two lines on a touch screen** (e.g. Cam v4 at 320px): the chips' taller hit areas must not
+  overlap the other chip line or the stepper below; the row gap or the growth is limited so no tap lands on two
+  controls (D-35).
+- **Mouse on a small screen / touch on a large screen**: hit areas follow the pointer type, not the width; a
+  touch laptop at 1440px gets the larger hit areas, a narrow desktop window with a mouse does not (D-35).
 - **Tablet grid row with cards of different heights** (some have chips or a badge, some do not): cards in one
   row share the row's height, as in `page-2.html`.
 - **Window resized while a step is opening or closing**: the animation finishes in the new layout; nothing
@@ -256,12 +292,11 @@ UI tests check that no control is removed or renamed by the layout.
   `docs/reference/index.html` (desktop rules); 769–1195px from `docs/reference/page-2.html` with its ≤1024px
   rules applied to the whole range (D-31); 768px and below from `page-2.html`'s ≤768px rules for builder and
   review sizes, completed by `page-3.html` for values only it has (heading) and by `index.html`'s ≤768px rules
-  for the row card (D-32). Where the files disagree, the file named for the range wins. Each
-  visible change of value across a breakpoint (for example the step title 22px on desktop → 28px on tablet →
-  18px on phone, the step icon 26 → 30 → 20px; the "Review" label above the review panel, which
-  `index.html` and `page-3.html` show and `page-2.html` does not; the review panel's rounded corners, which
-  `page-3.html` does not have) MUST be listed in a new decision in `docs/decisions.md`, with the result chosen
-  for each range.
+  for the row card (D-32). Where the files disagree, the file named for the range wins, except for the
+  values D-34 fixes: on tablet the step header (title 22px, icon 26px) and the review title and intro text keep
+  their desktop sizes, so sizes only shrink as the screen narrows; the "Review" label is shown at every width;
+  on phones the review panel has square corners, the page has no side padding and the open step's background
+  has no radius. Each value that differs from the range's reference file MUST be listed in D-34.
 - **FR-002**: The breakpoints MUST be 1195px (tablet: width ≤ 1195px) and 768px (phone: width ≤ 768px), recorded
   in D-31 and in AGENTS.md, `docs/structure.md` and the constitution. Desktop is the default; small-screen rules
   MUST NOT change anything at 1196px and above (Constitution I).
@@ -271,7 +306,8 @@ UI tests check that no control is removed or renamed by the layout.
 - **FR-003**: At ≤1195px the review panel MUST sit below the builder, both full content width, with the page's
   side padding from `page-2.html`. The review panel's details and summary MUST be stacked, full width.
 - **FR-004**: At ≤1195px (and above 768px) the open step's products MUST show as stacked cards in a 3-column grid
-  (`page-2.html`, D-26), using the same product card with its stacked layout. Every field, state and rule of
+  (`page-2.html`, D-26, D-34), using the same product card with its stacked layout. When a step has fewer
+  products than columns, cards keep the column width and the rest of the row stays empty. Every field, state and rule of
   the row card MUST appear in the stacked card (R6–R14, D-05, D-23, D-25). The layout choice MUST come from the
   width rules, so the first frame already shows the right card layout.
 
@@ -280,8 +316,9 @@ UI tests check that no control is removed or renamed by the layout.
 
 **Phone (≤768px)**
 
-- **FR-006**: At ≤768px the page MUST be a single column that fills the screen width with no side padding,
-  builder first, review panel below, with phone sizes for step label, icon and title, review title and text,
+- **FR-006**: At ≤768px the page MUST be a single column that fills the screen width with no side padding
+  (cards sit 15px from the screen edge, the open step's and review panel's backgrounds have square corners,
+  D-34), builder first, review panel below, with phone sizes for step label, icon and title, review title and text,
   review line name and price, plan name and summary totals (`page-2.html` ≤768px rules, `page-3.html`).
 - **FR-007**: At ≤768px the open step's products MUST show one per row as row cards (image left, text column
   beside it), using `index.html`'s ≤768px card rules: the text column is at most 205px and may shrink below it
@@ -308,12 +345,16 @@ UI tests check that no control is removed or renamed by the layout.
   open step, save status and Checkout message stay.
 - **FR-014**: The tab order MUST follow the visual order at every width; no control is hidden, removed or
   renamed by a layout; accessible names and states stay as on desktop (Constitution V).
+- **FR-014a**: On touch screens (coarse pointer), at any width, the tappable area of each stepper button MUST
+  grow to 44×44px and of each chip to 44px high (width unchanged), without changing how they look. A grown hit
+  area MUST NOT overlap another control's hit area; with a fine pointer (mouse) hit areas stay the design size
+  (D-35).
 - **FR-015**: All small-screen styles MUST use existing design tokens or tokens added from the reference
   files; no hard-coded color or font size (AGENTS.md).
 
 **Desktop fidelity pass (R26)**
 
-- **FR-016**: A written fidelity checklist for 1440px MUST be added to the feature folder and ticked by hand
+- **FR-016**: A written fidelity checklist for 1440px MUST be added as `docs/fidelity-checklist.md` and ticked by hand
   against `docs/reference/index.html`, side by side. It MUST cover: page layout and column widths; step
   headers (open and closed); row cards (selected and unselected, badge, image presets D-23, text column
   D-24); chips (active and inactive, thumbnails); card steppers (muted, active and disabled "−", D-25; locked
@@ -324,19 +365,22 @@ UI tests check that no control is removed or renamed by the layout.
   accepted, not as failures. A new mismatch MUST be fixed to match the reference, or recorded as a new
   decision; "polish" MUST NOT add, restyle or redesign anything beyond the references.
 - **FR-018**: A shorter checklist for 1195px, 1024px and 390px MUST be ticked against `page-2.html` and `page-3.html`,
-  checking the values of FR-001 and the decision it creates.
+  checking the values of FR-001 and D-34; it lives in the same file.
 
 **README (D1–D4)**
 
-- **FR-019**: The repository MUST have a `README.md` with, in order: project name and a one-line summary; a live
-  demo section (states the demo is not deployed yet until Phase 006 adds the link, D-15); requirements (Node 24
-  from `.nvmrc`, at least 22.12, npm); run steps (install, start the app, open the URL, run tests, lint,
-  typecheck, build); a short project layout pointer to `docs/structure.md`; a decisions summary (the main ones
-  in one line each, linking to `docs/decisions.md`); tradeoffs; and a "not done" list.
+- **FR-019**: The repository MUST have a `README.md` with, in order: project name and a one-line summary;
+  requirements (Node 24 from `.nvmrc`, at least 22.12, npm); run steps (install, start the app, open the URL,
+  run tests, lint, typecheck, build); a short project layout pointer to `docs/structure.md`; a decisions summary
+  (the main ones in one line each, linking to `docs/decisions.md`), with the accepted design differences (D-01,
+  D-02, D-24, D-28, D-34) next to a link to `docs/fidelity-checklist.md`; tradeoffs; a "not done" list; and a
+  short "How it was built" note (spec-driven with SpecKit, linking to `docs/brief.md`, `docs/decisions.md` and
+  `docs/phases.md`). It MUST NOT have a live demo section or placeholder; Phase 006 adds "Live demo" at the
+  top when it deploys (D-15).
 - **FR-020**: The run steps MUST describe the project as it is when this phase merges (the app runs on its own,
   with local catalog data), and MUST work from a clean clone with no other step.
-- **FR-021**: The "not done" list MUST be honest and include at least: the bonus API and deploy (Phase 006,
-  until done); no screenshot or end-to-end browser tests (D-14); the Checkout button's TT Norms Pro font
+- **FR-021**: The "not done" list MUST be honest and include at least: the bonus API and the live demo (until
+  Phase 006 is done); no screenshot or end-to-end browser tests (D-14); the Checkout button's TT Norms Pro font
   falling back to Gilroy Bold; and the accepted differences from the design (D-01, D-02, D-24, D-28).
 
 ### Key Entities
@@ -348,7 +392,8 @@ UI tests check that no control is removed or renamed by the layout.
 - **Page heading text**: "Let’s get started!", part of the catalog data (D-33).
 - **Fidelity checklist**: the hand-check list for 1440px (and the shorter one for 1195px, 1024px and 390px), each item
   ticked, accepted by a decision, or fixed.
-- **README**: the reviewer's entry point — run steps, decisions summary, tradeoffs, not done.
+- **README**: the reviewer's entry point — run steps, decisions summary, fidelity checklist link, tradeoffs,
+  not done, how it was built.
 
 ## Success Criteria *(mandatory)*
 
@@ -371,6 +416,9 @@ UI tests check that no control is removed or renamed by the layout.
   keeps the variant stepper rules", "D-04: collapsed steps show counts on phones", "D-33: one page heading
   from the catalog").
 - **SC-007**: At 1440px nothing changes from before this phase (checked with the fidelity checklist).
+- **SC-009**: On a real touch device (or touch emulation), a tap up to 12px outside a stepper button or 9px
+  above or below a chip activates it, and no tap activates two controls; with a mouse, hit areas are the design
+  size (manual, D-35).
 - **SC-008**: `npm run lint && npm run typecheck && npm test && npm run build` and `npm run format:check` pass.
 
 ## Assumptions
@@ -391,11 +439,12 @@ UI tests check that no control is removed or renamed by the layout.
   the references.
 - **Heading text in data**: the catalog gains one text field for the page heading; existing products, steps
   and settings do not change (D-33).
-- **Touch targets** keep the design sizes; no control is enlarged beyond the references (Constitution I).
+- **Touch targets** keep the design's look; only the invisible hit area grows, and only for coarse pointers
+  (D-35). Only steppers and chips change; every other control keeps its design hit area.
 - **Fidelity checks are manual** (D-14): jsdom cannot measure layout, so sideways scroll and visual match are
   checked in a real browser; automated tests check structure, states and names.
-- **README live link** is a placeholder until Phase 006 deploys the app; the run steps describe the app without
-  the API (Phase 006 updates them when `npm run dev` also starts the API).
+- **README** has no live demo until Phase 006 deploys the app; the run steps describe the app without the API
+  (Phase 006 updates them when `npm run dev` also starts the API).
 - **Dependencies**: Phases 001–004 are merged. No new dependency is needed.
 - **Out of scope**: the API and deploy (Phase 006); new design for screens the references do not show beyond
   the choices listed above.
