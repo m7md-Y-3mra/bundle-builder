@@ -239,7 +239,7 @@ None beyond Phase 1: the Hono app (US1) is what US2 and US3 build on, so US1 is 
 - [x] T021 Ask the owner, then (branch `007-api-deploy`, `vercel.json` already committed) `git push -u origin 007-api-deploy` and open the PR (body: summary, the test
   change from T008 — requirement changed, FR-015 — and the D-13 amendment; ends with the session's PR
   attribution line). Owner imports the repo in Vercel (quickstart §5 steps 1–2: Vite preset, Node.js 24.x).
-- [ ] T022 Verify `api/index.ts` and `server/app.ts` on the **preview URL** of `007-api-deploy` (quickstart §5): `/api/catalog` → 200 JSON;
+- [x] T022 (skipped on preview: the PR was merged before the Vercel import; the same checks ran on production in T023) Verify `api/index.ts` and `server/app.ts` on the **preview URL** of `007-api-deploy` (quickstart §5): `/api/catalog` → 200 JSON;
   `/api/nothing` → 404 JSON; `/` → seed bundle; change → Save → reload → restored. On failure check the
   Functions log: `ERR_MODULE_NOT_FOUND` → a missing `.js` extension (R-03); JSON not found → switch
   `server/app.ts` to `createRequire(import.meta.url)("../data/catalog.json")` (R-04 fallback), re-run gates,
@@ -248,7 +248,7 @@ None beyond Phase 1: the Hono app (US1) is what US2 and US3 build on, so US1 is 
   SC-004). Then in `README.md` add `## Live demo` right under the title with the production URL as its first
   line (D-15) and remove the "No live demo yet" item from "Not done". **Commit**: `docs: live demo link`
   (on `main` via a small PR, or as the owner prefers — ask).
-- [ ] T024 Clean clone following `README.md` (quickstart §6): clone into an empty folder in the session scratchpad, `npm install &&
+- [x] T024 Clean clone following `README.md` (quickstart §6): clone into an empty folder in the session scratchpad, `npm install &&
   npm run dev`, page loads with data from `/api/catalog` using only the README steps.
 - [x] T025 Full gates (`.github/workflows/ci.yml` commands): `npm run lint && npm run typecheck && npm test && npm run format:check && npm run build`;
   CI green on the PR.
