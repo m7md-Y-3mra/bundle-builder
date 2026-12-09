@@ -233,7 +233,7 @@ None beyond Phase 1: the Hono app (US1) is what US2 and US3 build on, so US1 is 
 
 **Purpose**: the live link (US3), the final checks and the phase checklist.
 
-- [ ] T020 Constitution re-check of `package.json` and `src/`: `git diff main --stat` shows no file under `src/components/`, `src/styles/`,
+- [x] T020 Constitution re-check of `package.json` and `src/`: `git diff main --stat` shows no file under `src/components/`, `src/styles/`,
   `src/domain/`, `src/app/` (I, III, IV); `package.json` adds only `hono`, `@hono/node-server` (VI);
   `grep -rn "catalog.json" src --include=*.ts --include=*.tsx | grep -v test` is empty (II, FR-006).
 - [ ] T021 Ask the owner, then (branch `007-api-deploy`, `vercel.json` already committed) `git push -u origin 007-api-deploy` and open the PR (body: summary, the test
