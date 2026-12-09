@@ -44,7 +44,7 @@ D-13 / FR ids, written first and seen failing. Host behavior (Vercel) and the br
 
 **Purpose**: packages and type-check coverage for the new folders (R-07, R-08).
 
-- [ ] T001 Install packages: `npm install hono@^5` (→ `dependencies`) and `npm install -D @hono/node-server@^2.1`
+- [x] T001 Install packages: `npm install hono@^5` (→ `dependencies`) and `npm install -D @hono/node-server@^2.1`
   (→ `devDependencies`) in `package.json` / `package-lock.json`. Check `node_modules/@hono/node-server`
   exports `getRequestListener` from its root entry (`grep getRequestListener
   node_modules/@hono/node-server/dist/index.d.mts`). `npm run lint && npm run typecheck && npm test` still pass.
