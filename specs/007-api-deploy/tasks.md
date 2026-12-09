@@ -236,7 +236,7 @@ None beyond Phase 1: the Hono app (US1) is what US2 and US3 build on, so US1 is 
 - [x] T020 Constitution re-check of `package.json` and `src/`: `git diff main --stat` shows no file under `src/components/`, `src/styles/`,
   `src/domain/`, `src/app/` (I, III, IV); `package.json` adds only `hono`, `@hono/node-server` (VI);
   `grep -rn "catalog.json" src --include=*.ts --include=*.tsx | grep -v test` is empty (II, FR-006).
-- [ ] T021 Ask the owner, then (branch `007-api-deploy`, `vercel.json` already committed) `git push -u origin 007-api-deploy` and open the PR (body: summary, the test
+- [x] T021 Ask the owner, then (branch `007-api-deploy`, `vercel.json` already committed) `git push -u origin 007-api-deploy` and open the PR (body: summary, the test
   change from T008 — requirement changed, FR-015 — and the D-13 amendment; ends with the session's PR
   attribution line). Owner imports the repo in Vercel (quickstart §5 steps 1–2: Vite preset, Node.js 24.x).
 - [ ] T022 Verify `api/index.ts` and `server/app.ts` on the **preview URL** of `007-api-deploy` (quickstart §5): `/api/catalog` → 200 JSON;
@@ -250,7 +250,7 @@ None beyond Phase 1: the Hono app (US1) is what US2 and US3 build on, so US1 is 
   (on `main` via a small PR, or as the owner prefers — ask).
 - [ ] T024 Clean clone following `README.md` (quickstart §6): clone into an empty folder in the session scratchpad, `npm install &&
   npm run dev`, page loads with data from `/api/catalog` using only the README steps.
-- [ ] T025 Full gates (`.github/workflows/ci.yml` commands): `npm run lint && npm run typecheck && npm test && npm run format:check && npm run build`;
+- [x] T025 Full gates (`.github/workflows/ci.yml` commands): `npm run lint && npm run typecheck && npm test && npm run format:check && npm run build`;
   CI green on the PR.
 - [ ] T026 Tick `docs/phases.md` Phase 006 "Done when" #1 (after T024) and #2 (after T023).
   **Commit**: `docs: tick phase 006 checklist`.
