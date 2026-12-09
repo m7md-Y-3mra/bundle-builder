@@ -1,5 +1,8 @@
 # Bundle Builder
 
+**Live demo: <https://bundle-builder-six-phi.vercel.app>** — the app and its catalog API (`/api/catalog`) on
+Vercel, deployed from `main` on every push (D-15).
+
 A React + TypeScript prototype of a security-system bundle builder: choose cameras, a plan, sensors and
 extras in a four-step accordion, and see a live review panel with totals (EcomExperts frontend take-home).
 
@@ -92,7 +95,6 @@ Accepted differences from the design: D-01 (Pan v3 price and totals), D-02 (fina
 
 ## Not done
 
-- No live demo yet: the Vercel deploy is pending (D-15).
 - No screenshot or end-to-end browser tests; fidelity is checked by hand (D-14).
 - TT Norms Pro (Checkout button) is not available; the button falls back to Gilroy Bold (D-17).
 - The accepted design differences above (D-01, D-02, D-24, D-28, D-34, D-36).

@@ -99,6 +99,6 @@ dev and preview servers for `/api/*` (one process, D-13 amended), `api/index.ts`
 
 **Done when:**
 
-- [ ] `npm run dev` from a clean clone serves the app with data from the API.
+- [x] `npm run dev` from a clean clone serves the app with data from the API.
 - [ ] Live Vercel URL works, including a reload after Save.
 - [ ] Stop here if time runs out — the app is complete after Phase 005.
