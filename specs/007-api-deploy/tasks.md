@@ -182,14 +182,14 @@ None beyond Phase 1: the Hono app (US1) is what US2 and US3 build on, so US1 is 
 
 **Independent Test**: quickstart §5 on the preview URL, then on the production URL.
 
-- [ ] T012 [P] [US3] Create `api/index.ts`: `import { app } from "../server/app.js";` and `export default app;`
+- [x] T012 [P] [US3] Create `api/index.ts`: `import { app } from "../server/app.js";` and `export default app;`
   with a comment (Vercel Node.js function; a default export with `fetch`; `vercel.json` sends every `/api/*`
   path here; Hono routes on the original path; R-02). Delete `api/.gitkeep`. `npm run typecheck` covers it
   (T002).
-- [ ] T013 [P] [US3] Create `vercel.json` at the repo root:
+- [x] T013 [P] [US3] Create `vercel.json` at the repo root:
   `{ "$schema": "https://openapi.vercel.sh/vercel.json", "rewrites": [{ "source": "/api/(.*)", "destination":
   "/api" }] }`. No `functions`, `builds` or SPA rewrite (one route, R-10).
-- [ ] T014 [US3] Gates for `api/index.ts` and `vercel.json` (`npm run format:check` covers `vercel.json`; `npm run build` still outputs `dist/`).
+- [x] T014 [US3] Gates for `api/index.ts` and `vercel.json` (`npm run format:check` covers `vercel.json`; `npm run build` still outputs `dist/`).
   **Commit**: `feat(deploy): Vercel function and /api rewrite (D-15)`.
 
 (The deploy itself is T021–T023, after the docs, so the preview deploy already has the final README.)
