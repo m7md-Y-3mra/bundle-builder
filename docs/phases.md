@@ -94,8 +94,8 @@ README: run steps, decisions summary, tradeoffs, not done, how it was built (liv
 ## 006 · API & deploy — bonus (`007-api-deploy`)
 
 **Build:** `server/app.ts` (Hono, `GET /api/catalog`, validates with the shared schema), mounted in Vite's
-dev and preview servers for `/api/*` (one process, D-13 amended), `api/[[...route]].ts`. `fetchCatalog()`
-switches to the API. Vercel project (Git import by the owner), live link in README.
+dev and preview servers for `/api/*` (one process, D-13 amended), `api/index.ts` + a `vercel.json` rewrite.
+`fetchCatalog()` switches to the API. Vercel project (Git import by the owner), live link in README.
 
 **Done when:**
 

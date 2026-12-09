@@ -202,7 +202,7 @@ None beyond Phase 1: the Hono app (US1) is what US2 and US3 build on, so US1 is 
 
 **Independent Test**: read the README; follow its run steps from a clean clone (T024).
 
-- [ ] T015 [P] [US4] `README.md`:
+- [x] T015 [P] [US4] `README.md`:
   - "Run": after the `npm run dev` line, say it serves the app and the API together on
     `http://localhost:5173` (catalog at `/api/catalog`); the `npm run preview` comment says it serves the
     production build **and** the API.
@@ -215,17 +215,17 @@ None beyond Phase 1: the Hono app (US1) is what US2 and US3 build on, so US1 is 
   - "Decisions": D-13 line (Hono API, one app in dev, preview and Vercel) if not already listed; D-15 (Vercel).
   - "Not done": replace "No live demo and no API yet: …" with nothing about the API; keep the live-demo item
     until T023 adds the link ("No live demo yet: the Vercel deploy is pending (D-15).").
-- [ ] T016 [P] [US4] `docs/structure.md`: in the top-level tree replace `api/[[...route]].ts` with
+- [x] T016 [P] [US4] `docs/structure.md`: in the top-level tree replace `api/[[...route]].ts` with
   `api/index.ts  # Vercel function — default-exports the Hono app (D-13)` and add
   `vercel.json  # rewrites /api/* to api/index.ts (D-13)`; the `src/api/` line says fetchCatalog() calls
   `/api/catalog`.
-- [ ] T017 [P] [US4] `docs/phases.md` Phase 006 "Build": `api/[[...route]].ts` → `api/index.ts` + `vercel.json`
+- [x] T017 [P] [US4] `docs/phases.md` Phase 006 "Build": `api/[[...route]].ts` → `api/index.ts` + `vercel.json`
   rewrite.
-- [ ] T018 [P] [US4] `docs/decisions.md` D-13: one line under "Run / deploy" — Vercel entry is `api/index.ts`
+- [x] T018 [P] [US4] `docs/decisions.md` D-13: one line under "Run / deploy" — Vercel entry is `api/index.ts`
   (`export default app`) plus a `vercel.json` rewrite `/api/(.*)` → `/api`; the optional catch-all file name
   is documented for Next.js only (research R-02). One line: relative imports in `server/` and `api/` end in
   `.js` (native ESM on Vercel, R-03).
-- [ ] T019 [US4] Gates for `README.md` and `docs/` (`npm run format:check` covers the docs). **Commit**: `docs: API run steps and layout`.
+- [x] T019 [US4] Gates for `README.md` and `docs/` (`npm run format:check` covers the docs). **Commit**: `docs: API run steps and layout`.
 
 ---
 

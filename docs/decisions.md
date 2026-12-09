@@ -159,6 +159,11 @@ Each decision links to the open question in `docs/brief.md` (§7).
   stripping above the 22.12 `engines` floor), no port clash, and `npm run preview` gets the API for free. The
   browser still calls the same `/api/catalog` locally and live. **Rejected:** separate process + proxy with
   `concurrently` + `tsx`; a hand-written `child_process` script with a raised `engines` floor.
+- **Vercel entry:** `api/index.ts` (`export default app`) plus a `vercel.json` rewrite `/api/(.*)` → `/api`, so
+  every `/api/*` path reaches the one function and Hono routes on the original path. The optional catch-all
+  file name (`[[...route]]`) is documented for Next.js only.
+- **ESM imports:** relative imports in `server/` and `api/` end in `.js` (Vercel runs the function as native
+  ESM; extensionless imports fail with `ERR_MODULE_NOT_FOUND`).
 - **API failure:** the existing error alert; no fallback to local data (it would hide a broken API), no retry
   button. The server validates on every request and answers 500 with a JSON error when the check fails.
 - **Shared schema:** one Zod schema in `shared/catalog-schema.ts`, used by the server (before sending)
