@@ -49,7 +49,7 @@ D-13 / FR ids, written first and seen failing. Host behavior (Vercel) and the br
   exports `getRequestListener` from its root entry (`grep getRequestListener
   node_modules/@hono/node-server/dist/index.d.mts`). `npm run lint && npm run typecheck && npm test` still pass.
   **Commit**: `build: add hono and @hono/node-server (D-13)`.
-- [ ] T002 TypeScript coverage (R-07): in `tsconfig.node.json` set `"include": ["vite.config.ts", "server",
+- [x] T002 TypeScript coverage (R-07): in `tsconfig.node.json` set `"include": ["vite.config.ts", "server",
   "api"]`, add `"exclude": ["server/**/*.test.ts"]` and `"resolveJsonModule": true`; in `tsconfig.test.json`
   add `"server/**/*.test.ts"` to `include`. No commit yet (folders still empty except `.gitkeep`; committed
   with T005).
@@ -71,7 +71,7 @@ None beyond Phase 1: the Hono app (US1) is what US2 and US3 build on, so US1 is 
 
 ### Tests for User Story 1 ⚠️
 
-- [ ] T003 [US1] Create `server/app.test.ts` with first line `// @vitest-environment node`. Import
+- [x] T003 [US1] Create `server/app.test.ts` with first line `// @vitest-environment node`. Import
   `createApp, app` from `"./app.js"`, `catalogSchema` from `"../shared/catalog-schema.js"`, the raw JSON with
   `import rawCatalog from "../data/catalog.json" with { type: "json" };`. Tests (`describe("catalog API")`):
   - `it("D-13: GET /api/catalog returns the schema-checked catalog", …)` — `await app.request("/api/catalog")`
@@ -92,7 +92,7 @@ None beyond Phase 1: the Hono app (US1) is what US2 and US3 build on, so US1 is 
 
 ### Implementation for User Story 1
 
-- [ ] T004 [US1] Create `server/app.ts` (R-05, contract):
+- [x] T004 [US1] Create `server/app.ts` (R-05, contract):
   - `import { Hono } from "hono";`, `import { catalogSchema } from "../shared/catalog-schema.js";`,
     `import rawCatalog from "../data/catalog.json" with { type: "json" };`.
   - `export function createApp(loadCatalog: () => unknown = () => rawCatalog): Hono` — `new Hono()`;
@@ -105,7 +105,7 @@ None beyond Phase 1: the Hono app (US1) is what US2 and US3 build on, so US1 is 
   - `export const app = createApp();`. A short header comment: one app, imported by `vite.config.ts` (dev,
     preview) and `api/index.ts` (Vercel), D-13.
   - Delete `server/.gitkeep`. T003 passes; `npm run typecheck` passes (T002 config).
-- [ ] T005 [US1] Gates: `npm run format && npm run lint && npm run typecheck && npm test`.
+- [x] T005 [US1] Gates: `npm run format && npm run lint && npm run typecheck && npm test`.
   **Commit** (with T002): `feat(server): catalog API validated with the shared schema (D-13)`.
 
 **Checkpoint**: the API contract holds in-process; nothing serves it over HTTP yet.

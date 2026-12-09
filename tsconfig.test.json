@@ -22,6 +22,7 @@
     "src/**/*.test.ts",
     "src/**/*.test.tsx",
     "src/setup-tests.ts",
-    "shared/**/*.test.ts"
+    "shared/**/*.test.ts",
+    "server/**/*.test.ts"
   ]
 }
