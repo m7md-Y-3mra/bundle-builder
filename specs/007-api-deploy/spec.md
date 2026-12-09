@@ -62,16 +62,16 @@ as after Phase 005.
 from the API"); D3 (clear run steps, runs from a clean clone).
 
 **Independent Test**: Clean clone in a new folder → follow the README → the page shows the seed bundle
-($209.87, Cameras "2 selected"); the browser's network panel shows one request to `/api/catalog`; stopping the
-API and reloading shows the existing error alert.
+($209.87, Cameras "2 selected"); the browser's network panel shows the catalog coming from `/api/catalog`
+(in development React's strict mode may send the request twice; that is fine); stopping the API and reloading
+shows the existing error alert.
 
 **Acceptance Scenarios**:
 
 1. **Given** a clean clone and `npm install`, **When** the reviewer runs `npm run dev`, **Then** the app and
    the API both start from that one command, and the app opens at the same local address as before
    (`http://localhost:5173`).
-2. **Given** the app is open, **When** the page loads, **Then** the catalog comes from `/api/catalog` (one
-   request), is validated again in the browser with the shared schema, and the page shows the same first
+2. **Given** the app is open, **When** the page loads, **Then** the catalog comes from `/api/catalog`, is validated again in the browser with the shared schema, and the page shows the same first
    load as before: step 1 open, Cam v4 1, Pan v3 2, total $209.87, savings $50.92, financing $16.66.
 3. **Given** the catalog request is in flight, **Then** the existing "Loading your security system…" status
    shows; **given** it fails (API down, network error, error status, or data that fails the schema),
@@ -105,7 +105,8 @@ quantity and a color, Save, reload → the same bundle shows; open `<live URL>/a
 3. **Given** the live app, **When** the reviewer opens `<live URL>/api/catalog`, **Then** the catalog JSON is
    returned by the deployed API (same app as locally, D-13: one deploy).
 4. **Given** a push to `main`, **Then** the live deployment updates from it (D-15: auto-deploy on push).
-5. **Given** the README, **Then** its first section is "Live demo" with the live URL (D-15).
+5. **Given** the README, **Then** the live URL is the first thing under the title, in a "Live demo" section (D-15: first line of
+   the README).
 
 ---
 
@@ -154,8 +155,8 @@ local file" or "no live demo" would be wrong after this phase.
   the API too, the same way `npm run dev` does, so the README's preview step works from a clean clone.
 - **Tests without a server**: `npm test` never needs the API or the network; API behavior is tested
   in-process and the browser's catalog request is replaced by a test double.
-- **Caching**: a reload after a catalog change on the server shows the new catalog; the browser does not keep a
-  stale catalog for long.
+- **Caching**: the browser does not cache the catalog response, so a reload after a redeploy with a changed
+  catalog shows the new catalog.
 
 ## Requirements *(mandatory)*
 
@@ -165,6 +166,8 @@ local file" or "no live demo" would be wrong after this phase.
 
 - **FR-001**: The project MUST include a small read-only API with one endpoint, `GET /api/catalog`, that
   returns the catalog from `data/catalog.json` as JSON.
+- **FR-001a**: The catalog response MUST tell the browser not to cache it, so a reload after a redeploy
+  always gets the current catalog.
 - **FR-002**: The API MUST validate the catalog with the single shared schema (`shared/catalog-schema.ts`)
   before sending it. If validation fails, it MUST respond with a server error status and a short JSON error
   message, and MUST NOT send the unchecked data.
@@ -179,7 +182,8 @@ local file" or "no live demo" would be wrong after this phase.
   MUST request `/api/catalog` and validate the response with the shared schema. It MUST reject (so the app shows
   its error alert) when the request fails, the response status is not a success, the body is not JSON, or the
   data fails the schema.
-- **FR-006**: The app's browser code MUST NOT import `data/catalog.json` any more; the catalog reaches the
+- **FR-006**: The app's browser code MUST NOT import `data/catalog.json` any more (today only
+  `src/api/fetch-catalog.ts` does; tests may still use it); the catalog reaches the
   browser only through the API.
 - **FR-007**: The app's UI MUST NOT change: same loading status, same error alert, same page after load at every
   width (D-13, Constitution I). No retry button, spinner or other new element is added.
@@ -222,8 +226,8 @@ local file" or "no live demo" would be wrong after this phase.
 
 **README and docs (D3, D4, D-15)**
 
-- **FR-019**: The README MUST start with a "Live demo" section with the live URL (D-15), once the deployment
-  works. Its run steps MUST say that `npm run dev` starts the app and the API (ports 5173 and 3001) and that
+- **FR-019**: The README MUST show the live URL first, right under the title, in a "Live demo" section (D-15:
+  first line of the README), once the deployment works. Its run steps MUST say that `npm run dev` starts the app and the API (ports 5173 and 3001) and that
   `/api` is proxied; the "catalog is read from the local file" line, the "empty `api/` and `server/` folders"
   line and the "no live demo and no API" item in "Not done" MUST be replaced to match the project.
 - **FR-020**: `docs/phases.md` Phase 006 "Done when" items MUST be ticked only after they are checked by hand
@@ -249,15 +253,15 @@ local file" or "no live demo" would be wrong after this phase.
   service.
 - **SC-002**: The first load locally and live shows exactly the Phase 005 page: total $209.87, savings
   $50.92, financing $16.66, Cameras "2 selected", and no visual difference at 1440px, 1024px and 390px.
-- **SC-003**: The browser makes exactly one catalog request per page load, and the app's browser code contains
-  no copy of the catalog file (checked in the production build).
+- **SC-003**: In the production build (live site and `npm run preview`) the browser makes exactly one catalog
+  request per page load, and the app's browser code contains no copy of the catalog file.
 - **SC-004**: On the live URL, 100% of "change bundle → Save → reload" checks restore the saved quantities and
   active colors.
 - **SC-005**: With the API stopped, the page shows the error alert within the browser's normal request failure
   time, never a blank page or the local data.
 - **SC-006**: The whole test suite passes with no server running and no network access; lint, typecheck, format
   check and build pass locally and in CI.
-- **SC-007**: The live demo opens in one click from the first section of the README.
+- **SC-007**: The live demo opens in one click from the first line under the README's title.
 
 ## Assumptions
 
@@ -270,7 +274,7 @@ local file" or "no live demo" would be wrong after this phase.
   existing D-13 behavior.
 - **Ports**: the app stays on 5173 (unchanged) and the API uses 3001 (D-13, AGENTS.md). Changing ports is out of
   scope.
-- **Caching**: a short or no browser cache for the catalog is enough; no cache tuning beyond that.
+- **Caching**: the catalog response is not cached by the browser (FR-001a); no CDN or cache tuning beyond that.
 - **Starting two processes with one command** may need a small dev-only package; if so it is recorded as a
   decision first (FR-018). Planning picks the way.
 - **Bundling the catalog in the function**: in the deployment the API reads the catalog bundled with its code,
