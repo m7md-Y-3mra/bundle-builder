@@ -22,6 +22,24 @@ Decisions: D-13 (data source and bonus API), D-15 (deploy and package manager).
 > comes from the API, so that test changes because the requirement changed. **If time runs out, stop: the
 > app is already complete** (phases.md).
 
+## Clarifications
+
+### Session 2026-12-09
+
+- Q: How does one `npm run dev` start the app and the API? → A: One Hono app (`server/app.ts`) imported in three
+  places: Vite's dev server (as middleware), Vite's preview server (as middleware) and the Vercel function in
+  `api/`. One process, one port (5173); no :3001, no proxy, no `server/dev.ts`. D-13 is amended; AGENTS.md and
+  `docs/structure.md` updated.
+- Q: How does `npm run preview` get the catalog? → A: The preview server serves the API too, the same way the
+  dev server does (same middleware).
+- Q: Who sets up the Vercel deploy? → A: The owner imports the GitHub repo in the Vercel dashboard (Git
+  integration, auto-deploy on push); the phase prepares the config and the exact steps. After the import, the
+  live URL is checked: `/api/catalog` returns the catalog JSON, and Save → reload restores the system.
+- Q: What happens in the browser when the API fails? → A: The existing error alert shows; no fallback to local
+  data, no retry button.
+- Q: When does the server check the catalog against the schema? → A: On every request; 500 with a short JSON
+  error when it fails.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The catalog is served by an API (Priority: P1)
@@ -34,7 +52,7 @@ uses; it never sends data that fails the check.
 story in this phase depends on it.
 
 **Independent Test**: Send a request to the catalog address (in-process in a test, or with a browser / HTTP
-client against the running API) and compare the response with `data/catalog.json` validated by the shared
+client against the running dev server) and compare the response with `data/catalog.json` validated by the shared
 schema.
 
 **Acceptance Scenarios**:
@@ -55,7 +73,7 @@ schema.
 ### User Story 2 - The app reads its data from the API, with one start command (Priority: P1)
 
 A reviewer clones the repo, runs `npm install` and `npm run dev`, and opens the app in the browser. One
-command starts both the app and the API; the app loads its catalog from the API and looks and works exactly
+command serves both the app and the API from the same local server; the app loads its catalog from the API and looks and works exactly
 as after Phase 005.
 
 **Why this priority**: phases.md "Done when" #1 ("`npm run dev` from a clean clone serves the app with data
@@ -63,14 +81,14 @@ from the API"); D3 (clear run steps, runs from a clean clone).
 
 **Independent Test**: Clean clone in a new folder → follow the README → the page shows the seed bundle
 ($209.87, Cameras "2 selected"); the browser's network panel shows the catalog coming from `/api/catalog`
-(in development React's strict mode may send the request twice; that is fine); stopping the API and reloading
-shows the existing error alert.
+(in development React's strict mode may send the request twice; that is fine); a test double that makes the
+request fail shows the existing error alert.
 
 **Acceptance Scenarios**:
 
 1. **Given** a clean clone and `npm install`, **When** the reviewer runs `npm run dev`, **Then** the app and
-   the API both start from that one command, and the app opens at the same local address as before
-   (`http://localhost:5173`).
+   the API are both served by that one command on one local address, the same as before
+   (`http://localhost:5173`), with the catalog at `http://localhost:5173/api/catalog`.
 2. **Given** the app is open, **When** the page loads, **Then** the catalog comes from `/api/catalog`, is validated again in the browser with the shared schema, and the page shows the same first
    load as before: step 1 open, Cam v4 1, Pan v3 2, total $209.87, savings $50.92, financing $16.66.
 3. **Given** the catalog request is in flight, **Then** the existing "Loading your security system…" status
@@ -78,8 +96,10 @@ shows the existing error alert.
    **Then** the existing error alert shows. No new visual element is added (D-13, Constitution I).
 4. **Given** a saved bundle, **When** the page loads from the API, **Then** the saved quantities and active
    variants are restored as before (R21, R22); unsaved changes are not (D-09).
-5. **Given** the reviewer stops `npm run dev` (Ctrl+C), **Then** both the app and the API stop; no process is
-   left running on the ports.
+5. **Given** the reviewer stops `npm run dev` (Ctrl+C), **Then** the app and the API stop together (one
+   process); nothing is left running.
+6. **Given** a production build, **When** the reviewer runs `npm run preview`, **Then** the preview server
+   serves the built app and `/api/catalog` the same way, and the page loads its catalog from it.
 
 ---
 
@@ -94,7 +114,8 @@ D-15 (reviewers see the app in one click). P2 because the app is complete and ru
 deploy needs the project owner's hosting account.
 
 **Independent Test**: Open the live URL in a fresh private browser window; check the first load; change a
-quantity and a color, Save, reload → the same bundle shows; open `<live URL>/api/catalog` → the catalog JSON.
+quantity and a color, Save, reload → the same bundle shows; open `<live URL>/api/catalog` → the catalog JSON. This check is done right after the owner imports the repo
+in the Vercel dashboard.
 
 **Acceptance Scenarios**:
 
@@ -123,23 +144,25 @@ local file" or "no live demo" would be wrong after this phase.
 
 **Acceptance Scenarios**:
 
-1. **Given** the README, **Then** the run steps say `npm run dev` starts both the app (port 5173) and the API
-   (port 3001) and that the app proxies `/api` to the API.
+1. **Given** the README, **Then** the run steps say `npm run dev` (and `npm run preview`) serves the app and
+   the API together on one address (`http://localhost:5173`, catalog at `/api/catalog`).
 2. **Given** the README, **Then** it no longer says the catalog is read from the local file in the browser, no
    longer says the `api/` and `server/` folders are empty, and the "not done" list no longer lists the API
    or the live demo.
-3. **Given** the README, **Then** its project layout section names the server files (`server/`, `api/`) in
+3. **Given** the README, **Then** its project layout section names the server files (`server/app.ts`, `api/`) in
    one line each, linking to `docs/structure.md`.
 
 ---
 
 ### Edge Cases
 
-- **API not running or not reachable** (e.g. only the app was started, or the API crashed): the catalog
-  request fails and the existing error alert shows; the page never stays blank and never quietly falls back
+- **API not reachable** (e.g. the network drops, the function fails on the host, or the dev server was
+  stopped and the page reloaded): the catalog request fails and the existing error alert shows; the page never stays blank and never quietly falls back
   to the local JSON file (a fallback would hide that the API is broken).
-- **API port 3001 already taken**: `npm run dev` reports the problem clearly in the terminal; the app shows
-  the error alert rather than a blank page.
+- **Port 5173 already taken**: same as before this phase (Vite picks the next free port and prints it); the
+  API moves with it because it is served by the same server.
+- **API code throws on an unexpected error**: the API answers with a server error and a short JSON message; the
+  dev server keeps running and the app shows the error alert.
 - **API returns data that fails the schema in the browser** (e.g. a stale deployment with an older catalog
   shape): the browser's own check rejects it and the error alert shows (D-13: validated on both sides).
 - **API returns an error status with a JSON body** (e.g. 500 from a failed server-side check): treated as a
@@ -151,8 +174,8 @@ local file" or "no live demo" would be wrong after this phase.
   on the server; the reload must not hit a "not found" page for the app's address.
 - **Saved bundle from before this phase**: still restores, because the catalog and the saved-data format do not
   change.
-- **`npm run preview`** (serve the production build locally): it also needs the API for the catalog; it starts
-  the API too, the same way `npm run dev` does, so the README's preview step works from a clean clone.
+- **`npm run preview`** (serve the production build locally): its server serves the API too, the same way the
+  dev server does, so the README's preview step works from a clean clone.
 - **Tests without a server**: `npm test` never needs the API or the network; API behavior is tested
   in-process and the browser's catalog request is replaced by a test double.
 - **Caching**: the browser does not cache the catalog response, so a reload after a redeploy with a changed
@@ -169,12 +192,13 @@ local file" or "no live demo" would be wrong after this phase.
 - **FR-001a**: The catalog response MUST tell the browser not to cache it, so a reload after a redeploy
   always gets the current catalog.
 - **FR-002**: The API MUST validate the catalog with the single shared schema (`shared/catalog-schema.ts`)
-  before sending it. If validation fails, it MUST respond with a server error status and a short JSON error
+  on every request, before sending it. If validation fails, it MUST respond with a server error status and a short JSON error
   message, and MUST NOT send the unchecked data.
 - **FR-003**: Any other address under `/api/` MUST return a "not found" response. The API MUST NOT offer any way
   to change the catalog.
-- **FR-004**: The same API code MUST run locally (as its own process during development) and in the deployment
-  (as a serverless function); there is one API, not two copies (D-13).
+- **FR-004**: There MUST be one API app, imported in three places: the dev server, the preview server (both as
+  middleware in the same process as the app) and the deployment's serverless function. No second copy, no
+  separate local API process (D-13, amended 2026-12-09).
 
 **Client (D-13)**
 
@@ -186,33 +210,36 @@ local file" or "no live demo" would be wrong after this phase.
   `src/api/fetch-catalog.ts` does; tests may still use it); the catalog reaches the
   browser only through the API.
 - **FR-007**: The app's UI MUST NOT change: same loading status, same error alert, same page after load at every
-  width (D-13, Constitution I). No retry button, spinner or other new element is added.
+  width (D-13, Constitution I). No retry button, spinner or other new element is added, and there is no fallback to local data when the API
+  fails.
 - **FR-008**: Saving and restoring MUST stay in the browser exactly as before (D-09, R21, R22); the API stores
   nothing.
 
 **Local run (D3, D-13)**
 
-- **FR-009**: `npm run dev` MUST start both the app (port 5173) and the API (port 3001) with one command, and the
-  app MUST forward its `/api` requests to the API, so the browser uses the same `/api/catalog` address locally
-  and live.
-- **FR-010**: Stopping `npm run dev` MUST stop both processes. If one of them fails to start, the terminal MUST
-  show why.
-- **FR-011**: `npm run preview` MUST also serve the catalog from the API (starting it the same way), so every run
-  step in the README works from a clean clone.
+- **FR-009**: `npm run dev` MUST serve the app and the API from one process on one address
+  (`http://localhost:5173`): requests to `/api/*` are handled by the API app, everything else by the app. The
+  browser uses the same `/api/catalog` address locally and live. No proxy and no second port.
+- **FR-010**: Stopping `npm run dev` MUST stop the app and the API together. An error inside the API MUST become
+  a server error response, not stop the dev server.
+- **FR-011**: `npm run preview` MUST serve `/api/*` with the same API app, the same way, so every run step in
+  the README works from a clean clone.
 
 **Deploy (D-15)**
 
-- **FR-012**: The app and the API MUST be deployed as one Vercel project from the GitHub repo, updating
-  automatically on push to `main` (D-15). The deployed app MUST serve the page at its root address and the
+- **FR-012**: The app and the API MUST be deployed as one Vercel project, created by the owner by importing the
+  GitHub repo in the Vercel dashboard (Git integration), updating automatically on push to `main` (D-15). The
+  phase MUST provide any config the host needs and written import steps. The deployed app MUST serve the page at its root address and the
   catalog at `/api/catalog`.
 - **FR-013**: On the live site, loading the page, using the builder, saving, and reloading MUST behave as locally:
-  the saved bundle is restored after a reload (phases.md "Done when" #2).
+  the saved bundle is restored after a reload (phases.md "Done when" #2). Right after the import, the live URL
+  MUST be checked by hand: `/api/catalog` returns the catalog JSON, and Save → reload restores the system.
 
 **Tests and quality gates (Constitution IV, D-14)**
 
 - **FR-014**: The API MUST have tests that run in-process (no real network or port): success returns the
   validated catalog; invalid catalog data returns a server error without the data; an unknown `/api/` address
-  returns "not found".
+  returns "not found"; an unexpected error returns a server error with a JSON message.
 - **FR-015**: `fetchCatalog()` MUST have tests with the network replaced by a test double: success returns the
   validated catalog; an error status, a network failure, a non-JSON body and schema-invalid data each reject.
   The existing test "D-13: resolves to the validated local catalog" changes because the requirement changed
@@ -227,8 +254,8 @@ local file" or "no live demo" would be wrong after this phase.
 **README and docs (D3, D4, D-15)**
 
 - **FR-019**: The README MUST show the live URL first, right under the title, in a "Live demo" section (D-15:
-  first line of the README), once the deployment works. Its run steps MUST say that `npm run dev` starts the app and the API (ports 5173 and 3001) and that
-  `/api` is proxied; the "catalog is read from the local file" line, the "empty `api/` and `server/` folders"
+  first line of the README), once the deployment works. Its run steps MUST say that `npm run dev` and `npm run preview` serve the app and the API together on
+  `http://localhost:5173`; the "catalog is read from the local file" line, the "empty `api/` and `server/` folders"
   line and the "no live demo and no API" item in "Not done" MUST be replaced to match the project.
 - **FR-020**: `docs/phases.md` Phase 006 "Done when" items MUST be ticked only after they are checked by hand
   (clean clone; live URL with reload after Save).
@@ -237,8 +264,8 @@ local file" or "no live demo" would be wrong after this phase.
 
 - **Catalog**: the steps, products, variants, prices, badges, seed and settings from `data/catalog.json`,
   validated by the shared schema. Read-only; served by the API; same shape as before this phase.
-- **Catalog endpoint**: the one API address, `/api/catalog`; same address locally (through the app's proxy)
-  and live.
+- **Catalog endpoint**: the one API address, `/api/catalog`; same address locally (served by the dev and preview
+  servers) and live.
 - **Saved bundle**: the shopper's saved quantities and active variants, kept in the browser only (D-09).
   Unchanged by this phase; never sent to the API.
 - **Live deployment**: one public project serving the app and the API together, updated on push to `main`; its
@@ -265,18 +292,15 @@ local file" or "no live demo" would be wrong after this phase.
 
 ## Assumptions
 
-- **Deploy is done by the project owner.** Creating the Vercel project and linking the GitHub repo needs the
-  owner's account; the phase prepares everything the deploy needs, and the owner runs or approves the deploy
-  step. The live URL is added to the README after it works.
-- **`npm run preview` starts the API too** (FR-011), so the README's existing preview step keeps working from a
-  clean clone. The alternative, a README note that preview needs the API, was rejected as a worse D3 story.
+- **Deploy is done by the project owner** in the Vercel dashboard (Git import). The phase prepares the config and
+  the steps; the live URL is checked and then added to the README.
 - **No fallback to local data** when the API fails: the error alert is the honest result, and it is the
   existing D-13 behavior.
-- **Ports**: the app stays on 5173 (unchanged) and the API uses 3001 (D-13, AGENTS.md). Changing ports is out of
-  scope.
+- **Ports**: one port, 5173 (unchanged); the API has no port of its own (D-13 amended).
 - **Caching**: the catalog response is not cached by the browser (FR-001a); no CDN or cache tuning beyond that.
-- **Starting two processes with one command** may need a small dev-only package; if so it is recorded as a
-  decision first (FR-018). Planning picks the way.
+- **No new package** is expected: the API app plugs into Vite's dev and preview servers through
+  `@hono/node-server`, already allowed. If planning finds one is needed, it is recorded as a decision first
+  (FR-018).
 - **Bundling the catalog in the function**: in the deployment the API reads the catalog bundled with its code,
   not from a file at run time; planning confirms how the host bundles it.
 - **Function routing**: planning checks whether the host accepts the planned catch-all function file name

@@ -9,8 +9,8 @@ bundle-builder/
 ├── api/
 │   └── [[...route]].ts        # Vercel function entry — re-exports the Hono app (D-13)
 ├── server/
-│   ├── app.ts                 # Hono app: GET /api/catalog (validates with the shared schema)
-│   └── dev.ts                 # local Node server for `npm run dev` (port 3001)
+│   └── app.ts                 # Hono app: GET /api/catalog (validates with the shared schema); also mounted
+│                              #   in Vite's dev and preview servers for /api/* (D-13)
 ├── shared/
 │   └── catalog-schema.ts      # THE Zod schema + inferred types. Used by server and client
 ├── data/
