@@ -121,7 +121,7 @@ None beyond Phase 1: the Hono app (US1) is what US2 and US3 build on, so US1 is 
 
 ### Vite mount (R-01)
 
-- [ ] T006 [US2] In `vite.config.ts` add a plugin `honoApi()` and list it after `react()` in `plugins`:
+- [x] T006 [US2] In `vite.config.ts` add a plugin `honoApi()` and list it after `react()` in `plugins`:
   - `import type { Plugin, Connect } from "vite";`, `import { getRequestListener } from "@hono/node-server";`,
     `import { app } from "./server/app";` (extensionless is fine here; Vite bundles the config).
   - `const listener = getRequestListener(app.fetch);` a `mount(server: { middlewares: Connect.Server })`
@@ -134,7 +134,7 @@ None beyond Phase 1: the Hono app (US1) is what US2 and US3 build on, so US1 is 
   - If Vite fails to load the config because of the `.js` import inside `server/app.ts`, record the error and
     switch the config loader with `--configLoader runner` in the `dev`, `build` and `preview` scripts of
     `package.json` (Vite resolves `.js` → `.ts` through its own resolver), then re-run all gates.
-- [ ] T007 [US2] Manual check of `vite.config.ts` (quickstart §1, API part): `npm run dev`; `curl -i
+- [x] T007 [US2] Manual check of `vite.config.ts` (quickstart §1, API part): `npm run dev`; `curl -i
   http://localhost:5173/api/catalog` → 200 JSON with `cache-control: no-store`; `curl -i
   http://localhost:5173/api/nothing` → 404 JSON (not the HTML page); `curl -i -X POST
   http://localhost:5173/api/catalog` → 404 JSON; `/` still serves the app. Ctrl+C stops everything (no
@@ -143,7 +143,7 @@ None beyond Phase 1: the Hono app (US1) is what US2 and US3 build on, so US1 is 
 
 ### Client (R-06)
 
-- [ ] T008 [US2] Rewrite `src/api/fetch-catalog.test.ts` (tests first). Keep `rawJson` / `catalogSchema`
+- [x] T008 [US2] Rewrite `src/api/fetch-catalog.test.ts` (tests first). Keep `rawJson` / `catalogSchema`
   imports (tests may read the JSON). Helper `stubFetch(response: Response | Error)` →
   `vi.stubGlobal("fetch", vi.fn(() => response instanceof Error ? Promise.reject(response) :
   Promise.resolve(response)))`; `afterEach(() => vi.unstubAllGlobals())`. Tests:
@@ -158,17 +158,17 @@ None beyond Phase 1: the Hono app (US1) is what US2 and US3 build on, so US1 is 
   - `it("FR-005: rejects data that fails the schema", …)` — 200 `Response.json({ steps: [] })` → rejects.
   This **replaces** "D-13: resolves to the validated local catalog" — requirement changed (FR-015); note it
   for the PR. Run: the first test fails (current code never calls `fetch`).
-- [ ] T009 [US2] Rewrite `src/api/fetch-catalog.ts`: remove the `data/catalog.json` import; `export async
+- [x] T009 [US2] Rewrite `src/api/fetch-catalog.ts`: remove the `data/catalog.json` import; `export async
   function fetchCatalog(): Promise<Catalog>` → `const response = await fetch("/api/catalog", { headers: {
   Accept: "application/json" } });` if `!response.ok` throw an `Error` whose message names the status (e.g. "Catalog request failed: 500");
   `const data: unknown = await response.json();` `return catalogSchema.parseAsync(data);`. Update the doc
   comment (Phase 006: reads the API; validated again on the client, D-13; no fallback). T008 passes; the
   App tests still pass (they mock `fetchCatalog`).
-- [ ] T010 [US2] Gates for `src/api/fetch-catalog.ts`, then manual checks quickstart §1 (page: seed bundle $209.87, Cameras "2 selected";
+- [x] T010 [US2] Gates for `src/api/fetch-catalog.ts`, then manual checks quickstart §1 (page: seed bundle $209.87, Cameras "2 selected";
   Network shows `/api/catalog`), §2 (block `/api/catalog` in DevTools → existing error alert, no local data)
   and §3 (Save → reload restores; unsaved change not restored).
   **Commit**: `feat(api): fetchCatalog reads /api/catalog (D-13)`.
-- [ ] T011 [US2] Preview + bundle check of `dist/assets/` (quickstart §4): `npm run build && npm run preview`; the preview URL
+- [x] T011 [US2] Preview + bundle check of `dist/assets/` (quickstart §4): `npm run build && npm run preview`; the preview URL
   loads the seed bundle with **one** `/api/catalog` request; `/api/catalog` returns JSON; `grep -l "clearest
   Wyze Cam" dist/assets/*.js` prints nothing (SC-003). No commit unless a fix was needed.
 
