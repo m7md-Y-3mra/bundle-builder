@@ -1,10 +1,17 @@
-import rawCatalog from "../../data/catalog.json";
 import { catalogSchema, type Catalog } from "../../shared/catalog-schema";
 
 /**
- * The only catalog source the UI calls (D-13). For now it validates the local JSON; Phase 006 swaps
- * the body for `fetch("/api/catalog")` with the same validation. A schema failure rejects the promise.
+ * The only catalog source the UI calls (D-13). Reads `GET /api/catalog` and validates the body again on
+ * the client with the shared schema. No fallback to local data: a network failure, an error status, a
+ * non-JSON body or a schema failure rejects the promise, and the App shows its error state.
  */
-export function fetchCatalog(): Promise<Catalog> {
-  return catalogSchema.parseAsync(rawCatalog);
+export async function fetchCatalog(): Promise<Catalog> {
+  const response = await fetch("/api/catalog", {
+    headers: { Accept: "application/json" },
+  });
+  if (!response.ok) {
+    throw new Error(`Catalog request failed: ${response.status}`);
+  }
+  const data: unknown = await response.json();
+  return catalogSchema.parseAsync(data);
 }

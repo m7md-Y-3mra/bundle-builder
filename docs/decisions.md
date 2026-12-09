@@ -149,8 +149,23 @@ Each decision links to the open question in `docs/brief.md` (§7).
 - **Two phases:** Phase 001 — `fetchCatalog()` returns the local JSON as a Promise (UI is async from day one).
   Phase 006 — it switches to `fetch("/api/catalog")`; no UI change. If time runs out, the app is complete
   after Phase 005.
-- **Run / deploy:** `npm run dev` starts API + Vite (Vite proxies `/api`). On Vercel the same Hono app runs
-  as a serverless function: one deploy.
+- **Run / deploy:** One Hono app (`server/app.ts`) imported in three places: Vite's dev server
+  (`configureServer`) and preview server (`configurePreviewServer`) as middleware for `/api/*`, and the Vercel
+  function in `api/`. `npm run dev` and `npm run preview` serve app + API from one process on :5173. On Vercel
+  the same Hono app runs as a serverless function: one deploy.
+- **Amended 2026-12-09 (Phase 006 clarify):** was "`npm run dev` starts API (:3001) + Vite, Vite proxies `/api`,
+  `server/dev.ts` runs the local API". Now no :3001, no proxy, no `server/dev.ts`. **Why:** one process needs no
+  extra package to start two (no `concurrently`), no TypeScript runtime for the server (`tsx`, or Node type
+  stripping above the 22.12 `engines` floor), no port clash, and `npm run preview` gets the API for free. The
+  browser still calls the same `/api/catalog` locally and live. **Rejected:** separate process + proxy with
+  `concurrently` + `tsx`; a hand-written `child_process` script with a raised `engines` floor.
+- **Vercel entry:** `api/index.ts` (`export default app`) plus a `vercel.json` rewrite `/api/(.*)` → `/api`, so
+  every `/api/*` path reaches the one function and Hono routes on the original path. The optional catch-all
+  file name (`[[...route]]`) is documented for Next.js only.
+- **ESM imports:** relative imports in `server/` and `api/` end in `.js` (Vercel runs the function as native
+  ESM; extensionless imports fail with `ERR_MODULE_NOT_FOUND`).
+- **API failure:** the existing error alert; no fallback to local data (it would hide a broken API), no retry
+  button. The server validates on every request and answers 500 with a JSON error when the check fails.
 - **Shared schema:** one Zod schema in `shared/catalog-schema.ts`, used by the server (before sending)
   and the client (after receiving).
 - **JSON contents:** `steps` (title, icon, `nextLabel`), `products` (category, step, price, compare-at,

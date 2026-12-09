@@ -46,7 +46,8 @@ Full requirements: `docs/brief.md` (R1–R27, D1–D4). Every decision: `docs/de
 
 ### Commands
 
-- `npm run dev` — Vite on :5173. From Phase 006 it also starts the Hono API on :3001 (Vite proxies `/api`).
+- `npm run dev` — Vite on :5173. From Phase 006 the Hono app (`server/app.ts`) is mounted in the same server
+  as middleware for `/api/*` (also in `npm run preview`); no second process, no proxy (D-13).
 - `npm test` — Vitest (domain + UI). `npm run test:watch` while working.
 - `npm run lint` · `npm run typecheck` · `npm run build` · `npm run format` (Prettier write) ·
   `npm run format:check`.

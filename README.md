@@ -12,23 +12,24 @@ extras in a four-step accordion, and see a live review panel with totals (EcomEx
 
 ```bash
 npm install
-npm run dev            # Vite dev server: open http://localhost:5173
+npm run dev            # app + API together: open http://localhost:5173 (catalog at /api/catalog)
 ```
 
 Other commands:
 
 ```bash
-npm test               # Vitest: domain and UI tests, once
+npm test               # Vitest: domain, UI and API tests, once
 npm run test:watch     # Vitest in watch mode
 npm run lint           # ESLint, zero warnings allowed
 npm run typecheck      # tsc -b
 npm run build          # typecheck, then a production build into dist/
-npm run preview        # serve the production build
+npm run preview        # serve the production build and the API
 npm run format         # Prettier, write
 npm run format:check   # Prettier, check only
 ```
 
-The app runs on its own: the catalog is read from the local `data/catalog.json` and validated before use.
+The catalog is served by a small Hono API (`GET /api/catalog`) and validated with the shared schema on the
+server and again in the browser. No other service is needed.
 CI (`.github/workflows/ci.yml`) runs `npm ci`, lint, format check, typecheck, tests and build on every push.
 
 ## Project layout
@@ -36,7 +37,10 @@ CI (`.github/workflows/ci.yml`) runs `npm ci`, lint, format check, typecheck, te
 See [`docs/structure.md`](docs/structure.md). In short: `src/domain/` is pure TypeScript (reducer,
 selectors, money, persistence), `src/state/` holds the contexts, `src/components/` the UI,
 `shared/catalog-schema.ts` the Zod schema, and `data/catalog.json` the products, seed and settings.
-The empty `api/` and `server/` folders are for the bonus API (Phase 006).
+
+- `server/app.ts`: the Hono app, also mounted in the Vite dev and preview servers for `/api/*`.
+- `api/index.ts`: the Vercel function; it default-exports the same Hono app.
+- `vercel.json`: sends every `/api/*` path to that function.
 
 ## Decisions
 
@@ -57,6 +61,10 @@ The main ones:
   system for later" is clicked; no autosave.
 - [D-12](docs/decisions.md#d-12--state-usereducer--context-s3): `useReducer` + Context, no state library;
   derived values come from selectors.
+- [D-13](docs/decisions.md#d-13--data-source-and-bonus-api-s4): Hono API; one app runs in dev, preview and
+  the Vercel function; the catalog is validated on the server and the client.
+- [D-15](docs/decisions.md#d-15--deploy-and-package-manager-s6): Vercel, one project for the app and the API,
+  auto-deploy on push.
 - [D-16](docs/decisions.md#d-16--money-and-totals): money is integer cents; formatted only at render.
 - [D-31](docs/decisions.md#d-31--tablet-breakpoint-at-1195px-amends-agentsmd-breakpoints): tablet layout
   starts at 1195px (not 1024px), where the two-column desktop layout stops fitting.
@@ -84,7 +92,7 @@ Accepted differences from the design: D-01 (Pan v3 price and totals), D-02 (fina
 
 ## Not done
 
-- No live demo and no API yet: the Hono API and the Vercel deploy are the Phase 006 bonus (D-13, D-15).
+- No live demo yet: the Vercel deploy is pending (D-15).
 - No screenshot or end-to-end browser tests; fidelity is checked by hand (D-14).
 - TT Norms Pro (Checkout button) is not available; the button falls back to Gilroy Bold (D-17).
 - The accepted design differences above (D-01, D-02, D-24, D-28, D-34, D-36).

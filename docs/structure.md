@@ -7,10 +7,10 @@ The canonical layout. The constitution (Principle VII) and `AGENTS.md` point her
 ```
 bundle-builder/
 ├── api/
-│   └── [[...route]].ts        # Vercel function entry — re-exports the Hono app (D-13)
+│   └── index.ts               # Vercel function — default-exports the Hono app (D-13)
 ├── server/
-│   ├── app.ts                 # Hono app: GET /api/catalog (validates with the shared schema)
-│   └── dev.ts                 # local Node server for `npm run dev` (port 3001)
+│   └── app.ts                 # Hono app: GET /api/catalog (validates with the shared schema); also mounted
+│                              #   in Vite's dev and preview servers for /api/* (D-13)
 ├── shared/
 │   └── catalog-schema.ts      # THE Zod schema + inferred types. Used by server and client
 ├── data/
@@ -21,12 +21,13 @@ bundle-builder/
 ├── src/
 │   ├── main.tsx
 │   ├── app/                   # App shell: loads catalog, provides state, two-column layout
-│   ├── api/                   # fetchCatalog() — the only place that knows where data comes from
+│   ├── api/                   # fetchCatalog() calls /api/catalog — the only place that knows where data comes from
 │   ├── domain/                # PURE TypeScript. No React, no DOM, no fetch
 │   ├── state/                 # CatalogProvider, BundleProvider, contexts, useCatalog / useBundleState / useBundleDispatch (D-22)
 │   ├── components/            # UI components (layout below)
 │   └── styles/                # tokens.css, fonts.css, global.css, focus.css
 ├── docs/                      # brief, decisions, phases, this file, reference HTML
+├── vercel.json                # rewrites /api/* to api/index.ts (D-13)
 └── .specify/                  # SpecKit
 ```
 
